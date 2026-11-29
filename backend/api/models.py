@@ -111,6 +111,16 @@ class RouteRun(models.Model):
     off_route_seconds = models.PositiveIntegerField(default=0)
     report = models.JSONField(null=True, blank=True)
     rating = models.PositiveSmallIntegerField(null=True, blank=True)
+    client_id = models.CharField(max_length=64, null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "client_id"],
+                condition=models.Q(client_id__isnull=False),
+                name="unique_run_client_id",
+            )
+        ]
 
 
 class SharedRoute(models.Model):

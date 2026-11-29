@@ -478,7 +478,7 @@ private fun CoachComment(
         }
         recordState is RunRecordState.Failed -> Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(R.string.report_record_failed),
+                stringResource(if (recordState.keptOnDevice) R.string.report_record_kept else R.string.report_record_failed),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
