@@ -255,6 +255,8 @@ data class RecordRunRequest(
     @SerialName("off_route_seconds") val offRouteSeconds: Long = 0,
     val path: List<List<Double>>? = null,
     @SerialName("start_name") val startName: String? = null,
+    @SerialName("client_id") val clientId: String? = null,
+    @SerialName("finished_at") val finishedAt: String? = null,
 )
 
 @Serializable

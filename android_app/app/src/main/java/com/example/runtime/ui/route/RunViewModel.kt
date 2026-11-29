@@ -23,6 +23,9 @@ import com.example.runtime.data.remote.GeoJsonPoint
 import com.example.runtime.data.remote.Place
 import com.example.runtime.data.remote.TokenStore
 import com.example.runtime.data.run.RunMetrics
+import com.example.runtime.data.run.PendingRun
+import com.example.runtime.data.run.PendingRunQueue
+import com.example.runtime.data.run.PendingRunUploader
 import com.example.runtime.data.run.RunSnapshot
 import com.example.runtime.data.run.RunSnapshotStore
 import com.example.runtime.data.run.RunStorage
@@ -42,6 +45,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import java.io.IOException
+import java.time.Instant
+import java.util.UUID
+import retrofit2.HttpException
 
 data class RunTarget(
     val lines: List<GeoJsonLineString>,
@@ -60,7 +66,7 @@ sealed interface RunRecordState {
     data object Idle : RunRecordState
     data object Saving : RunRecordState
     data class Saved(val routeId: Int, val sharedRouteId: Int?) : RunRecordState
-    data class Failed(val message: UiText) : RunRecordState
+    data class Failed(val message: UiText, val keptOnDevice: Boolean = false) : RunRecordState
 }
 
 sealed interface ReportState {
@@ -93,6 +99,8 @@ class RunViewModel(
     private val snapshotStore: RunSnapshotStore = RunStorage.snapshots,
     private val currentUser: () -> String? = { TokenStore.username },
     private val wallClock: () -> Long = System::currentTimeMillis,
+    private val pendingRuns: () -> PendingRunQueue = { RunStorage.pendingRuns },
+    private val newClientId: () -> String = { UUID.randomUUID().toString() },
 ) : ViewModel() {
 
     var routePoints by mutableStateOf<List<RouteCoordinate>>(emptyList())
@@ -464,6 +472,7 @@ class RunViewModel(
         private set
 
     private var savedRunId: Int? = null
+    private var pendingRequest: RecordRunRequest? = null
 
     fun rateRun(rating: Int) {
         val runId = savedRunId ?: return
@@ -498,6 +507,7 @@ class RunViewModel(
         runRating = null
         saveRouteState = SaveRouteState.Idle
         savedRunId = null
+        pendingRequest = null
         snapshotOwner = currentUser()
         snapshotStartedAt = null
         lastSnapshotAt = null
@@ -518,18 +528,33 @@ class RunViewModel(
         val target = target ?: return
         if (recordState == RunRecordState.Saving || recordState is RunRecordState.Saved) return
         recordState = RunRecordState.Saving
+        val request = pendingRequest ?: recordRequest(target, result).copy(
+            clientId = newClientId(),
+            finishedAt = result.finishedAtMillis.takeIf { it > 0 }?.let { Instant.ofEpochMilli(it).toString() },
+        ).also { pendingRequest = it }
         viewModelScope.launch {
             recordState = try {
-                val record = repository.recordRun(recordRequest(target, result))
+                val record = repository.recordRun(request)
                 savedRunId = record.id
+                request.clientId?.let { pendingRuns().remove(it) }
                 RunRecordState.Saved(record.routeId, record.sharedRouteId)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                RunRecordState.Failed(e.toUiText())
+                RunRecordState.Failed(e.toUiText(), keptOnDevice = keepOnDevice(request, e))
             }
             if (recordState is RunRecordState.Saved) loadReport()
         }
+    }
+
+    private fun keepOnDevice(request: RecordRunRequest, error: Exception): Boolean {
+        if (error is HttpException && PendingRunUploader.isRejected(error.code())) {
+            request.clientId?.let { pendingRuns().remove(it) }
+            return false
+        }
+        val owner = currentUser() ?: return false
+        pendingRuns().add(PendingRun(owner, request, wallClock()))
+        return true
     }
 
     private fun recordRequest(target: RunTarget, result: RunResult) = RecordRunRequest(

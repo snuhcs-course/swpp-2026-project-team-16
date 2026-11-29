@@ -1,8 +1,9 @@
 import math
 from django.db import IntegrityError, transaction
-from datetime import timedelta
+from datetime import timedelta, timezone as dt_timezone
 
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from django.db.models import Avg, Count, F, Q
 from rest_framework import status
 from rest_framework.decorators import api_view
@@ -24,6 +25,9 @@ MAX_COMMENT_LENGTH = 500
 SORTS = ("latest", "popular", "rating", "reviews", "recommended")
 ROUTE_FILTERS = ("all", "following")
 EDITED_AFTER = timedelta(seconds=1)
+MAX_CLIENT_ID_LENGTH = 64
+MAX_LATE_UPLOAD = timedelta(days=30)
+CLOCK_SKEW = timedelta(minutes=5)
 
 
 def _error(message, code):
@@ -173,6 +177,14 @@ def route_runs(request):
         data = [_run_data(run, saved_route_ids, request_language(request)) for run in runs]
         return Response({"status": "success", "data": data}, status=status.HTTP_200_OK)
 
+    client_id = request.data.get("client_id")
+    if client_id is not None and (not isinstance(client_id, str) or not 0 < len(client_id) <= MAX_CLIENT_ID_LENGTH):
+        return _error(f"client_id must be a string of at most {MAX_CLIENT_ID_LENGTH} characters.", status.HTTP_400_BAD_REQUEST)
+    if client_id:
+        existing = RouteRun.objects.filter(user=request.user, client_id=client_id).first()
+        if existing:
+            return _recorded_run_response(existing, status.HTTP_200_OK)
+
     route_id = request.data.get("route_id")
     temporary_route_id = request.data.get("temporary_route_id")
     path = request.data.get("path")
@@ -246,18 +258,29 @@ def route_runs(request):
         if group.route_id != route.id:
             return _error("This run is not on the group's route.", status.HTTP_400_BAD_REQUEST)
 
-    run = RouteRun.objects.create(
-        user=request.user,
-        route=route,
-        group=group,
-        distance_m=distance_m,
-        duration_s=duration_s,
-        plan=plan,
-        splits=splits,
-        off_route_count=off_route_count,
-        off_route_seconds=off_route_seconds,
-    )
-    shared_route = SharedRoute.objects.filter(route=route).first()
+    try:
+        with transaction.atomic():
+            run = RouteRun.objects.create(
+                user=request.user,
+                route=route,
+                group=group,
+                distance_m=distance_m,
+                duration_s=duration_s,
+                plan=plan,
+                splits=splits,
+                off_route_count=off_route_count,
+                off_route_seconds=off_route_seconds,
+                client_id=client_id or None,
+            )
+    except IntegrityError:
+        existing = RouteRun.objects.filter(user=request.user, client_id=client_id).first()
+        if existing is None:
+            raise
+        return _recorded_run_response(existing, status.HTTP_200_OK)
+    finished_at = _client_finished_at(request.data.get("finished_at"))
+    if finished_at:
+        run.finished_at = finished_at
+        run.save(update_fields=["finished_at"])
     start, end = route_line_endpoints(route.route)
     log_activity(
         request.user,
@@ -279,16 +302,35 @@ def route_runs(request):
         off_route_seconds=off_route_seconds,
     )
 
+    return _recorded_run_response(run, status.HTTP_201_CREATED)
+
+
+def _client_finished_at(value):
+    if not isinstance(value, str):
+        return None
+    finished_at = parse_datetime(value)
+    if finished_at is None:
+        return None
+    if timezone.is_naive(finished_at):
+        finished_at = timezone.make_aware(finished_at, dt_timezone.utc)
+    now = timezone.now()
+    if finished_at > now + CLOCK_SKEW or finished_at < now - MAX_LATE_UPLOAD:
+        return None
+    return min(finished_at, now)
+
+
+def _recorded_run_response(run, code):
+    shared_route = SharedRoute.objects.filter(route_id=run.route_id).first()
     return Response(
         {
             "status": "success",
             "data": {
                 "id": run.id,
-                "route_id": route.id,
+                "route_id": run.route_id,
                 "shared_route_id": shared_route.id if shared_route else None,
             },
         },
-        status=status.HTTP_201_CREATED,
+        status=code,
     )
 
 

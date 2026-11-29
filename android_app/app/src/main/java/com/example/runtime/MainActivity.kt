@@ -91,6 +91,8 @@ import com.example.runtime.ui.route.RouteResultScreen
 import com.example.runtime.ui.route.RouteViewModel
 import com.example.runtime.ui.route.RunTarget
 import com.example.runtime.ui.route.RunOngoingBar
+import com.example.runtime.data.run.PendingRuns
+import com.example.runtime.data.run.RunStorage
 import com.example.runtime.data.run.RunTrackingState
 import com.example.runtime.ui.route.RunViewModel
 import com.example.runtime.data.run.RunTrackingService
@@ -228,6 +230,8 @@ fun RunTimeApp() {
         calendarViewModel.reset()
         challengeViewModel.reset()
         selectedRouteId = null
+        RunStorage.pendingRuns.clear()
+        RunStorage.snapshots.clear()
     }
 
     val weatherCache = remember { WeatherCache(context) }
@@ -246,6 +250,7 @@ fun RunTimeApp() {
                 notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
             Push.register(context)
+            PendingRuns.uploader.uploadAll()
         }
     }
     val appMessages = remember { AppMessages(snackbarHostState, appScope) }

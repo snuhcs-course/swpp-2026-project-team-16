@@ -26,6 +26,8 @@ import com.example.runtime.testing.FakeApiService
 import com.example.runtime.testing.MainDispatcherRule
 import com.example.runtime.ui.common.UiText
 import com.example.runtime.data.run.RunMetrics
+import com.example.runtime.data.run.InMemoryPendingRunQueue
+import com.example.runtime.data.run.PendingRun
 import com.example.runtime.data.run.RunSnapshot
 import com.example.runtime.data.run.RunSnapshotStore
 import com.example.runtime.data.run.RunTrackingState
@@ -38,6 +40,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.IOException
+import okhttp3.ResponseBody.Companion.toResponseBody
+import retrofit2.HttpException
+import retrofit2.Response
 
 class RunViewModelTest {
 
@@ -50,6 +55,8 @@ class RunViewModelTest {
     private val snapshots = FakeSnapshotStore()
     private var user: String? = "runner"
     private var wallNow = 1_000_000L
+    private val queue = InMemoryPendingRunQueue()
+    private var clientIds = 0
     private val viewModel by lazy {
         RunViewModel(
             CommunityRepository(api),
@@ -61,6 +68,8 @@ class RunViewModelTest {
             snapshotStore = snapshots,
             currentUser = { user },
             wallClock = { wallNow },
+            pendingRuns = { queue },
+            newClientId = { "client-${++clientIds}" },
         )
     }
     private val straightRoute = listOf(GeoJsonLineString(listOf(listOf(126.95, 37.46), listOf(126.96, 37.46))))
@@ -240,7 +249,7 @@ class RunViewModelTest {
 
         viewModel.finish(RunResult(3010, 1200), isLoggedIn = true)
 
-        assertEquals(RecordRunRequest(temporaryRouteId = 7, distanceMeters = 3010, durationSeconds = 1200), api.runs.single())
+        assertEquals(RecordRunRequest(temporaryRouteId = 7, distanceMeters = 3010, durationSeconds = 1200, clientId = "client-1"), api.runs.single())
         assertEquals(RunRecordState.Saved(routeId = 42, sharedRouteId = null), viewModel.recordState)
     }
 
@@ -260,7 +269,7 @@ class RunViewModelTest {
 
         viewModel.finish(RunResult(3010, 1200), isLoggedIn = true)
 
-        assertEquals(RecordRunRequest(routeId = 42, distanceMeters = 3010, durationSeconds = 1200, groupId = 5), api.runs.single())
+        assertEquals(RecordRunRequest(routeId = 42, distanceMeters = 3010, durationSeconds = 1200, groupId = 5, clientId = "client-1"), api.runs.single())
     }
 
     @Test
@@ -279,7 +288,7 @@ class RunViewModelTest {
         api.failRun = true
 
         viewModel.finish(RunResult(3010, 1200), isLoggedIn = true)
-        assertEquals(RunRecordState.Failed(UiText.Resource(R.string.error_network)), viewModel.recordState)
+        assertEquals(RunRecordState.Failed(UiText.Resource(R.string.error_network), keptOnDevice = true), viewModel.recordState)
 
         api.failRun = false
         viewModel.retryRecord()
@@ -603,7 +612,8 @@ class RunViewModelTest {
 
         assertTrue(viewModel.recoverInterruptedRun())
 
-        assertEquals(expected, api.runs.last())
+        assertEquals(expected.copy(clientId = null, finishedAt = null), api.runs.last().copy(clientId = null, finishedAt = null))
+        assertEquals(java.time.Instant.ofEpochMilli(wallNow - 60_000).toString(), api.runs.last().finishedAt)
         assertEquals(2, api.runs.size)
         assertNull(viewModel.interruptedRun)
         assertNull(snapshots.snapshot)
@@ -664,6 +674,79 @@ class RunViewModelTest {
         assertEquals(300L, api.runs.single().durationSeconds)
     }
 
+    @Test
+    fun failedSave_keepsTheExactRequestOnThePhone() {
+        api.failRun = true
+        viewModel.start(RunTarget(emptyList(), 3000, routeId = 42, plan = PLAN))
+
+        viewModel.finish(RunResult(3010, 1200, finishedAtMillis = 1_700_000_000_000), isLoggedIn = true)
+
+        val pending = queue.all().single()
+        assertEquals("runner", pending.owner)
+        assertEquals(api.runs.single(), pending.request)
+        assertEquals("client-1", pending.request.clientId)
+        assertEquals("2023-11-14T22:13:20Z", pending.request.finishedAt)
+        assertEquals(wallNow, pending.queuedAtMillis)
+    }
+
+    @Test
+    fun retries_reuseTheClientIdAndClearTheQueueOnceSaved() {
+        api.failRun = true
+        viewModel.start(RunTarget(emptyList(), 3000, routeId = 42))
+        viewModel.finish(RunResult(3010, 1200), isLoggedIn = true)
+        viewModel.retryRecord()
+        assertEquals(1, queue.all().size)
+
+        api.failRun = false
+        viewModel.retryRecord()
+
+        assertEquals(listOf("client-1", "client-1", "client-1"), api.runs.map { it.clientId })
+        assertTrue(queue.all().isEmpty())
+    }
+
+    @Test
+    fun aNewRunGetsANewClientId() {
+        viewModel.start(RunTarget(emptyList(), 3000, routeId = 42))
+        viewModel.finish(RunResult(3010, 1200), isLoggedIn = true)
+        RunTrackingState.update(RunMetrics())
+        viewModel.start(RunTarget(emptyList(), 3000, routeId = 42))
+        viewModel.finish(RunResult(3010, 1200), isLoggedIn = true)
+
+        assertEquals(listOf("client-1", "client-2"), api.runs.map { it.clientId })
+    }
+
+    @Test
+    fun rejectedSave_isNotKeptOnThePhone() {
+        api.rejectRun = 400
+        viewModel.start(RunTarget(emptyList(), 3000, routeId = 42))
+
+        viewModel.finish(RunResult(3010, 1200), isLoggedIn = true)
+
+        assertTrue(queue.all().isEmpty())
+        assertEquals(false, (viewModel.recordState as RunRecordState.Failed).keptOnDevice)
+    }
+
+    @Test
+    fun serverErrors_areKeptOnThePhone() {
+        api.rejectRun = 503
+        viewModel.start(RunTarget(emptyList(), 3000, routeId = 42))
+
+        viewModel.finish(RunResult(3010, 1200), isLoggedIn = true)
+
+        assertEquals(1, queue.all().size)
+        assertEquals(true, (viewModel.recordState as RunRecordState.Failed).keptOnDevice)
+    }
+
+    @Test
+    fun aSaveFinishedElsewhereLeavesTheQueue() {
+        queue.add(PendingRun("runner", RecordRunRequest(routeId = 1, distanceMeters = 1, durationSeconds = 1, clientId = "client-1"), 0))
+        viewModel.start(RunTarget(emptyList(), 3000, routeId = 42))
+
+        viewModel.finish(RunResult(3010, 1200), isLoggedIn = true)
+
+        assertTrue(queue.all().isEmpty())
+    }
+
     private class FakeSnapshotStore : RunSnapshotStore {
         var snapshot: RunSnapshot? = null
         var saves = 0
@@ -682,6 +765,7 @@ class RunViewModelTest {
 
     private class RunApi : FakeApiService() {
         var failRun = false
+        var rejectRun: Int? = null
         var failShare = false
         val runs = mutableListOf<RecordRunRequest>()
         val liveCoachRequests = mutableListOf<LiveRunCoachRequest>()
@@ -690,6 +774,7 @@ class RunViewModelTest {
         override suspend fun recordRun(body: RecordRunRequest): ApiResponse<RunRecord> {
             runs += body
             if (failRun) throw IOException("offline")
+            rejectRun?.let { throw HttpException(Response.error<Any>(it, "{}".toResponseBody())) }
             return ApiResponse(status = "success", data = RunRecord(id = runs.size, routeId = 42))
         }
 
