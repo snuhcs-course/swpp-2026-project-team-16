@@ -74,7 +74,7 @@ fun SwipeToDeleteItem(
                 customActions = listOf(CustomAccessibilityAction(deleteLabel) { delete(); true })
             }
     ) {
-        Box(
+        if (offset.value < 0f) Box(
             modifier = Modifier
                 .matchParentSize()
                 .clip(CardDefaults.shape),

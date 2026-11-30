@@ -45,6 +45,7 @@ import java.io.ByteArrayOutputStream
 
 private const val AVATAR_MAX_SIDE = 512
 private const val AVATAR_JPEG_QUALITY = 85
+private val AVATAR_SIZE = 64.dp
 const val MAX_DISPLAY_NAME_LENGTH = 30
 const val MAX_STATUS_MESSAGE_LENGTH = 100
 
@@ -130,8 +131,7 @@ fun ProfileSection(
         ),
         modifier = modifier.fillMaxWidth()
     ) {
-        Column {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = Spacing.m, end = Spacing.m, top = Spacing.m)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(Spacing.m)) {
             Box {
                 Box(
                     modifier = Modifier.clickable(enabled = username != null && !myPageViewModel.isUploadingAvatar) {
@@ -139,22 +139,22 @@ fun ProfileSection(
                     }
                 ) {
                     if (username == null) {
-                        Box(modifier = Modifier.size(76.dp).placeholder(CircleShape))
+                        Box(modifier = Modifier.size(AVATAR_SIZE).placeholder(CircleShape))
                     } else {
                         ProfileAvatar(
                             bytes = myPageViewModel.avatar,
                             initial = myPageViewModel.displayName.ifBlank { username },
-                            size = 76.dp
+                            size = AVATAR_SIZE
                         )
                     }
                     if (myPageViewModel.isUploadingAvatar) {
-                        CircularProgressIndicator(modifier = Modifier.size(76.dp), strokeWidth = 3.dp)
+                        CircularProgressIndicator(modifier = Modifier.size(AVATAR_SIZE), strokeWidth = 3.dp)
                     }
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
-                            .size(26.dp)
+                            .size(24.dp)
                             .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.surface)
                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
@@ -162,7 +162,7 @@ fun ProfileSection(
                         Icon(
                             painterResource(R.drawable.ic_photo_camera),
                             contentDescription = stringResource(R.string.profile_change_photo),
-                            modifier = Modifier.size(15.dp)
+                            modifier = Modifier.size(14.dp)
                         )
                     }
                 }
@@ -203,7 +203,6 @@ fun ProfileSection(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Spacer(modifier = Modifier.height(Spacing.xs))
                     val status = myPageViewModel.statusMessage
                     Text(
                         status.ifBlank { stringResource(R.string.profile_status_empty) },
@@ -212,36 +211,24 @@ fun ProfileSection(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
+                    Spacer(modifier = Modifier.height(Spacing.xs))
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                        FollowCountChip(
+                            count = myPageViewModel.followerCount,
+                            label = stringResource(R.string.profile_followers),
+                            onClick = onOpenFollowers
+                        )
+                        FollowCountChip(
+                            count = myPageViewModel.followingCount,
+                            label = stringResource(R.string.profile_following),
+                            onClick = onOpenFollowing
+                        )
+                    }
                 }
             }
             IconButton(onClick = { showEditDialog = true }, enabled = username != null) {
                 Icon(painterResource(R.drawable.ic_edit), contentDescription = stringResource(R.string.profile_edit))
             }
-        }
-        HorizontalDivider(
-            color = MaterialTheme.colorScheme.outlineVariant,
-            modifier = Modifier.padding(start = Spacing.m, end = Spacing.m, top = Spacing.m)
-        )
-        Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-            FollowCountCell(
-                count = myPageViewModel.followerCount,
-                label = stringResource(R.string.profile_followers),
-                enabled = username != null,
-                onClick = onOpenFollowers,
-                modifier = Modifier.weight(1f)
-            )
-            VerticalDivider(
-                color = MaterialTheme.colorScheme.outlineVariant,
-                modifier = Modifier.fillMaxHeight().padding(vertical = Spacing.s)
-            )
-            FollowCountCell(
-                count = myPageViewModel.followingCount,
-                label = stringResource(R.string.profile_following),
-                enabled = username != null,
-                onClick = onOpenFollowing,
-                modifier = Modifier.weight(1f)
-            )
-        }
         }
     }
 
@@ -333,14 +320,18 @@ private fun EditProfileDialog(
 }
 
 @Composable
-private fun FollowCountCell(count: Int, label: String, enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(vertical = Spacing.s + 2.dp)
+private fun FollowCountChip(count: Int, label: String, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        contentColor = MaterialTheme.colorScheme.onSurface
     ) {
-        Text(count.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            stringResource(R.string.profile_follow_count, count, label),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+        )
     }
 }

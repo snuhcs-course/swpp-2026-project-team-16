@@ -101,6 +101,12 @@
     <string name="run_stat_distance">거리</string>
     <string name="run_stat_time">시간</string>
     <string name="run_stat_pace">평균 페이스</string>
+    <string name="run_month_pattern">yyyy년 M월</string>
+    <string name="run_total_hero">총 달린 거리</string>
+    <string name="profile_follow_count">%2$s %1$d</string>
+    <plurals name="run_month_summary">
+        <item quantity="other">%1$d회 · %2$s</item>
+    </plurals>
     <string name="run_shared_route">공유된 경로</string>
     <string name="no_saved_routes">아직 저장된 경로가 없습니다.</string>
     <string name="no_saved_routes_message">경로를 만들고 저장하면 여기에서 볼 수 있어요.</string>
