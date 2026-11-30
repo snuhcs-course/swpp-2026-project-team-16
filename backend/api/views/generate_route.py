@@ -131,14 +131,18 @@ def generate_route_api(request):
             status=status.HTTP_400_BAD_REQUEST,
         )
 
-    if distance <= 100:
+    if distance < 500:
         return Response(
             {
                 "status": "error",
-                "message": "distance must be greater than 100",
+                "message": "distance must be at least 500",
             },
             status=status.HTTP_400_BAD_REQUEST,
         )
+
+    variation = request.data.get("variation", 0)
+    if isinstance(variation, bool) or not isinstance(variation, int) or not 0 <= variation <= 7:
+        return error_response("variation must be an integer from 0 to 7")
 
 
     start_name, error = parse_place_name(request.data.get("starting_point_name"), "starting_point_name")
@@ -207,6 +211,7 @@ def generate_route_api(request):
         language=language,
         preferences=preferences,
         preference_text=preference_text,
+        variation=variation,
     )
 
     try:

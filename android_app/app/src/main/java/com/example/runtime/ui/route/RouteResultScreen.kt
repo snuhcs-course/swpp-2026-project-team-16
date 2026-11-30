@@ -53,7 +53,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
 
 private val CARD_HEIGHT = 340.dp
-private val PANEL_HEIGHT = 520.dp
+private val PANEL_HEIGHT = 560.dp
 
 // 6. Route Result Screen (화면 6)
 @Composable
@@ -84,7 +84,8 @@ fun RouteResultScreen(
     val pagerState = rememberPagerState(initialPage = routeViewModel.selectedOption) { options.size }
     val scope = rememberCoroutineScope()
 
-    LaunchedEffect(pagerState) {
+    LaunchedEffect(pagerState, routeViewModel.routeGenerationRevision) {
+        if (routeViewModel.routeGenerationRevision > 0) pagerState.scrollToPage(0)
         snapshotFlow { pagerState.settledPage }.collect(routeViewModel::selectOption)
     }
 
@@ -151,6 +152,38 @@ fun RouteResultScreen(
                 }
                 if (options.size > 1) {
                     PageDots(count = options.size, selected = pagerState.currentPage)
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Spacing.l),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        stringResource(R.string.route_regenerate_prompt),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    TextButton(
+                        onClick = routeViewModel::regenerateRoutes,
+                        enabled = !routeViewModel.isGenerating
+                    ) {
+                        if (routeViewModel.isGenerating) {
+                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                            Spacer(modifier = Modifier.width(Spacing.xs))
+                        }
+                        Text(stringResource(R.string.route_regenerate))
+                    }
+                }
+                routeViewModel.error?.let { message ->
+                    Text(
+                        message.asString(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs)
+                    )
                 }
                 
                 Button(

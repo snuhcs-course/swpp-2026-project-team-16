@@ -133,6 +133,11 @@ class RouteViewModel(
     var selectedOption by mutableStateOf(0)
         private set
 
+    var isGenerating by mutableStateOf(false)
+        private set
+    var routeGenerationRevision by mutableStateOf(0)
+        private set
+
     private var saveStates by mutableStateOf<Map<Int, SaveState>>(emptyMap())
     private var savedRouteIds = emptyMap<Int, Int>()
 
@@ -169,7 +174,7 @@ class RouteViewModel(
         private set
     private var pendingLanguage: String = DEFAULT_LANGUAGE
     private var searchLanguage: String = DEFAULT_LANGUAGE
-    private var isGenerating = false
+    private var generationVariation = 0
     private var elevationJob: Job? = null
     private var sessionScope = newSessionScope()
 
@@ -217,6 +222,8 @@ class RouteViewModel(
         pendingEnd = null
         pendingDistanceMeters = null
         isGenerating = false
+        routeGenerationRevision = 0
+        generationVariation = 0
     }
 
     fun togglePreference(preference: RoutePreference) {
@@ -574,15 +581,15 @@ class RouteViewModel(
             return false
         }
 
-        val meters = distanceInput.trim()
+        val distanceKm = distanceInput.trim()
             .toDoubleOrNull()
             ?.takeIf { it.isFinite() }
-            ?.let { (it * 1000).roundToInt() }
 
-        if (meters == null || meters <= MIN_DISTANCE_METERS) {
+        if (distanceKm == null || distanceKm < MIN_DISTANCE_KM) {
             error = UiText.Resource(R.string.error_distance_min)
             return false
         }
+        val meters = (distanceKm * 1000).roundToInt()
 
         if (paceMakerEnabled) {
             val selectedSegments = runPlan?.paceSegments.orEmpty()
@@ -612,6 +619,7 @@ class RouteViewModel(
         pendingEnd = end
         pendingDistanceMeters = meters
         pendingLanguage = normalizeLanguage(language)
+        generationVariation = 0
         return true
     }
 
@@ -621,6 +629,8 @@ class RouteViewModel(
 
         if (isGenerating) return
         isGenerating = true
+        error = null
+        val variation = generationVariation
         val startedAt = Telemetry.startTime()
         Telemetry.track("route_generation", "started")
 
@@ -639,6 +649,7 @@ class RouteViewModel(
                     language = pendingLanguage,
                     preferences = RoutePreference.entries.filter { it in preferences }.map { it.apiValue },
                     preferenceText = preferenceText.trim(),
+                    variation = variation,
                 )
                 Telemetry.track("route_generation", "succeeded", Telemetry.startTime() - startedAt)
                 options = generatedData.options
@@ -646,6 +657,7 @@ class RouteViewModel(
                     .ifEmpty { listOf(generatedData) }
                 selectedOption = 0
                 generated = options.first()
+                routeGenerationRevision += 1
                 saveStates = emptyMap()
                 savedRouteIds = emptyMap()
                 shareState = ShareState.Idle
@@ -665,6 +677,12 @@ class RouteViewModel(
                 isGenerating = false
             }
         }
+    }
+
+    fun regenerateRoutes() {
+        if (isGenerating || pendingStart == null || pendingDistanceMeters == null) return
+        generationVariation = (generationVariation + 1) % ROUTE_VARIATION_COUNT
+        generate(onSuccess = {}, onFailure = {})
     }
 
     fun selectOption(index: Int) {
@@ -1062,7 +1080,8 @@ class RouteViewModel(
     )
 
     companion object {
-        private const val MIN_DISTANCE_METERS = 100
+        private const val MIN_DISTANCE_KM = 0.5
+        private const val ROUTE_VARIATION_COUNT = 8
         private const val MIN_QUERY_LENGTH = 2
         private const val SEARCH_DEBOUNCE_MS = 300L
         private const val NAME_LOOKUP_TIMEOUT_MS = 3_000L

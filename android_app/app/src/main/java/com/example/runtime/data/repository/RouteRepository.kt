@@ -24,6 +24,7 @@ class RouteRepository(
         language: String,
         preferences: List<String> = emptyList(),
         preferenceText: String = "",
+        variation: Int = 0,
     ): GeneratedRouteData =
         api.generateRoute(
             GenerateRouteRequest(
@@ -37,6 +38,7 @@ class RouteRepository(
                 endPointNameKo = endPoint?.nameKo,
                 preferences = preferences,
                 preferenceText = preferenceText,
+                variation = variation,
             )
         ).requireData()
 

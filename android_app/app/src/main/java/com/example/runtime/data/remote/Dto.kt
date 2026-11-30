@@ -178,6 +178,7 @@ data class GenerateRouteRequest(
     @SerialName("end_point_name_ko") val endPointNameKo: String? = null,
     val preferences: List<String> = emptyList(),
     @SerialName("preference_text") val preferenceText: String = "",
+    val variation: Int = 0,
 )
 
 @Serializable

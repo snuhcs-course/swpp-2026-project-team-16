@@ -146,6 +146,24 @@ class GenerateRouteEndPointTests(FakeMapTestCase):
         self.assertEqual(spy.call_args.kwargs["preferences"], [])
         self.assertEqual(spy.call_args.kwargs["preference_text"], "")
 
+    def test_passes_route_variation_to_the_algorithm(self, llm):
+        response, spy = self.post(variation=3)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(spy.call_args.kwargs["variation"], 3)
+
+    def test_rejects_invalid_route_variation(self, llm):
+        for variation in (-1, 8, True, "2"):
+            response, spy = self.post(variation=variation)
+            self.assertEqual(response.status_code, 400)
+            self.assertEqual(response.data["message"], "variation must be an integer from 0 to 7")
+            spy.assert_not_called()
+
+    def test_rejects_distances_below_500m(self, llm):
+        response, spy = self.post(distance=499)
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.data["message"], "distance must be at least 500")
+        spy.assert_not_called()
+
     def test_rejects_invalid_preferences(self, llm):
         cases = [
             ({"preferences": "flat"}, "preferences must be a list of strings"),

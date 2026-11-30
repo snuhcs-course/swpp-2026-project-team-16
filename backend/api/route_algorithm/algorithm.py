@@ -106,11 +106,30 @@ def count_steps(route_graph, path):
     return count
 
 
-def connect(route_graph, stops):
-    """stops를 순서대로 최단 도로 경로로 이음"""
+def _edge_lengths(data):
+    """Return lengths for either a Graph edge or a MultiGraph edge bundle."""
+    if not isinstance(data, dict):
+        return []
+    values = data.values() if data and all(isinstance(value, dict) for value in data.values()) else (data,)
+    return [edge.get("length", 0) for edge in values if isinstance(edge, dict)]
+
+
+def connect(route_graph, stops, reuse_penalty=3.0):
+    """Connect stops while discouraging roads already used earlier in this candidate."""
     full = []
+    used_edges = {}
+
+    def weighted_length(_u, _v, data):
+        lengths = _edge_lengths(data)
+        base_length = min(lengths) if lengths else 1.0
+        edge_key = frozenset((_u, _v))
+        return base_length * (1 + reuse_penalty * used_edges.get(edge_key, 0))
+
     for a, b in zip(stops, stops[1:]):
-        seg = nx.shortest_path(route_graph, a, b, weight="length")
+        seg = nx.shortest_path(route_graph, a, b, weight=weighted_length)
+        for u, v in zip(seg, seg[1:]):
+            edge_key = frozenset((u, v))
+            used_edges[edge_key] = used_edges.get(edge_key, 0) + 1
         full.extend(seg if not full else seg[1:])
     return full
 
@@ -211,8 +230,9 @@ def create_route(
     mode: str | None = None,
     preferences: list[str] | None = None,
     preference_text: str = "",
+    variation: int = 0,
 ) -> RunningRoute:
-    return create_routes(starting_point, distance, language, end_point, mode, preferences, preference_text)[0]
+    return create_routes(starting_point, distance, language, end_point, mode, preferences, preference_text, variation)[0]
 
 
 def create_routes(
@@ -223,6 +243,7 @@ def create_routes(
     mode: str | None = None,
     preferences: list[str] | None = None,
     preference_text: str = "",
+    variation: int = 0,
 ) -> list[RunningRoute]:
     total_timer = time.perf_counter()
 
@@ -232,6 +253,8 @@ def create_routes(
         raise ValueError(f"Unknown mode: {mode}")
     if mode == "point_to_point" and end_point is None:
         raise ValueError("point_to_point mode requires end_point.")
+    if isinstance(variation, bool) or not isinstance(variation, int) or not 0 <= variation <= 7:
+        raise ValueError("variation must be an integer from 0 to 7.")
 
     multipliers_future = preference_executor.submit(resolve_multipliers, preferences or [], preference_text)
 
@@ -280,7 +303,9 @@ def create_routes(
                 return None
             return [start_node, *nodes, start_node]
 
-        for rot in LOOP_ROTATIONS:
+        rotation_offset = variation * math.pi / 64
+        for base_rotation in LOOP_ROTATIONS:
+            rot = base_rotation + rotation_offset
             c = calibrate(
                 ctx, f"rot {rot:.2f}",
                 make_points=lambda r, rot=rot: loop_waypoints(r, rot),
@@ -297,7 +322,9 @@ def create_routes(
         def stops_out_back(nodes):
             return None if nodes[0] == start_node else [start_node, nodes[0]]
 
-        for direction in OUT_BACK_DIRECTIONS:
+        direction_offset = variation * math.pi / 64
+        for base_direction in OUT_BACK_DIRECTIONS:
+            direction = base_direction + direction_offset
             c = calibrate(
                 ctx, f"dir {math.degrees(direction):.0f}deg",
                 make_points=lambda r, dr=direction: out_back_waypoint(r, dr),
@@ -325,7 +352,9 @@ def create_routes(
             def stops_p2p(nodes):
                 return None if nodes[0] in (start_node, end_node) else [start_node, nodes[0], end_node]
 
-            for theta in ELLIPSE_THETAS:
+            theta_offset = variation * math.pi / 64
+            for base_theta in ELLIPSE_THETAS:
+                theta = base_theta + theta_offset
                 c = calibrate(
                     ctx, f"theta {math.degrees(theta):.0f}deg",
                     make_points=lambda a, th=theta: ellipse_waypoint(s_xy, e_xy, a, th),

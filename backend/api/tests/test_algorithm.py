@@ -1,12 +1,34 @@
 from unittest import mock
 
+import networkx as nx
 from django.test import SimpleTestCase
 
-from api.route_algorithm.algorithm import create_route, create_routes
+from api.route_algorithm.algorithm import connect, create_route, create_routes
 from api.route_algorithm.classes import GeoJSONPoint
 from api.route_algorithm.elevation import ElevationError
 from api.route_algorithm.llm import LLMError
 from api.tests.fakes import SNU, fake_elevations, grid_graph
+
+
+class ConnectRouteTests(SimpleTestCase):
+    def test_avoids_reusing_an_earlier_segment_when_a_detour_exists(self):
+        graph = nx.MultiGraph()
+        graph.add_edge("a", "b", length=1)
+        graph.add_edge("b", "c", length=1)
+        graph.add_edge("c", "d", length=2.5)
+        graph.add_edge("b", "d", length=1)
+
+        path = connect(graph, ["a", "c", "d"])
+
+        self.assertEqual(path, ["a", "b", "c", "d"])
+        self.assertEqual(path.count("b"), 1)
+
+    def test_connect_supports_simple_graphs(self):
+        graph = nx.Graph()
+        graph.add_edge("a", "b", length=2)
+        graph.add_edge("b", "c", length=3)
+
+        self.assertEqual(connect(graph, ["a", "c"]), ["a", "b", "c"])
 
 
 @mock.patch("api.route_algorithm.briefing.generate_text", side_effect=LLMError("offline"))
