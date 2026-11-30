@@ -525,7 +525,8 @@ so send the token if the route may be saved.
     "starting_point_name": "코엑스",
     "end_point_name": "강남역[수도권2호선]",
     "distance": 5000,
-    "language": "ko"
+    "language": "ko",
+    "variation": 0
 }
 ```
 
@@ -547,7 +548,11 @@ Errors from route generation:
   or no route within 50% of the requested distance exists)
 * `503 Service Unavailable` when the map data cannot be downloaded
 
-`distance` is in meters and must be an integer greater than 100.
+`distance` is in meters and must be an integer of at least 500. Values below 500 return `400 Bad Request`.
+
+`variation` is optional and defaults to `0`. It accepts an integer from `0` to `7`; each value shifts
+the route-generation waypoint angles to provide a different set of route candidates when the user
+requests regeneration.
 
 `language` is optional: `"ko"` (default) or `"en"`. The `briefing` is written in this language.
 Any other value returns `400 Bad Request`.

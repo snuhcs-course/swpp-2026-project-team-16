@@ -353,13 +353,39 @@ class RouteViewModelOptionsTest {
     }
 
     @Test
-    fun prepare_rejectsDistancesOf100mOrLess() {
+    fun prepare_rejectsDistancesBelow500m() {
         viewModel.selectPoint(viewModel.startField, "Start", 126.952, 37.46)
-        for (input in listOf("", "abc", "0.1", "-2")) {
+        for (input in listOf("", "abc", "0.499", "-2")) {
             viewModel.distanceInput = input
             assertFalse(input, viewModel.prepare("en"))
             assertEquals(UiText.Resource(R.string.error_distance_min), viewModel.error)
         }
+    }
+
+    @Test
+    fun prepare_acceptsExactly500m() {
+        viewModel.selectPoint(viewModel.startField, "Start", 126.952, 37.46)
+        viewModel.distanceInput = "0.5"
+
+        assertTrue(viewModel.prepare("en"))
+        assertEquals(500, viewModel.pendingDistanceMeters)
+    }
+
+    @Test
+    fun regenerateRequestsNextWaypointVariationAndKeepsRouteInputs() {
+        api.response = generated(option(1, 3010), option(2, 3060))
+        viewModel.selectPoint(viewModel.startField, "Start", 126.952, 37.46)
+        viewModel.distanceInput = "3"
+        assertTrue(viewModel.prepare("en"))
+        viewModel.generate(onSuccess = {}, onFailure = {})
+
+        viewModel.regenerateRoutes()
+
+        assertEquals(2, api.requests.size)
+        assertEquals(0, api.requests[0].variation)
+        assertEquals(1, api.requests[1].variation)
+        assertEquals(3000, api.requests[1].distance)
+        assertEquals(api.requests[0].startingPoint, api.requests[1].startingPoint)
     }
 
     @Test

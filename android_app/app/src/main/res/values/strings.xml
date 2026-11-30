@@ -143,7 +143,7 @@
     <string name="no_places_found">No places found.</string>
     <string name="error_start_point_required">Search for a start point and select it from the list.</string>
     <string name="error_end_point_not_selected">Select an end point from the list, or leave it empty.</string>
-    <string name="error_distance_min">Enter a distance greater than 0.1 km.</string>
+    <string name="error_distance_min">Enter a distance of at least 0.5 km.</string>
     <string name="error_offline">Your internet connection is unstable.</string>
     <string name="error_network">Cannot reach the server.</string>
     <string name="error_unknown">Something went wrong.</string>
@@ -174,6 +174,8 @@
     <string name="slope_legend_downhill">Downhill</string>
 
     <string name="run_start">Start</string>
+    <string name="route_regenerate_prompt">Not happy with these routes?</string>
+    <string name="route_regenerate">Regenerate routes</string>
     <string name="run_waiting_for_gps">Waiting for GPS location…</string>
     <string name="run_location_unavailable">Location is unavailable. Check location settings.</string>
     <string name="run_off_route">Head back to the highlighted course. Guidance resumes once you rejoin it.</string>
