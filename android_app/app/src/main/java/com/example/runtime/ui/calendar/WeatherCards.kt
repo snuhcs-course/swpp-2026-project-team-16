@@ -42,7 +42,7 @@ fun WeatherCards(state: WeatherState, onRetry: () -> Unit, modifier: Modifier = 
     when (state) {
         WeatherState.Loading -> Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), modifier = modifier.fillMaxWidth()) {
             repeat(2) {
-                Box(modifier = Modifier.weight(1f).height(150.dp).placeholder(MaterialTheme.shapes.large))
+                Box(modifier = Modifier.weight(1f).height(112.dp).placeholder(MaterialTheme.shapes.large))
             }
         }
         WeatherState.Failed -> Card(
@@ -115,8 +115,6 @@ private fun WeatherCard(briefing: WeatherBriefing, isNearMe: Boolean, modifier: 
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(Modifier.height(2.dp))
-        Text(briefing.weatherTip, style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -155,7 +153,5 @@ private fun AirCard(briefing: WeatherBriefing, modifier: Modifier) {
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(Modifier.height(2.dp))
-        briefing.airTip?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
     }
 }

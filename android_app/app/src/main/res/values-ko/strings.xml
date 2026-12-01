@@ -684,7 +684,7 @@
     <string name="notification_kind_route_review_desc">내가 공유한 코스에 리뷰가 달렸을 때</string>
     <string name="nav_calendar">캘린더</string>
     <string name="calendar_title">러닝 캘린더</string>
-    <string name="calendar_log_in_title">로그인하면 러닝 캘린더를 볼 수 있어요</string>
+    <string name="calendar_log_in_title">로그인하면 러닝 캘린더를\n볼 수 있어요</string>
     <string name="calendar_log_in_message">뛴 날과 참가한 그룹 일정이 달력에 표시돼요.</string>
     <string name="calendar_previous_month">이전 달</string>
     <string name="calendar_next_month">다음 달</string>
