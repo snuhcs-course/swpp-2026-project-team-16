@@ -15,9 +15,10 @@ from api.route_algorithm.classes import GeoJSONPoint
 from api.services.place_translation import translate_names
 from api.route_algorithm.preferences import MAX_PREFERENCE_TEXT_LENGTH, validate_options
 from api.activity import log_activity
+from api.services.tmap import PedestrianRouteError
 
 
-ROUTE_TIMEOUT_SECONDS = 35
+ROUTE_TIMEOUT_SECONDS = 60
 TRANSLATION_WAIT_SECONDS = 10
 MAX_PLACE_NAME_LENGTH = 100
 MAP_UNAVAILABLE_MESSAGE = "Could not load map data. Please try again later."
@@ -218,7 +219,7 @@ def generate_route_api(request):
         routes = future.result(timeout=ROUTE_TIMEOUT_SECONDS)
     except FutureTimeoutError:
         return unavailable_response("Route generation is taking too long. Please try again in a moment.")
-    except (requests.RequestException, InsufficientResponseError, ResponseStatusCodeError):
+    except (PedestrianRouteError, requests.RequestException, InsufficientResponseError, ResponseStatusCodeError):
         return unavailable_response(MAP_UNAVAILABLE_MESSAGE)
     except ValueError as e:
         return error_response(str(e))
