@@ -101,6 +101,12 @@
     <string name="run_stat_distance">거리</string>
     <string name="run_stat_time">시간</string>
     <string name="run_stat_pace">평균 페이스</string>
+    <string name="report_archive_shortcut">AI 리포트</string>
+    <string name="report_archive_title">AI 리포트 보관함</string>
+    <string name="report_archive_hint">지난 러닝의 리포트예요. 눌러서 다시 볼 수 있어요.</string>
+    <string name="report_archive_empty_title">아직 보관된 리포트가 없어요</string>
+    <string name="report_archive_empty_message">로그인한 채 러닝을 마치면 AI 리포트가 여기에 보관돼요.</string>
+    <string name="report_archive_in_range">목표 페이스 구간 %2$d개 중 %1$d개</string>
     <string name="run_month_pattern">yyyy년 M월</string>
     <string name="run_total_hero">총 달린 거리</string>
     <string name="profile_follow_count">%2$s %1$d</string>

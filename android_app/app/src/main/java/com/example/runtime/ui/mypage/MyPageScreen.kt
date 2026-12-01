@@ -2,6 +2,8 @@ package com.example.runtime.ui.mypage
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -54,6 +56,7 @@ fun MyPageScreen(
     onRunAgain: (RunHistoryItem) -> Unit,
     onCreateRoute: () -> Unit,
     onOpenRunningStyle: () -> Unit,
+    onOpenReports: () -> Unit,
     onOpenMyFollows: (String, FollowListType) -> Unit,
     onOpenInvites: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -98,12 +101,20 @@ fun MyPageScreen(
         item(key = "shortcuts") {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.m, vertical = Spacing.s)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = Spacing.m, vertical = Spacing.s)
             ) {
                 ShortcutChip(
                     text = stringResource(R.string.running_style_title),
                     icon = R.drawable.ic_directions_run,
                     onClick = onOpenRunningStyle
+                )
+                ShortcutChip(
+                    text = stringResource(R.string.report_archive_shortcut),
+                    icon = R.drawable.ic_rate_review,
+                    onClick = onOpenReports
                 )
                 if (myPageViewModel.inviteCount > 0) {
                     ShortcutChip(

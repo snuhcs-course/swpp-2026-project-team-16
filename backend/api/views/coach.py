@@ -155,4 +155,50 @@ def run_report(request, run_id):
     if not run.report or run.report.get("language") != language:
         run.report = build_report(run, language)
         run.save(update_fields=["report"])
-    return Response({"status": "success", "data": run.report}, status=status.HTTP_200_OK)
+    data = {
+        **run.report,
+        "run_id": run.id,
+        "finished_at": run.finished_at,
+        "split_durations": run.splits or [],
+        "rating": run.rating,
+    }
+    return Response({"status": "success", "data": data}, status=status.HTTP_200_OK)
+
+
+def _archive_item(run, language):
+    report = run.report
+    plan = report.get("plan") or {}
+    route = run.route
+    start_name, end_name = route.localized_names(language)
+    shared_route = getattr(route, "shared", None)
+    splits = report.get("splits") or []
+    return {
+        "run_id": run.id,
+        "finished_at": run.finished_at,
+        "distance_m": run.distance_m,
+        "duration_s": run.duration_s,
+        "average_pace_s": report.get("average_pace_s"),
+        "route_distance": route.distance,
+        "start_name": start_name,
+        "end_name": end_name,
+        "shared_title": shared_route.title if shared_route else "",
+        "source": route.source,
+        "run_type": plan.get("run_type"),
+        "in_range_count": report.get("in_range_count", 0),
+        "judged_split_count": sum(1 for row in splits if row.get("status")),
+        "comment": report.get("comment", ""),
+    }
+
+
+@api_view(["GET"])
+def run_reports(request):
+    if not request.user.is_authenticated:
+        return _auth_required()
+    runs = (
+        RouteRun.objects.filter(user=request.user, report__isnull=False)
+        .select_related("route", "route__shared")
+        .order_by("-finished_at", "-id")
+    )
+    language = request_language(request)
+    data = [_archive_item(run, language) for run in runs if run.report]
+    return Response({"status": "success", "data": data}, status=status.HTTP_200_OK)

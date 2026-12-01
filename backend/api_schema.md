@@ -1139,14 +1139,64 @@ Required. Only the runner can read the report.
             "reason": "...",
             "plan": { "run_type": "easy", "distance_m": 6000, "pace_min_s": 380, "pace_max_s": 410 }
         },
-        "language": "en"
+        "language": "en",
+        "run_id": 42,
+        "finished_at": "2026-11-30T07:12:03+09:00",
+        "split_durations": [392, 381, 366, 358, 371],
+        "rating": 4
     }
 }
 ```
 
 ### Description
 
+`run_id`, `finished_at`, `split_durations` (seconds for each full kilometer, as recorded) and `rating` (null when not rated) are read from the run on every request and are not stored in the report. The app uses them to show the report again from the report archive.
+
 All numbers are computed by the server. The LLM writes the comment and picks the next run's type, distance and rest days, using the runner's style and runs from the last 14 days. The next run's pace is computed by the server. If the LLM fails, rule-based text and choices are used. The report is generated once per language and stored with the run.
+
+---
+
+## Report Archive
+
+### Endpoint
+
+```
+GET /api/v1/runs/reports/
+```
+
+### Authentication
+
+Required.
+
+### Response
+
+```json
+{
+    "status": "success",
+    "data": [
+        {
+            "run_id": 42,
+            "finished_at": "2026-11-30T07:12:03+09:00",
+            "distance_m": 5000,
+            "duration_s": 1868,
+            "average_pace_s": 374,
+            "route_distance": 5000,
+            "start_name": "Yeouinaru Station",
+            "end_name": "",
+            "shared_title": "",
+            "source": "generated",
+            "run_type": "recovery",
+            "in_range_count": 2,
+            "judged_split_count": 5,
+            "comment": "You held the recovery pace for the first 2 km..."
+        }
+    ]
+}
+```
+
+### Description
+
+Lists the user's runs that already have a report, newest first. A run gets a report the first time its report is opened. `run_type` is null when the run had no plan, and `judged_split_count` is 0 then. `comment` is in the language the report was last generated in. Open a report with `GET /api/v1/runs/<run_id>/report/`.
 
 ---
 

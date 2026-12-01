@@ -409,3 +409,46 @@ class RunCoachApiTests(APITestCase):
         run = RouteRun.objects.create(user=other, route=self.route, distance_m=5000, duration_s=1800)
         self.log_in()
         self.assertEqual(self.client.get(f"/api/v1/runs/{run.id}/report/").status_code, 404)
+
+    @mock.patch("api.services.run_coach.generate_text", side_effect=LLMError("down"))
+    def test_report_carries_the_run_so_it_can_be_shown_again(self, _):
+        run = RouteRun.objects.create(
+            user=self.user, route=self.route, distance_m=5000, duration_s=1868,
+            plan=RECOVERY_PLAN, splits=[392, 381, 366, 358, 371], rating=4,
+        )
+        self.log_in()
+        data = self.client.get(f"/api/v1/runs/{run.id}/report/?language=ko").data["data"]
+        self.assertEqual(data["run_id"], run.id)
+        self.assertEqual(data["split_durations"], [392, 381, 366, 358, 371])
+        self.assertEqual(data["rating"], 4)
+        self.assertIn("finished_at", data)
+        run.refresh_from_db()
+        self.assertNotIn("split_durations", run.report)
+
+    @mock.patch("api.services.run_coach.generate_text", side_effect=LLMError("down"))
+    def test_report_archive_lists_only_my_runs_that_have_a_report(self, _):
+        older = RouteRun.objects.create(
+            user=self.user, route=self.route, distance_m=5000, duration_s=1868,
+            plan=RECOVERY_PLAN, splits=[392, 381, 366, 358, 371],
+        )
+        newer = RouteRun.objects.create(user=self.user, route=self.route, distance_m=3000, duration_s=1000)
+        RouteRun.objects.create(user=self.user, route=self.route, distance_m=2000, duration_s=700)
+        other = get_user_model().objects.create_user(username="other", email="o@test.com", password="password123")
+        RouteRun.objects.create(user=other, route=self.route, distance_m=5000, duration_s=1800, report={"comment": "x"})
+        self.log_in()
+        self.client.get(f"/api/v1/runs/{older.id}/report/?language=ko")
+        self.client.get(f"/api/v1/runs/{newer.id}/report/?language=ko")
+
+        response = self.client.get("/api/v1/runs/reports/")
+
+        self.assertEqual(response.status_code, 200)
+        items = response.data["data"]
+        self.assertEqual([item["run_id"] for item in items], [newer.id, older.id])
+        self.assertEqual(items[1]["run_type"], "recovery")
+        self.assertEqual((items[1]["in_range_count"], items[1]["judged_split_count"]), (2, 5))
+        self.assertIsNone(items[0]["run_type"])
+        self.assertEqual(items[0]["judged_split_count"], 0)
+        self.assertTrue(items[1]["comment"])
+
+    def test_report_archive_needs_login(self):
+        self.assertEqual(self.client.get("/api/v1/runs/reports/").status_code, 401)

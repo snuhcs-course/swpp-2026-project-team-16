@@ -2,6 +2,7 @@ package com.example.runtime.data.repository
 
 import com.example.runtime.data.remote.ApiClient
 import com.example.runtime.data.remote.ApiService
+import com.example.runtime.data.remote.ReportArchiveItem
 import com.example.runtime.data.remote.RunPlan
 import com.example.runtime.data.remote.RunPlanRequest
 import com.example.runtime.data.remote.RunReport
@@ -30,6 +31,8 @@ class CoachRepository(private val api: ApiService = ApiClient.api) {
     ).requireData()
 
     suspend fun runReport(runId: Int): RunReport = api.runReport(runId).requireData()
+
+    suspend fun runReports(): List<ReportArchiveItem> = api.runReports().requireData()
 
     suspend fun liveRunCoaching(request: LiveRunCoachRequest): LiveRunCoachResponse =
         api.liveRunCoaching(request).requireData()
