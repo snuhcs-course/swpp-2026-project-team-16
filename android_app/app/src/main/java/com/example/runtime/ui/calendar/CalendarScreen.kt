@@ -113,7 +113,7 @@ fun CalendarScreen(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(start = Spacing.s, top = Spacing.m, bottom = Spacing.s),
+            modifier = Modifier.fillMaxWidth().padding(start = Spacing.s, top = Spacing.m, bottom = Spacing.l),
         ) {
             Text(
                 stringResource(R.string.calendar_title),
