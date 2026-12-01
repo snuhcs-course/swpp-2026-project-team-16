@@ -52,6 +52,7 @@ import com.example.runtime.R
 import com.example.runtime.data.remote.RunHistoryItem
 import com.example.runtime.data.remote.RunningGroup
 import com.example.runtime.ui.common.AccentButton
+import com.example.runtime.ui.common.CenteredGuestLayout
 import com.example.runtime.ui.common.EmptyState
 import com.example.runtime.ui.common.asString
 import com.example.runtime.ui.common.formatDistance
@@ -68,6 +69,27 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
+
+@Composable
+private fun CalendarHeader(
+    unreadNotificationCount: Int,
+    onOpenNotifications: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.fillMaxWidth().padding(start = Spacing.s, top = Spacing.m, bottom = Spacing.l),
+    ) {
+        Text(
+            stringResource(R.string.calendar_title),
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.weight(1f),
+        )
+        if (onOpenNotifications != null) {
+            NotificationBell(unreadCount = unreadNotificationCount, onClick = onOpenNotifications)
+        }
+    }
+}
 
 @Composable
 fun CalendarScreen(
@@ -100,9 +122,27 @@ fun CalendarScreen(
     LaunchedEffect(isLoggedIn) {
         if (isLoggedIn) viewModel.load() else viewModel.reset()
     }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(isLoggedIn) {
+        if (!isLoggedIn) return@LaunchedEffect
         refreshWeather()
         if (!context.hasLocationPermission()) locationPermission.launch(LOCATION_PERMISSIONS)
+    }
+
+    if (!isLoggedIn) {
+        CenteredGuestLayout(
+            header = {
+                CalendarHeader(unreadNotificationCount, onOpenNotifications, Modifier.padding(horizontal = Spacing.m))
+            }
+        ) {
+            EmptyState(
+                icon = R.drawable.ic_calendar,
+                title = stringResource(R.string.calendar_log_in_title),
+                message = stringResource(R.string.calendar_log_in_message),
+            ) {
+                AccentButton(text = stringResource(R.string.action_log_in), onClick = onLogIn)
+            }
+        }
+        return
     }
 
     Column(
@@ -111,33 +151,9 @@ fun CalendarScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = Spacing.m),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(start = Spacing.s, top = Spacing.m, bottom = Spacing.l),
-        ) {
-            Text(
-                stringResource(R.string.calendar_title),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.weight(1f),
-            )
-            if (onOpenNotifications != null) {
-                NotificationBell(unreadCount = unreadNotificationCount, onClick = onOpenNotifications)
-            }
-        }
+        CalendarHeader(unreadNotificationCount, onOpenNotifications)
         WeatherCards(state = viewModel.weather, onRetry = { refreshWeather(force = true) })
         Spacer(Modifier.height(Spacing.m))
-
-        if (!isLoggedIn) {
-            EmptyState(
-                icon = R.drawable.ic_calendar,
-                title = stringResource(R.string.calendar_log_in_title),
-                message = stringResource(R.string.calendar_log_in_message),
-                modifier = Modifier.fillMaxWidth().padding(top = Spacing.l),
-            ) {
-                AccentButton(text = stringResource(R.string.action_log_in), onClick = onLogIn)
-            }
-            return@Column
-        }
 
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             IconButton(onClick = viewModel::showPreviousMonth) {
