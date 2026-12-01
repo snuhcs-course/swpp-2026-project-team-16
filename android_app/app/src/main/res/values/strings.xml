@@ -103,6 +103,13 @@
     <string name="run_stat_distance">Distance</string>
     <string name="run_stat_time">Time</string>
     <string name="run_stat_pace">Avg pace</string>
+    <string name="run_month_pattern">MMMM yyyy</string>
+    <string name="run_total_hero">Total distance</string>
+    <string name="profile_follow_count">%1$d %2$s</string>
+    <plurals name="run_month_summary">
+        <item quantity="one">%1$d run · %2$s</item>
+        <item quantity="other">%1$d runs · %2$s</item>
+    </plurals>
     <string name="run_shared_route">Shared route</string>
     <string name="no_saved_routes">No saved routes yet.</string>
     <string name="no_saved_routes_message">Generate a route and save it to see it here.</string>

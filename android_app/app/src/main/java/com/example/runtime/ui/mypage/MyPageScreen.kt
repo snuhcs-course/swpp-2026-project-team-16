@@ -1,13 +1,18 @@
 package com.example.runtime.ui.mypage
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -16,10 +21,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.runtime.R
 import com.example.runtime.data.remote.RunHistoryItem
+import com.example.runtime.data.remote.SavedRoute
 import com.example.runtime.ui.common.AccentButton
-import com.example.runtime.ui.profile.FollowListType
 import com.example.runtime.ui.common.EmptyState
-import com.example.runtime.ui.common.StatItem
 import com.example.runtime.ui.common.LocalAppMessages
 import com.example.runtime.ui.common.asString
 import com.example.runtime.ui.common.formatDistance
@@ -28,17 +32,20 @@ import com.example.runtime.ui.common.formatPace
 import com.example.runtime.ui.common.placeholder
 import com.example.runtime.ui.common.routeTitle
 import com.example.runtime.ui.common.sharedElement
+import com.example.runtime.ui.profile.FollowListType
 import com.example.runtime.ui.theme.Spacing
 import java.time.OffsetDateTime
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeParseException
+import java.time.format.TextStyle
+import java.util.Locale
 
 private const val TAB_SAVED = 0
 private const val TAB_RUNS = 1
-private val RUN_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy.MM.dd HH:mm")
+private val CLOCK_FORMAT = DateTimeFormatter.ofPattern("HH:mm")
+private val SAVED_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy.MM.dd")
 
 // 7. My Page Screen (화면 7)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MyPageScreen(
     myPageViewModel: MyPageViewModel,
@@ -55,74 +62,89 @@ fun MyPageScreen(
     val messages = LocalAppMessages.current
     val haptic = LocalHapticFeedback.current
     val deletedMessage = stringResource(R.string.route_deleted_message)
+    val selectedTab = myPageViewModel.selectedTab
 
     LaunchedEffect(Unit) {
         myPageViewModel.refresh()
     }
 
-    Column(modifier = Modifier.fillMaxSize().padding(horizontal = Spacing.m)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = Spacing.m, bottom = Spacing.s),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                stringResource(R.string.nav_my_page),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.weight(1f).padding(start = Spacing.s)
-            )
-            IconButton(onClick = onOpenSettings) {
-                Icon(painterResource(R.drawable.ic_settings), contentDescription = stringResource(R.string.settings_title))
-            }
-        }
-        ProfileSection(
-            myPageViewModel = myPageViewModel,
-            modifier = Modifier.padding(bottom = Spacing.s),
-            onOpenFollowers = { myPageViewModel.username?.let { onOpenMyFollows(it, FollowListType.FOLLOWERS) } },
-            onOpenFollowing = { myPageViewModel.username?.let { onOpenMyFollows(it, FollowListType.FOLLOWING) } }
-        )
-        if (myPageViewModel.inviteCount > 0) {
-            FilledTonalButton(
-                onClick = onOpenInvites,
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.s)
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = Spacing.l)
+    ) {
+        item(key = "title") {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = Spacing.l, end = Spacing.s, top = Spacing.m, bottom = Spacing.s),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(painterResource(R.drawable.ic_groups), contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(Spacing.s))
-                Text(pluralStringResource(R.plurals.group_invite_banner, myPageViewModel.inviteCount, myPageViewModel.inviteCount))
+                Text(
+                    stringResource(R.string.nav_my_page),
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = onOpenSettings) {
+                    Icon(painterResource(R.drawable.ic_settings), contentDescription = stringResource(R.string.settings_title))
+                }
             }
         }
-        OutlinedButton(
-            onClick = onOpenRunningStyle,
-            shape = MaterialTheme.shapes.medium,
-            modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.s)
-        ) {
-            Icon(painterResource(R.drawable.ic_directions_run), contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(modifier = Modifier.width(Spacing.s))
-            Text(stringResource(R.string.running_style_title))
-        }
-        myPageViewModel.error?.let {
-            Text(
-                it.asString(),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(horizontal = Spacing.s, vertical = Spacing.s)
+        item(key = "profile") {
+            ProfileSection(
+                myPageViewModel = myPageViewModel,
+                modifier = Modifier.padding(horizontal = Spacing.m),
+                onOpenFollowers = { myPageViewModel.username?.let { onOpenMyFollows(it, FollowListType.FOLLOWERS) } },
+                onOpenFollowing = { myPageViewModel.username?.let { onOpenMyFollows(it, FollowListType.FOLLOWING) } }
             )
         }
-        val selectedTab = myPageViewModel.selectedTab
-        PrimaryTabRow(selectedTabIndex = selectedTab, containerColor = MaterialTheme.colorScheme.background) {
-            Tab(
-                selected = selectedTab == TAB_SAVED,
-                onClick = { myPageViewModel.selectedTab = TAB_SAVED },
-                text = { Text(stringResource(R.string.my_page_tab_saved), style = MaterialTheme.typography.titleSmall) }
-            )
-            Tab(
-                selected = selectedTab == TAB_RUNS,
-                onClick = { myPageViewModel.selectedTab = TAB_RUNS },
-                text = { Text(stringResource(R.string.my_page_tab_runs), style = MaterialTheme.typography.titleSmall) }
-            )
+        item(key = "shortcuts") {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.m, vertical = Spacing.s)
+            ) {
+                ShortcutChip(
+                    text = stringResource(R.string.running_style_title),
+                    icon = R.drawable.ic_directions_run,
+                    onClick = onOpenRunningStyle
+                )
+                if (myPageViewModel.inviteCount > 0) {
+                    ShortcutChip(
+                        text = pluralStringResource(R.plurals.group_invite_banner, myPageViewModel.inviteCount, myPageViewModel.inviteCount),
+                        icon = R.drawable.ic_groups,
+                        onClick = onOpenInvites,
+                        highlighted = true
+                    )
+                }
+            }
+        }
+        myPageViewModel.error?.let { error ->
+            item(key = "error") {
+                Text(
+                    error.asString(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s)
+                )
+            }
+        }
+        stickyHeader(key = "tabs") {
+            PrimaryTabRow(
+                selectedTabIndex = selectedTab,
+                containerColor = MaterialTheme.colorScheme.background,
+                modifier = Modifier.padding(horizontal = Spacing.m)
+            ) {
+                Tab(
+                    selected = selectedTab == TAB_SAVED,
+                    onClick = { myPageViewModel.selectedTab = TAB_SAVED },
+                    text = { Text(stringResource(R.string.my_page_tab_saved), style = MaterialTheme.typography.titleSmall) }
+                )
+                Tab(
+                    selected = selectedTab == TAB_RUNS,
+                    onClick = { myPageViewModel.selectedTab = TAB_RUNS },
+                    text = { Text(stringResource(R.string.my_page_tab_runs), style = MaterialTheme.typography.titleSmall) }
+                )
+            }
         }
         if (selectedTab == TAB_RUNS) {
-            RunHistoryTab(
+            runHistoryItems(
                 runs = myPageViewModel.runs,
                 isLoading = myPageViewModel.isLoading,
                 hasError = myPageViewModel.error != null,
@@ -135,127 +157,67 @@ fun MyPageScreen(
                 onRunAgain = onRunAgain,
                 onCreateRoute = onCreateRoute
             )
-        } else when {
-            myPageViewModel.isLoading && myPageViewModel.routes.isEmpty() -> Column(
-                verticalArrangement = Arrangement.spacedBy(Spacing.m),
-                modifier = Modifier.padding(top = Spacing.s)
-            ) {
-                repeat(3) { Box(modifier = Modifier.fillMaxWidth().height(112.dp).placeholder(MaterialTheme.shapes.medium)) }
-            }
-            myPageViewModel.routes.isEmpty() && myPageViewModel.error == null -> EmptyState(
-                icon = R.drawable.ic_directions_run,
-                title = stringResource(R.string.no_saved_routes),
-                message = stringResource(R.string.no_saved_routes_message),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                AccentButton(
-                    text = stringResource(R.string.action_create_route),
-                    icon = R.drawable.ic_route,
-                    onClick = onCreateRoute,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-            else -> {
-                Text(
-                    stringResource(R.string.saved_routes_count, myPageViewModel.routes.size),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = Spacing.s, top = Spacing.s, bottom = Spacing.xs)
-                )
-                LazyColumn(contentPadding = PaddingValues(bottom = Spacing.m)) {
-                    items(myPageViewModel.routes, key = { it.id }) { route ->
-                        SwipeToDeleteItem(
-                            revealed = revealedRouteId == route.id,
-                            onRevealChange = { revealed ->
-                                revealedRouteId = if (revealed) route.id else revealedRouteId.takeUnless { it == route.id }
-                            },
-                            onDelete = {
-                                revealedRouteId = null
-                                haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                                myPageViewModel.deleteFromList(route.id)
-                                messages?.show(deletedMessage)
-                            },
-                            modifier = Modifier
-                                .animateItem()
-                                .fillMaxWidth()
-                                .padding(vertical = 6.dp)
-                        ) {
-                            Card(
-                                onClick = {
-                                    if (revealedRouteId != null) revealedRouteId = null else onRouteClick(route.id)
-                                },
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                    contentColor = MaterialTheme.colorScheme.onSurface
-                                ),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Column(modifier = Modifier.padding(Spacing.m)) {
-                                    val defaultTitle = routeTitle(route.startName, route.endName, route.distance)
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(
-                                            text = route.name.ifBlank { defaultTitle },
-                                            style = MaterialTheme.typography.titleMedium,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.weight(1f).sharedElement("route-title-${route.id}")
-                                        )
-                                        Spacer(modifier = Modifier.width(Spacing.s))
-                                        DistanceBadge(formatDistance(route.distance))
-                                    }
-                                    if (route.name.isNotBlank()) {
-                                        Text(
-                                            text = defaultTitle,
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.height(Spacing.s))
-                                    Text(
-                                        text = route.briefing,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Spacer(modifier = Modifier.height(Spacing.s))
-                                    Text(
-                                        text = route.savedAt.take(10),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+        } else {
+            savedRouteItems(
+                routes = myPageViewModel.routes,
+                isLoading = myPageViewModel.isLoading,
+                hasError = myPageViewModel.error != null,
+                revealedRouteId = revealedRouteId,
+                onRevealChange = { routeId, revealed ->
+                    revealedRouteId = if (revealed) routeId else revealedRouteId.takeUnless { it == routeId }
+                },
+                onRouteClick = { routeId ->
+                    if (revealedRouteId != null) revealedRouteId = null else onRouteClick(routeId)
+                },
+                onDelete = { routeId ->
+                    revealedRouteId = null
+                    haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                    myPageViewModel.deleteFromList(routeId)
+                    messages?.show(deletedMessage)
+                },
+                onCreateRoute = onCreateRoute
+            )
         }
     }
 }
 
 @Composable
-private fun RunHistoryTab(
-    runs: List<RunHistoryItem>,
-    isLoading: Boolean,
-    hasError: Boolean,
-    onRunClick: (RunHistoryItem) -> Unit,
-    onRunAgain: (RunHistoryItem) -> Unit,
-    onCreateRoute: () -> Unit,
-) {
-    when {
-        isLoading && runs.isEmpty() -> Column(
-            verticalArrangement = Arrangement.spacedBy(Spacing.m),
-            modifier = Modifier.padding(top = Spacing.m)
+private fun ShortcutChip(text: String, icon: Int, onClick: () -> Unit, highlighted: Boolean = false) {
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.extraLarge,
+        color = if (highlighted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+        contentColor = if (highlighted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = Spacing.s)
         ) {
-            repeat(3) { Box(modifier = Modifier.fillMaxWidth().height(112.dp).placeholder(MaterialTheme.shapes.medium)) }
+            Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(text, style = MaterialTheme.typography.labelLarge)
         }
-        runs.isEmpty() && !hasError -> EmptyState(
+    }
+}
+
+private fun LazyListScope.loadingPlaceholders(height: Int) {
+    item(key = "loading") {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(Spacing.s),
+            modifier = Modifier.padding(horizontal = Spacing.m, vertical = Spacing.m)
+        ) {
+            repeat(4) { Box(modifier = Modifier.fillMaxWidth().height(height.dp).placeholder(MaterialTheme.shapes.medium)) }
+        }
+    }
+}
+
+private fun LazyListScope.emptyItem(title: Int, message: Int, onCreateRoute: () -> Unit) {
+    item(key = "empty") {
+        EmptyState(
             icon = R.drawable.ic_directions_run,
-            title = stringResource(R.string.no_runs),
-            message = stringResource(R.string.no_runs_message),
-            modifier = Modifier.fillMaxSize()
+            title = stringResource(title),
+            message = stringResource(message),
+            modifier = Modifier.padding(top = Spacing.l)
         ) {
             AccentButton(
                 text = stringResource(R.string.action_create_route),
@@ -264,13 +226,150 @@ private fun RunHistoryTab(
                 modifier = Modifier.fillMaxWidth()
             )
         }
-        else -> LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(Spacing.m),
-            contentPadding = PaddingValues(vertical = Spacing.m)
-        ) {
+    }
+}
+
+private fun LazyListScope.savedRouteItems(
+    routes: List<SavedRoute>,
+    isLoading: Boolean,
+    hasError: Boolean,
+    revealedRouteId: Int?,
+    onRevealChange: (Int, Boolean) -> Unit,
+    onRouteClick: (Int) -> Unit,
+    onDelete: (Int) -> Unit,
+    onCreateRoute: () -> Unit,
+) {
+    when {
+        isLoading && routes.isEmpty() -> loadingPlaceholders(96)
+        routes.isEmpty() && !hasError -> emptyItem(R.string.no_saved_routes, R.string.no_saved_routes_message, onCreateRoute)
+        else -> {
+            item(key = "saved-count") {
+                Text(
+                    stringResource(R.string.saved_routes_count, routes.size),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = Spacing.l, top = Spacing.m, bottom = Spacing.xs)
+                )
+            }
+            items(routes, key = { "route-${it.id}" }) { route ->
+                SwipeToDeleteItem(
+                    revealed = revealedRouteId == route.id,
+                    onRevealChange = { onRevealChange(route.id, it) },
+                    onDelete = { onDelete(route.id) },
+                    modifier = Modifier
+                        .animateItem()
+                        .fillMaxWidth()
+                        .padding(horizontal = Spacing.m, vertical = Spacing.xs)
+                ) {
+                    SavedRouteCard(route = route, onClick = { onRouteClick(route.id) })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SavedRouteCard(route: SavedRoute, onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(modifier = Modifier.padding(Spacing.m)) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(44.dp)
+                    .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_route),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(Spacing.m))
+            Column(modifier = Modifier.weight(1f)) {
+                val defaultTitle = routeTitle(route.startName, route.endName, route.distance)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = route.name.ifBlank { defaultTitle },
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).sharedElement("route-title-${route.id}")
+                    )
+                    Spacer(modifier = Modifier.width(Spacing.s))
+                    DistanceBadge(formatDistance(route.distance))
+                }
+                if (route.name.isNotBlank()) {
+                    Text(
+                        text = defaultTitle,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                if (route.briefing.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(Spacing.xs))
+                    Text(
+                        text = route.briefing,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Spacer(modifier = Modifier.height(Spacing.xs))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        painterResource(R.drawable.ic_bookmark),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(12.dp)
+                    )
+                    Spacer(modifier = Modifier.width(Spacing.xs))
+                    Text(
+                        text = formatSavedDate(route.savedAt),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun LazyListScope.runHistoryItems(
+    runs: List<RunHistoryItem>,
+    isLoading: Boolean,
+    hasError: Boolean,
+    onRunClick: (RunHistoryItem) -> Unit,
+    onRunAgain: (RunHistoryItem) -> Unit,
+    onCreateRoute: () -> Unit,
+) {
+    when {
+        isLoading && runs.isEmpty() -> loadingPlaceholders(80)
+        runs.isEmpty() && !hasError -> emptyItem(R.string.no_runs, R.string.no_runs_message, onCreateRoute)
+        else -> {
             item(key = "totals") { RunTotals(runs) }
-            items(runs, key = { it.id }) { run ->
-                RunCard(run = run, onClick = { onRunClick(run) }, onRunAgain = { onRunAgain(run) })
+            groupRunsByMonth(runs).forEach { month ->
+                month.month?.let { yearMonth ->
+                    item(key = "month-$yearMonth") { MonthHeader(month) }
+                }
+                items(month.runs, key = { "run-${it.id}" }) { run ->
+                    RunCard(
+                        run = run,
+                        onClick = { onRunClick(run) },
+                        onRunAgain = { onRunAgain(run) },
+                        modifier = Modifier.padding(horizontal = Spacing.m, vertical = Spacing.xs)
+                    )
+                }
             }
         }
     }
@@ -278,16 +377,27 @@ private fun RunHistoryTab(
 
 @Composable
 private fun RunTotals(runs: List<RunHistoryItem>) {
+    val distance = runs.sumOf { it.distanceMeters }
+    val duration = runs.sumOf { it.durationSeconds }
     Surface(
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth()
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.fillMaxWidth().padding(start = Spacing.m, end = Spacing.m, top = Spacing.m)
     ) {
-        Row(modifier = Modifier.padding(Spacing.m)) {
-            RunTotal(stringResource(R.string.run_total_count), runs.size.toString(), Modifier.weight(1f))
-            RunTotal(stringResource(R.string.run_total_distance), formatDistance(runs.sumOf { it.distanceMeters }), Modifier.weight(1f))
-            RunTotal(stringResource(R.string.run_total_time), formatDuration(runs.sumOf { it.durationSeconds }), Modifier.weight(1f))
+        Column(modifier = Modifier.padding(Spacing.m)) {
+            Text(stringResource(R.string.run_total_hero), style = MaterialTheme.typography.labelMedium)
+            Text(formatDistance(distance), style = MaterialTheme.typography.displaySmall)
+            Spacer(modifier = Modifier.height(Spacing.s))
+            Row {
+                RunTotal(stringResource(R.string.run_total_count), runs.size.toString(), Modifier.weight(1f))
+                RunTotal(stringResource(R.string.run_total_time), formatDuration(duration), Modifier.weight(1f))
+                RunTotal(
+                    stringResource(R.string.run_stat_pace),
+                    formatPace(distance / duration.coerceAtLeast(1L).toDouble()),
+                    Modifier.weight(1f)
+                )
+            }
         }
     }
 }
@@ -295,14 +405,35 @@ private fun RunTotals(runs: List<RunHistoryItem>) {
 @Composable
 private fun RunTotal(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
-        Text(label, style = MaterialTheme.typography.labelMedium)
-        Spacer(modifier = Modifier.height(Spacing.xs))
-        Text(value, style = MaterialTheme.typography.titleLarge)
+        Text(label, style = MaterialTheme.typography.labelSmall)
+        Text(value, style = MaterialTheme.typography.titleMedium)
     }
 }
 
 @Composable
-private fun RunCard(run: RunHistoryItem, onClick: () -> Unit, onRunAgain: () -> Unit) {
+private fun MonthHeader(month: RunMonth) {
+    val locale = currentLocale()
+    val pattern = stringResource(R.string.run_month_pattern)
+    val label = remember(month.month, pattern, locale) {
+        month.month?.format(DateTimeFormatter.ofPattern(pattern, locale)).orEmpty()
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(start = Spacing.l, end = Spacing.l, top = Spacing.l, bottom = Spacing.xs)
+    ) {
+        Text(label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+        Text(
+            pluralStringResource(R.plurals.run_month_summary, month.runs.size, month.runs.size, formatDistance(month.distanceMeters)),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun RunCard(run: RunHistoryItem, onClick: () -> Unit, onRunAgain: () -> Unit, modifier: Modifier = Modifier) {
+    val locale = currentLocale()
+    val finishedAt = remember(run.finishedAt) { runFinishedAt(run) }
     Card(
         onClick = onClick,
         enabled = run.isSaved || run.sharedRouteId != null,
@@ -312,65 +443,97 @@ private fun RunCard(run: RunHistoryItem, onClick: () -> Unit, onRunAgain: () -> 
             disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
             disabledContentColor = MaterialTheme.colorScheme.onSurface
         ),
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
-        Column(modifier = Modifier.padding(Spacing.m)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        run.sharedTitle.ifBlank { routeTitle(run.startName, run.endName, run.routeDistance) },
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        formatRunTime(run.finishedAt),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                if (run.sharedRouteId != null) {
-                    Spacer(modifier = Modifier.width(Spacing.s))
-                    Icon(
-                        painterResource(R.drawable.ic_share),
-                        contentDescription = stringResource(R.string.run_shared_route),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(Spacing.m))
-            Row {
-                StatItem(stringResource(R.string.run_stat_distance), formatDistance(run.distanceMeters), Modifier.weight(1f))
-                StatItem(stringResource(R.string.run_stat_time), formatDuration(run.durationSeconds), Modifier.weight(1f))
-                StatItem(
-                    stringResource(R.string.run_stat_pace),
-                    formatPace(run.distanceMeters / run.durationSeconds.coerceAtLeast(1L).toDouble()),
-                    Modifier.weight(1f)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(start = Spacing.m, top = 12.dp, bottom = 12.dp, end = Spacing.s)
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier
+                    .size(52.dp)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.shapes.medium)
+            ) {
+                Text(
+                    finishedAt?.dayOfMonth?.toString() ?: "–",
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(
+                    finishedAt?.dayOfWeek?.getDisplayName(TextStyle.SHORT, locale).orEmpty(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            Spacer(modifier = Modifier.width(Spacing.m))
+            Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        run.sharedTitle.ifBlank { routeTitle(run.startName, run.endName, run.routeDistance) },
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    if (run.sharedRouteId != null) {
+                        Spacer(modifier = Modifier.width(Spacing.xs))
+                        Icon(
+                            painterResource(R.drawable.ic_share),
+                            contentDescription = stringResource(R.string.run_shared_route),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(14.dp)
+                        )
+                    }
+                }
+                Text(
+                    finishedAt?.format(CLOCK_FORMAT) ?: run.finishedAt.take(16).replace('T', ' '),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                    RunFigure(stringResource(R.string.run_stat_distance), formatDistance(run.distanceMeters))
+                    RunFigure(stringResource(R.string.run_stat_time), formatDuration(run.durationSeconds))
+                    RunFigure(
+                        stringResource(R.string.run_stat_pace),
+                        formatPace(run.distanceMeters / run.durationSeconds.coerceAtLeast(1L).toDouble())
+                    )
+                }
+            }
             if (run.route.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(Spacing.m))
-                FilledTonalButton(
+                FilledTonalIconButton(
                     onClick = onRunAgain,
-                    shape = MaterialTheme.shapes.medium,
-                    modifier = Modifier.fillMaxWidth()
+                    colors = IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
                 ) {
-                    Icon(painterResource(R.drawable.ic_directions_run), contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(Spacing.s))
-                    Text(stringResource(R.string.action_run_again), style = MaterialTheme.typography.labelLarge)
+                    Icon(
+                        painterResource(R.drawable.ic_directions_run),
+                        contentDescription = stringResource(R.string.action_run_again),
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
             }
         }
     }
 }
 
-private fun formatRunTime(finishedAt: String): String =
-    try {
-        OffsetDateTime.parse(finishedAt).atZoneSameInstant(ZoneId.systemDefault()).format(RUN_TIME_FORMAT)
-    } catch (e: DateTimeParseException) {
-        finishedAt.take(16).replace('T', ' ')
+@Composable
+private fun RunFigure(label: String, value: String) {
+    Column {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.titleSmall)
     }
+}
+
+@Composable
+private fun currentLocale(): Locale = LocalConfiguration.current.locales[0]
+
+private fun formatSavedDate(savedAt: String): String =
+    runCatching { OffsetDateTime.parse(savedAt).format(SAVED_DATE_FORMAT) }
+        .getOrElse { savedAt.take(10) }
 
 @Composable
 fun DistanceBadge(text: String) {
