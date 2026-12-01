@@ -13,12 +13,17 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.draw.shadow
@@ -414,7 +419,11 @@ fun RunTimeApp() {
                     )
                 }
                 // Splash(화면2) 랑  Generating(화면5) 빼고 아래 메뉴바 표시
-                if (currentScreen !in setOf("splash", "generating", "login", "signup", "password_reset", "run_navigation", "group_chat", "group_create", "post_detail", "post_editor")) {
+                AnimatedVisibility(
+                    visible = currentScreen !in setOf("splash", "generating", "login", "signup", "password_reset", "run_navigation", "group_chat", "group_create", "post_detail", "post_editor"),
+                    enter = slideInVertically(tween(SCREEN_FADE_IN_MS)) { it },
+                    exit = if (currentScreen in BOTTOM_BLEED_SCREENS) slideOutVertically(tween(SCREEN_FADE_IN_MS)) { it } else ExitTransition.None,
+                ) {
                     NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                         NavigationBarItem(
                             selected = currentScreen == "calendar" || (currentScreen == "archived_report" && reportReturnScreen == "calendar"),
@@ -452,13 +461,14 @@ fun RunTimeApp() {
     ) { innerPadding ->
         CompositionLocalProvider(LocalAppMessages provides appMessages) {
             val bottomPadding = PaddingValues(bottom = innerPadding.calculateBottomPadding())
-            SharedTransitionLayout(modifier = Modifier.padding(bottomPadding).consumeWindowInsets(bottomPadding)) {
+            SharedTransitionLayout {
                 CompositionLocalProvider(LocalSharedTransitionScope provides this) {
                     AnimatedContent(
                         targetState = currentScreen,
                         transitionSpec = {
-                            (fadeIn(tween(220, delayMillis = 60)) + scaleIn(tween(220, delayMillis = 60), initialScale = 0.97f))
-                                .togetherWith(fadeOut(tween(120)))
+                            val enter = if (targetState in BOTTOM_BLEED_SCREENS) EnterTransition.None
+                                else fadeIn(tween(SCREEN_FADE_IN_MS, delayMillis = 60)) + scaleIn(tween(SCREEN_FADE_IN_MS, delayMillis = 60), initialScale = 0.97f)
+                            enter.togetherWith(fadeOut(tween(120)))
                         },
                         label = "screen"
                     ) { screen ->
@@ -466,6 +476,10 @@ fun RunTimeApp() {
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
+                                    .then(
+                                        if (screen in BOTTOM_BLEED_SCREENS) Modifier
+                                        else Modifier.padding(bottomPadding).consumeWindowInsets(bottomPadding)
+                                    )
                                     .then(if (screen in FULL_BLEED_SCREENS) Modifier else Modifier.statusBarsPadding())
                             ) {
                                 when (screen) {
@@ -1047,6 +1061,8 @@ fun RunTimeApp() {
 }
 
 private val FULL_BLEED_SCREENS = setOf("route_input", "generating", "route_result")
+private val BOTTOM_BLEED_SCREENS = setOf("generating")
+private const val SCREEN_FADE_IN_MS = 220
 private const val LOGIN_PROMPT_TRIAL = "trial"
 private const val LOGIN_PROMPT_SAVE = "save"
 private const val LOGIN_PROMPT_SAVE_SHARED = "save_shared"
