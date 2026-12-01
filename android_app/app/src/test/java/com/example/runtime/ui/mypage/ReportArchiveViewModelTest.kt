@@ -2,6 +2,7 @@ package com.example.runtime.ui.mypage
 
 import com.example.runtime.data.remote.ApiResponse
 import com.example.runtime.data.remote.ReportArchiveItem
+import com.example.runtime.data.remote.RunHistoryItem
 import com.example.runtime.data.remote.RunPlan
 import com.example.runtime.data.remote.RunReport
 import com.example.runtime.data.repository.CoachRepository
@@ -46,6 +47,26 @@ class ReportArchiveViewModelTest {
         assertEquals(1210L, state.result.elapsedSeconds)
         assertEquals(1, state.result.offRouteCount)
         assertEquals(1796019123000L, state.result.finishedAtMillis)
+        assertEquals(listOf(7), api.opened)
+    }
+
+    @Test
+    fun aRunFromTheHistoryOpensItsReport() {
+        val run = RunHistoryItem(
+            id = 7,
+            routeId = 3,
+            distanceMeters = 3200,
+            durationSeconds = 1210,
+            finishedAt = "2026-11-30T15:12:03+09:00",
+            routeDistance = 3000,
+            source = "free",
+        )
+
+        viewModel.open(run)
+
+        val state = viewModel.opened as ArchivedReportState.Loaded
+        assertEquals("free", state.target.source)
+        assertEquals(listOf(392L, 773L, 1139L), state.result.splitTimes)
         assertEquals(listOf(7), api.opened)
     }
 

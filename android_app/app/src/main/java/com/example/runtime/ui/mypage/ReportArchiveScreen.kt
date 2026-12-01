@@ -190,7 +190,7 @@ fun ArchivedReportScreen(
     BackHandler(onBack = onBack)
     val state = viewModel.opened ?: return
     Column(modifier = Modifier.fillMaxSize()) {
-        ArchiveTopBar(stringResource(R.string.report_archive_title), onBack)
+        ArchiveTopBar(stringResource(R.string.report_detail_title), onBack)
         when (state) {
             is ArchivedReportState.Loading -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
@@ -215,7 +215,7 @@ fun ArchivedReportScreen(
                     onPlanNextRun = onPlanNextRun,
                     onDone = onBack,
                     shareAction = {},
-                    isFree = state.item.source == "free",
+                    isFree = state.target.source == "free",
                     onPlanSimilar = { onPlanSimilar(state.result.distanceMeters) },
                 )
             }

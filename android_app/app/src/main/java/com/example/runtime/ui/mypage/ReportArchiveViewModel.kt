@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.runtime.data.remote.ReportArchiveItem
+import com.example.runtime.data.remote.RunHistoryItem
 import com.example.runtime.data.remote.RunReport
 import com.example.runtime.data.repository.CoachRepository
 import com.example.runtime.ui.common.UiText
@@ -17,21 +18,33 @@ import kotlinx.coroutines.launch
 import java.time.OffsetDateTime
 import java.time.format.DateTimeParseException
 
-sealed interface ArchivedReportState {
-    val item: ReportArchiveItem
+data class ReportTarget(
+    val runId: Int,
+    val finishedAt: String,
+    val distanceMeters: Int,
+    val durationSeconds: Long,
+    val source: String,
+)
 
-    data class Loading(override val item: ReportArchiveItem) : ArchivedReportState
-    data class Loaded(override val item: ReportArchiveItem, val report: RunReport, val result: RunResult) : ArchivedReportState
-    data class Failed(override val item: ReportArchiveItem, val message: UiText) : ArchivedReportState
+fun ReportArchiveItem.toReportTarget() = ReportTarget(runId, finishedAt, distanceMeters, durationSeconds, source)
+
+fun RunHistoryItem.toReportTarget() = ReportTarget(id, finishedAt, distanceMeters, durationSeconds, source)
+
+sealed interface ArchivedReportState {
+    val target: ReportTarget
+
+    data class Loading(override val target: ReportTarget) : ArchivedReportState
+    data class Loaded(override val target: ReportTarget, val report: RunReport, val result: RunResult) : ArchivedReportState
+    data class Failed(override val target: ReportTarget, val message: UiText) : ArchivedReportState
 }
 
-fun RunReport.toRunResult(item: ReportArchiveItem): RunResult = RunResult(
-    distanceMeters = distanceMeters ?: item.distanceMeters,
-    elapsedSeconds = durationSeconds ?: item.durationSeconds,
+fun RunReport.toRunResult(target: ReportTarget): RunResult = RunResult(
+    distanceMeters = distanceMeters ?: target.distanceMeters,
+    elapsedSeconds = durationSeconds ?: target.durationSeconds,
     splitTimes = splitDurations.runningReduce(Long::plus),
     offRouteCount = offRouteCount,
     offRouteSeconds = offRouteSeconds,
-    finishedAtMillis = parseMillis(finishedAt ?: item.finishedAt),
+    finishedAtMillis = parseMillis(finishedAt ?: target.finishedAt),
 )
 
 private fun parseMillis(value: String): Long =
@@ -74,23 +87,27 @@ class ReportArchiveViewModel(
         }
     }
 
-    fun open(item: ReportArchiveItem) {
+    fun open(item: ReportArchiveItem) = open(item.toReportTarget())
+
+    fun open(run: RunHistoryItem) = open(run.toReportTarget())
+
+    fun open(target: ReportTarget) {
         openJob?.cancel()
-        opened = ArchivedReportState.Loading(item)
+        opened = ArchivedReportState.Loading(target)
         openJob = viewModelScope.launch {
             opened = try {
-                val report = repository.runReport(item.runId)
-                ArchivedReportState.Loaded(item, report, report.toRunResult(item))
+                val report = repository.runReport(target.runId)
+                ArchivedReportState.Loaded(target, report, report.toRunResult(target))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                ArchivedReportState.Failed(item, e.toUiText())
+                ArchivedReportState.Failed(target, e.toUiText())
             }
         }
     }
 
     fun retryOpen() {
-        opened?.item?.let(::open)
+        opened?.target?.let(::open)
     }
 
     fun close() {

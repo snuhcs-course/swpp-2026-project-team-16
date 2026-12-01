@@ -105,6 +105,7 @@
     <string name="run_stat_pace">Avg pace</string>
     <string name="report_archive_shortcut">AI reports</string>
     <string name="report_archive_title">AI report archive</string>
+    <string name="report_detail_title">AI report</string>
     <string name="report_archive_hint">Reports from your past runs. Tap one to see it again.</string>
     <string name="report_archive_empty_title">No reports yet</string>
     <string name="report_archive_empty_message">Finish a run while logged in and its AI report is kept here.</string>
