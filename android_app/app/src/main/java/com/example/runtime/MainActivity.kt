@@ -889,6 +889,7 @@ fun RunTimeApp() {
                                         viewModel = challengeViewModel,
                                         isLoggedIn = authViewModel.isLoggedIn,
                                         onLogIn = { openAuth("login", returnTo = "challenge", save = false) },
+                                        onSignUp = { openAuth("signup", returnTo = "challenge", save = false) },
                                         unreadNotificationCount = notificationsViewModel.unreadCount,
                                         onOpenNotifications = openNotificationsFrom("challenge")
                                     )
@@ -896,6 +897,7 @@ fun RunTimeApp() {
                                         viewModel = calendarViewModel,
                                         isLoggedIn = authViewModel.isLoggedIn,
                                         onLogIn = { openAuth("login", returnTo = "calendar", save = false) },
+                                        onSignUp = { openAuth("signup", returnTo = "calendar", save = false) },
                                         onGroupClick = { groupId ->
                                             selectedGroupId = groupId
                                             groupReturnScreen = "calendar"

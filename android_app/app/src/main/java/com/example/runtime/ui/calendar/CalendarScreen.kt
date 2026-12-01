@@ -51,9 +51,9 @@ import androidx.compose.ui.unit.dp
 import com.example.runtime.R
 import com.example.runtime.data.remote.RunHistoryItem
 import com.example.runtime.data.remote.RunningGroup
-import com.example.runtime.ui.common.AccentButton
 import com.example.runtime.ui.common.CenteredGuestLayout
 import com.example.runtime.ui.common.EmptyState
+import com.example.runtime.ui.common.GuestAuthButtons
 import com.example.runtime.ui.common.asString
 import com.example.runtime.ui.common.formatDistance
 import com.example.runtime.ui.common.formatDuration
@@ -96,6 +96,7 @@ fun CalendarScreen(
     viewModel: CalendarViewModel,
     isLoggedIn: Boolean,
     onLogIn: () -> Unit,
+    onSignUp: () -> Unit = {},
     onGroupClick: (Int) -> Unit,
     onRunClick: (RunHistoryItem) -> Unit = {},
     unreadNotificationCount: Int = 0,
@@ -139,7 +140,7 @@ fun CalendarScreen(
                 title = stringResource(R.string.calendar_log_in_title),
                 message = stringResource(R.string.calendar_log_in_message),
             ) {
-                AccentButton(text = stringResource(R.string.action_log_in), onClick = onLogIn)
+                GuestAuthButtons(onLogIn = onLogIn, onSignUp = onSignUp)
             }
         }
         return

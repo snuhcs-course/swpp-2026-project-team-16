@@ -55,9 +55,9 @@ import com.example.runtime.R
 import com.example.runtime.data.remote.Badge
 import com.example.runtime.data.remote.ChallengeSummary
 import com.example.runtime.data.remote.PersonalBest
-import com.example.runtime.ui.common.AccentButton
 import com.example.runtime.ui.common.CenteredGuestLayout
 import com.example.runtime.ui.common.EmptyState
+import com.example.runtime.ui.common.GuestAuthButtons
 import com.example.runtime.ui.common.asString
 import com.example.runtime.ui.common.formatDistance
 import com.example.runtime.ui.common.formatDuration
@@ -90,6 +90,7 @@ fun ChallengeScreen(
     viewModel: ChallengeViewModel,
     isLoggedIn: Boolean,
     onLogIn: () -> Unit,
+    onSignUp: () -> Unit = {},
     unreadNotificationCount: Int = 0,
     onOpenNotifications: (() -> Unit)? = null,
 ) {
@@ -113,7 +114,7 @@ fun ChallengeScreen(
                 title = stringResource(R.string.challenge_log_in_title),
                 message = stringResource(R.string.challenge_log_in_message),
             ) {
-                AccentButton(text = stringResource(R.string.action_log_in), onClick = onLogIn)
+                GuestAuthButtons(onLogIn = onLogIn, onSignUp = onSignUp)
             }
         }
         return
