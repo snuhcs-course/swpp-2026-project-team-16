@@ -72,13 +72,17 @@ class BuildWalkGraphTests(SimpleTestCase):
         self.assertEqual(set(graph.nodes), {1, 3, 4})
         self.assertEqual(graph.graph["bounds"], (126.90, 37.40, 127.00, 37.50))
 
-    def test_keeps_traffic_signals_and_minimal_attributes(self):
+    def test_keeps_traffic_signals_and_walk_geometry(self):
         graph = self.build(compress=True)
         self.assertEqual(graph.nodes[3], {"x": 126.952, "y": 37.46, "traffic_signal": True})
         self.assertEqual(graph.nodes[1], {"x": 126.950, "y": 37.46})
-        lengths = [data for _, _, data in graph.edges(data=True)]
-        self.assertTrue(all(set(data) == {"length"} for data in lengths))
-        self.assertAlmostEqual(sum(d["length"] for d in lengths), 2 * 3 * 88.5, delta=5)
+        edges = [data for _, _, data in graph.edges(data=True)]
+        lengths = [data["length"] for data in edges]
+        self.assertTrue(all("length" in data for data in edges))
+        geometries = [data["geometry"] for data in edges if "geometry" in data]
+        self.assertTrue(geometries)
+        self.assertTrue(any(len(geometry) >= 3 for geometry in geometries))
+        self.assertAlmostEqual(sum(lengths), 2 * 3 * 88.5, delta=5)
 
 
 class LocalStreetGraphTests(SimpleTestCase):
@@ -98,6 +102,15 @@ class LocalStreetGraphTests(SimpleTestCase):
     def test_returns_none_outside_coverage(self):
         self.assertIsNone(self.local.around((37.60, 126.95), 300))
         self.assertIsNone(self.local.around((37.401, 126.95), 1000))
+
+    def test_old_cache_without_any_edge_geometry_falls_back_to_download(self):
+        graph = nx.MultiDiGraph()
+        graph.graph["bounds"] = (126.9, 37.4, 127.0, 37.5)
+        graph.add_node(1, x=126.95, y=37.46)
+        graph.add_node(2, x=126.951, y=37.46)
+        graph.add_edge(1, 2, length=100)
+
+        self.assertIsNone(LocalStreetGraph(graph).around((37.46, 126.95), 500))
 
 
 class StreetGraphTests(SimpleTestCase):

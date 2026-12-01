@@ -3,7 +3,7 @@ from unittest import mock
 import networkx as nx
 from django.test import SimpleTestCase
 
-from api.route_algorithm.algorithm import connect, create_route, create_routes
+from api.route_algorithm.algorithm import connect, create_route, create_routes, path_coordinates
 from api.route_algorithm.classes import GeoJSONPoint
 from api.route_algorithm.elevation import ElevationError
 from api.route_algorithm.llm import LLMError
@@ -29,6 +29,41 @@ class ConnectRouteTests(SimpleTestCase):
         graph.add_edge("b", "c", length=3)
 
         self.assertEqual(connect(graph, ["a", "c"]), ["a", "b", "c"])
+
+    def test_does_not_immediately_reverse_at_a_waypoint_when_an_alternative_exists(self):
+        graph = nx.MultiGraph()
+        graph.add_node("start", x=0, y=0)
+        graph.add_node("approach", x=1, y=0)
+        graph.add_node("waypoint", x=2, y=0)
+        graph.add_node("detour", x=2, y=1)
+        graph.add_node("finish", x=3, y=1)
+        graph.add_edge("start", "approach", length=1)
+        graph.add_edge("approach", "waypoint", length=1)
+        graph.add_edge("approach", "finish", length=1)
+        graph.add_edge("waypoint", "detour", length=1)
+        graph.add_edge("detour", "finish", length=1)
+
+        path = connect(graph, ["start", "waypoint", "finish"])
+
+        self.assertEqual(path, ["start", "approach", "waypoint", "detour", "finish"])
+
+    def test_allows_reversal_when_the_street_graph_has_no_alternative(self):
+        graph = nx.MultiGraph()
+        graph.add_edge("start", "approach", length=1)
+        graph.add_edge("approach", "waypoint", length=1)
+        graph.add_edge("approach", "finish", length=1)
+
+        self.assertEqual(connect(graph, ["start", "waypoint", "finish"]),
+                         ["start", "approach", "waypoint", "approach", "finish"])
+
+    def test_path_coordinates_expand_simplified_edge_geometry_in_both_directions(self):
+        graph = nx.MultiGraph()
+        graph.add_node("a", x=0, y=0)
+        graph.add_node("b", x=2, y=0)
+        graph.add_edge("a", "b", length=3, geometry=((0, 0), (1, 1), (2, 0)))
+
+        self.assertEqual(path_coordinates(graph, ["a", "b"]), [(0, 0), (1, 1), (2, 0)])
+        self.assertEqual(path_coordinates(graph, ["b", "a"]), [(2, 0), (1, 1), (0, 0)])
 
 
 @mock.patch("api.route_algorithm.briefing.generate_text", side_effect=LLMError("offline"))
