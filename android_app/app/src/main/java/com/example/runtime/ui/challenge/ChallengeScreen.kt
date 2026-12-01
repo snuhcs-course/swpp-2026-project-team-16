@@ -56,6 +56,7 @@ import com.example.runtime.data.remote.Badge
 import com.example.runtime.data.remote.ChallengeSummary
 import com.example.runtime.data.remote.PersonalBest
 import com.example.runtime.ui.common.AccentButton
+import com.example.runtime.ui.common.CenteredGuestLayout
 import com.example.runtime.ui.common.EmptyState
 import com.example.runtime.ui.common.asString
 import com.example.runtime.ui.common.formatDistance
@@ -100,19 +101,19 @@ fun ChallengeScreen(
     }
 
     if (!isLoggedIn) {
-        Column(modifier = Modifier.fillMaxSize().padding(horizontal = Spacing.m)) {
-            ChallengeHeader(unreadNotificationCount, onOpenNotifications)
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-            ) {
-                EmptyState(
-                    icon = R.drawable.ic_trophy,
-                    title = stringResource(R.string.challenge_log_in_title),
-                    message = stringResource(R.string.challenge_log_in_message),
-                ) {
-                    AccentButton(text = stringResource(R.string.action_log_in), onClick = onLogIn)
+        CenteredGuestLayout(
+            header = {
+                Box(modifier = Modifier.padding(horizontal = Spacing.m)) {
+                    ChallengeHeader(unreadNotificationCount, onOpenNotifications)
                 }
+            }
+        ) {
+            EmptyState(
+                icon = R.drawable.ic_trophy,
+                title = stringResource(R.string.challenge_log_in_title),
+                message = stringResource(R.string.challenge_log_in_message),
+            ) {
+                AccentButton(text = stringResource(R.string.action_log_in), onClick = onLogIn)
             }
         }
         return
