@@ -1,6 +1,12 @@
 package com.example.runtime.ui.route
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -57,6 +63,7 @@ import com.naver.maps.map.compose.NaverMapConstants
 import com.naver.maps.map.compose.PathOverlay
 import com.naver.maps.map.compose.rememberCameraPositionState
 import com.naver.maps.map.util.MarkerIcons
+import kotlinx.coroutines.delay
 import java.util.Locale
 
 data class RouteCoordinate(
@@ -84,6 +91,8 @@ private const val DEFAULT_ZOOM = 13.0
 private const val SAME_POINT_METERS = 30.0
 private const val PREVIEW_DRAW_MS = 1600
 private const val ROUTE_DRAW_MS = 1200
+private const val MAP_COVER_FADE_MS = 250
+private const val MAP_COVER_MAX_MS = 800L
 
 @Composable
 private fun mapLocale(): Locale? {
@@ -277,26 +286,50 @@ fun DrawingRouteMap(
         currentOnRouteDrawn()
     }
 
-    NaverMap(
-        modifier = modifier,
-        cameraPositionState = cameraPositionState,
-        properties = mapProperties(),
-        uiSettings = MapUi.copy(isScrollGesturesEnabled = false, isZoomGesturesEnabled = false),
-        locale = mapLocale(),
-        contentPadding = contentPadding,
-        onMapLoaded = { cameraPositionState.fit(preview + listOfNotNull(endPoint), padding) }
-    ) {
-        PathOverlay(
-            coords = routePoints ?: preview,
-            progress = (if (routePoints != null) routeProgress.value else previewProgress).toDouble(),
-            width = 6.dp,
-            outlineWidth = 1.dp,
-            color = Color.Transparent,
-            outlineColor = Color.Transparent,
-            passedColor = Lime,
-            passedOutlineColor = Charcoal
-        )
-        StartEndMarkers(startPoint, endPoint)
+    var mapLoaded by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(MAP_COVER_MAX_MS)
+        mapLoaded = true
+    }
+    val coverAlpha by animateFloatAsState(
+        targetValue = if (mapLoaded) 0f else 1f,
+        animationSpec = tween(MAP_COVER_FADE_MS),
+        label = "mapCover"
+    )
+
+    Box(modifier = modifier) {
+        NaverMap(
+            modifier = Modifier.fillMaxSize(),
+            cameraPositionState = cameraPositionState,
+            properties = mapProperties(),
+            uiSettings = MapUi.copy(isScrollGesturesEnabled = false, isZoomGesturesEnabled = false),
+            locale = mapLocale(),
+            contentPadding = contentPadding,
+            onMapLoaded = {
+                cameraPositionState.fit(preview + listOfNotNull(endPoint), padding)
+                mapLoaded = true
+            }
+        ) {
+            PathOverlay(
+                coords = routePoints ?: preview,
+                progress = (if (routePoints != null) routeProgress.value else previewProgress).toDouble(),
+                width = 6.dp,
+                outlineWidth = 1.dp,
+                color = Color.Transparent,
+                outlineColor = Color.Transparent,
+                passedColor = Lime,
+                passedOutlineColor = Charcoal
+            )
+            StartEndMarkers(startPoint, endPoint)
+        }
+        if (coverAlpha > 0f) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { alpha = coverAlpha }
+                    .background(MaterialTheme.colorScheme.background)
+            )
+        }
     }
 }
 
