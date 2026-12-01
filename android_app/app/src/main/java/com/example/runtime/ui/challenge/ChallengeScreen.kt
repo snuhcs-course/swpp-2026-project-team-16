@@ -68,6 +68,23 @@ import com.example.runtime.ui.theme.Spacing
 import java.util.Locale
 
 @Composable
+private fun ChallengeHeader(unreadNotificationCount: Int, onOpenNotifications: (() -> Unit)?) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(start = Spacing.s, top = Spacing.m),
+    ) {
+        Text(
+            stringResource(R.string.challenge_title),
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.weight(1f),
+        )
+        if (onOpenNotifications != null) {
+            NotificationBell(unreadCount = unreadNotificationCount, onClick = onOpenNotifications)
+        }
+    }
+}
+
+@Composable
 fun ChallengeScreen(
     viewModel: ChallengeViewModel,
     isLoggedIn: Boolean,
@@ -82,6 +99,25 @@ fun ChallengeScreen(
         if (isLoggedIn) viewModel.load() else viewModel.reset()
     }
 
+    if (!isLoggedIn) {
+        Column(modifier = Modifier.fillMaxSize().padding(horizontal = Spacing.m)) {
+            ChallengeHeader(unreadNotificationCount, onOpenNotifications)
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+            ) {
+                EmptyState(
+                    icon = R.drawable.ic_trophy,
+                    title = stringResource(R.string.challenge_log_in_title),
+                    message = stringResource(R.string.challenge_log_in_message),
+                ) {
+                    AccentButton(text = stringResource(R.string.action_log_in), onClick = onLogIn)
+                }
+            }
+        }
+        return
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -89,30 +125,7 @@ fun ChallengeScreen(
             .padding(horizontal = Spacing.m),
         verticalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(start = Spacing.s, top = Spacing.m),
-        ) {
-            Text(
-                stringResource(R.string.challenge_title),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.weight(1f),
-            )
-            if (onOpenNotifications != null) {
-                NotificationBell(unreadCount = unreadNotificationCount, onClick = onOpenNotifications)
-            }
-        }
-        if (!isLoggedIn) {
-            EmptyState(
-                icon = R.drawable.ic_trophy,
-                title = stringResource(R.string.challenge_log_in_title),
-                message = stringResource(R.string.challenge_log_in_message),
-                modifier = Modifier.fillMaxWidth().padding(top = Spacing.l),
-            ) {
-                AccentButton(text = stringResource(R.string.action_log_in), onClick = onLogIn)
-            }
-            return@Column
-        }
+        ChallengeHeader(unreadNotificationCount, onOpenNotifications)
         viewModel.error?.let {
             Text(it.asString(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
         }
