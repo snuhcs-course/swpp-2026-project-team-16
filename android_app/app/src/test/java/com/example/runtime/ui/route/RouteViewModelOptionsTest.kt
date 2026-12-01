@@ -12,6 +12,8 @@ import com.example.runtime.data.remote.OpenElevationApiService
 import com.example.runtime.data.remote.Place
 import com.example.runtime.data.remote.PlaceName
 import com.example.runtime.data.remote.RouteBody
+import com.example.runtime.data.remote.RouteLinkCreated
+import com.example.runtime.data.remote.RouteLinkRequest
 import com.example.runtime.data.remote.RouteOption
 import com.example.runtime.data.remote.SaveRouteRequest
 import com.example.runtime.data.remote.SaveRouteResponse
@@ -71,6 +73,54 @@ class RouteViewModelOptionsTest {
         val request = api.shareRequests.single()
         assertEquals(9, request.routeId)
         assertNull(request.temporaryRouteId)
+    }
+
+    @Test
+    fun shareLink_makesOneLinkPerRouteAndReusesIt() {
+        api.response = generated(option(1, 3010), option(2, 3062))
+        generate()
+        val urls = mutableListOf<String>()
+
+        viewModel.shareLink(onReady = { urls += it }, onFailed = {})
+        viewModel.shareLink(onReady = { urls += it }, onFailed = {})
+
+        assertEquals(listOf(RouteLinkRequest(temporaryRouteId = 1)), api.linkRequests)
+        assertEquals(2, urls.size)
+        assertTrue(urls.all { it.endsWith("/r/token-1") })
+        assertFalse(viewModel.isCreatingLink)
+
+        viewModel.selectOption(1)
+        viewModel.shareLink(onReady = { urls += it }, onFailed = {})
+        assertEquals(RouteLinkRequest(temporaryRouteId = 2), api.linkRequests.last())
+    }
+
+    @Test
+    fun shareLink_usesTheSavedRouteBecauseSavingRemovesTheGeneratedOne() {
+        api.response = generated(option(1, 3010))
+        api.savedRouteId = 9
+        generate()
+        viewModel.save()
+
+        viewModel.shareLink(onReady = {}, onFailed = {})
+
+        assertEquals(RouteLinkRequest(routeId = 9), api.linkRequests.single())
+    }
+
+    @Test
+    fun shareLink_reportsAFailureAndCanBeRetried() {
+        api.response = generated(option(1, 3010))
+        api.failLink = true
+        generate()
+        var failure: UiText? = null
+        var url: String? = null
+
+        viewModel.shareLink(onReady = { url = it }, onFailed = { failure = it })
+        assertTrue(failure != null)
+        assertNull(url)
+
+        api.failLink = false
+        viewModel.shareLink(onReady = { url = it }, onFailed = {})
+        assertTrue(url!!.endsWith("/r/token-1"))
     }
 
     @Test
@@ -453,6 +503,8 @@ class RouteViewModelOptionsTest {
         var savedRouteId: Int? = null
         var failShare = false
         val shareRequests = mutableListOf<ShareRouteRequest>()
+        val linkRequests = mutableListOf<RouteLinkRequest>()
+        var failLink = false
         var reversePlace: Place? = null
         var failReverse = false
         val requests = mutableListOf<GenerateRouteRequest>()
@@ -479,6 +531,13 @@ class RouteViewModelOptionsTest {
             reverseRequests += latitude to longitude
             if (failReverse) throw IOException("offline")
             return ApiResponse(status = "success", data = reversePlace)
+        }
+
+        override suspend fun createRouteLink(body: RouteLinkRequest): ApiResponse<RouteLinkCreated> {
+            linkRequests += body
+            if (failLink) throw IOException("offline")
+            val id = body.temporaryRouteId ?: requireNotNull(body.routeId)
+            return ApiResponse(status = "success", data = RouteLinkCreated("token-$id", "/r/token-$id", id))
         }
 
         override suspend fun saveRoute(body: SaveRouteRequest): SaveRouteResponse {

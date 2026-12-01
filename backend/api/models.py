@@ -123,6 +123,12 @@ class RouteRun(models.Model):
         ]
 
 
+class RouteLink(models.Model):
+    token = models.CharField(max_length=16, unique=True)
+    route = models.OneToOneField(Route, on_delete=models.CASCADE, related_name="link")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
 class SharedRoute(models.Model):
     route = models.OneToOneField(Route, on_delete=models.CASCADE, related_name="shared")
     shared_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name="shared_routes")

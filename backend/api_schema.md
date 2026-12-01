@@ -1198,6 +1198,94 @@ Required.
 
 Lists the user's runs that already have a report, newest first. A run gets a report the first time its report is opened. `run_type` is null when the run had no plan, and `judged_split_count` is 0 then. `comment` is in the language the report was last generated in. Open a report with `GET /api/v1/runs/<run_id>/report/`.
 
+
+---
+
+## Route Links
+
+Links that open a route in the app. They can be sent to other apps.
+
+### Create a link
+
+```
+POST /api/v1/routes/links/
+```
+
+Authentication is optional. Send exactly one of the two IDs:
+
+```json
+{ "temporary_route_id": 128 }
+```
+
+```json
+{ "route_id": 42 }
+```
+
+- `temporary_route_id`: a generated route. Guests can link routes generated without an account. Logged-in users can also link their own generated routes. The generated route is kept as a route, the same way as when it is run or shared.
+- `route_id`: a route the user made, saved or ran, or any community route.
+- Each route has one link. Linking it again returns the same token.
+- The endpoint is rate-limited to 60 requests per hour per client.
+
+```json
+{
+    "status": "success",
+    "data": { "token": "8UQ64b2jDYA", "path": "/r/8UQ64b2jDYA", "route_id": 42 }
+}
+```
+
+The app builds the full link from its server address and `path`, for example `https://runtime-backend.onrender.com/r/8UQ64b2jDYA`.
+
+### Read a link
+
+```
+GET /api/v1/routes/links/<token>/
+```
+
+No authentication. Returns `404` for an unknown token.
+
+```json
+{
+    "status": "success",
+    "data": {
+        "token": "8UQ64b2jDYA",
+        "route_id": 42,
+        "title": "Gwanghwamun Station",
+        "distance": 3180,
+        "briefing": "...",
+        "start_name": "Gwanghwamun Station",
+        "end_name": "",
+        "source": "generated",
+        "route": [{ "type": "LineString", "coordinates": [[126.97, 37.57], [126.98, 37.575]] }],
+        "shared_route_id": null
+    }
+}
+```
+
+`title` is the community title when the route is shared to the community. Otherwise it is the start and end names. `shared_route_id` is set when the route is in the community.
+
+### Link pages
+
+```
+GET /r/<token>
+GET /s/<shared_route_id>
+```
+
+These are HTML pages for people who open the link:
+
+- `/r/` is for a route link and `/s/` is for a community route.
+- Each page shows the title, distance and briefing, plus Open Graph tags for link previews in chat apps.
+- **Open in RunTime** opens `runtime://r/<token>` or `runtime://s/<id>`. On Android it uses an `intent://` link whose fallback is Google Maps walking directions.
+- **View in Google Maps** opens the same directions.
+- The language follows the `language` query parameter or `Accept-Language`.
+
+### Android App Links
+
+```
+GET /.well-known/assetlinks.json
+```
+
+The response lists the signing certificate fingerprints from `ANDROID_APP_CERT_SHA256`, separated by commas, for the package in `ANDROID_APP_PACKAGE` (default `com.example.runtime`). Android uses it to open `/r/` and `/s/` links in the app without the browser. When the variable is empty, the response is `[]`.
+
 ---
 
 # Follow

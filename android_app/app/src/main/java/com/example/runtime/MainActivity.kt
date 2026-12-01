@@ -77,6 +77,9 @@ import com.example.runtime.ui.mypage.ReportArchiveViewModel
 import com.example.runtime.ui.profile.BlockedUsersViewModel
 import com.example.runtime.ui.profile.UserProfileScreen
 import com.example.runtime.data.push.NotificationNavigation
+import com.example.runtime.data.share.ShareLinkNavigation
+import com.example.runtime.data.share.ShareLinks
+import com.example.runtime.data.share.ShareTarget
 import com.example.runtime.data.push.NotificationTarget
 import com.example.runtime.data.push.Push
 import com.example.runtime.data.telemetry.Telemetry
@@ -98,6 +101,8 @@ import androidx.compose.ui.platform.LocalContext
 import com.example.runtime.ui.profile.UserProfileViewModel
 import com.example.runtime.ui.profile.FollowListType
 import com.example.runtime.ui.mypage.RunningStyleViewModel
+import com.example.runtime.ui.route.LinkedRouteScreen
+import com.example.runtime.ui.route.LinkedRouteViewModel
 import com.example.runtime.ui.route.RouteResultScreen
 import com.example.runtime.ui.route.RouteViewModel
 import com.example.runtime.ui.route.RunTarget
@@ -121,6 +126,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         NotificationNavigation.fromIntent(intent)?.let(NotificationNavigation::open)
+        ShareLinks.fromIntent(intent)?.let(ShareLinkNavigation::open)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -128,6 +134,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         requestLocalNetworkIfNeeded()
         NotificationNavigation.fromIntent(intent)?.let(NotificationNavigation::open)
+        ShareLinks.fromIntent(intent)?.let(ShareLinkNavigation::open)
         val themeStorage = ThemeStorage(applicationContext)
         setContent {
             val themeMode by themeStorage.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
@@ -193,6 +200,8 @@ fun RunTimeApp() {
     val userProfileViewModel: UserProfileViewModel = viewModel()
     val blockedUsersViewModel: BlockedUsersViewModel = viewModel()
     val reportArchiveViewModel: ReportArchiveViewModel = viewModel()
+    val linkedRouteViewModel: LinkedRouteViewModel = viewModel()
+    var linkedRouteReturnScreen by rememberSaveable { mutableStateOf("route_input") }
     val profileStack = remember { mutableStateListOf<String>() }
     var pendingFollowList by remember { mutableStateOf<FollowListType?>(null) }
     var profileReturnScreen by rememberSaveable { mutableStateOf("community") }
@@ -233,6 +242,7 @@ fun RunTimeApp() {
     var settingsReturnScreen by rememberSaveable { mutableStateOf("MyPage") }
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     val pendingNotification by NotificationNavigation.target.collectAsState()
+    val pendingShareLink by ShareLinkNavigation.target.collectAsState()
 
     fun clearUserState() {
         routeViewModel.reset()
@@ -374,6 +384,25 @@ fun RunTimeApp() {
         }
     }
 
+    LaunchedEffect(pendingShareLink, currentScreen) {
+        val target = pendingShareLink ?: return@LaunchedEffect
+        if (currentScreen == "splash") return@LaunchedEffect
+        ShareLinkNavigation.consume()
+        val from = currentScreen.takeUnless { it in LINK_RETURN_EXCLUDED } ?: "route_input"
+        when (target) {
+            is ShareTarget.Route -> {
+                linkedRouteViewModel.open(target.token)
+                if (currentScreen != "linked_route") linkedRouteReturnScreen = from
+                currentScreen = "linked_route"
+            }
+            is ShareTarget.Community -> {
+                selectedSharedRouteId = target.sharedRouteId
+                if (currentScreen != "community_detail") sharedDetailReturnScreen = from
+                currentScreen = "community_detail"
+            }
+        }
+    }
+
     fun openCreateGroup(route: GroupRouteChoice?, returnTo: String) {
         groupRouteChoice = route
         groupCreateReturnScreen = returnTo
@@ -438,7 +467,7 @@ fun RunTimeApp() {
                             label = { Text(stringResource(R.string.nav_community)) }
                         )
                         RunTabItem(
-                            selected = currentScreen == "route_input" || currentScreen == "route_result",
+                            selected = currentScreen == "route_input" || currentScreen == "route_result" || currentScreen == "linked_route",
                             onClick = { currentScreen = if (isRunActive) "run_navigation" else "route_input" }
                         )
                         NavigationBarItem(
@@ -927,6 +956,28 @@ fun RunTimeApp() {
                                         onOpenUser = ::openUser,
                                         onUnblocked = { username -> onBlockChanged(username, false) }
                                     )
+                                    "linked_route" -> LinkedRouteScreen(
+                                        viewModel = linkedRouteViewModel,
+                                        isLoggedIn = authViewModel.isLoggedIn,
+                                        onBack = { currentScreen = linkedRouteReturnScreen },
+                                        onRun = { route ->
+                                            openRun(
+                                                RunTarget(
+                                                    lines = route.route,
+                                                    distanceMeters = route.distance,
+                                                    routeId = route.routeId,
+                                                    startName = route.startName
+                                                ),
+                                                returnTo = "linked_route"
+                                            )
+                                        },
+                                        onLogInToSave = { openAuth("login", returnTo = "linked_route", save = false) },
+                                        onOpenCommunity = { sharedRouteId ->
+                                            selectedSharedRouteId = sharedRouteId
+                                            sharedDetailReturnScreen = "linked_route"
+                                            currentScreen = "community_detail"
+                                        }
+                                    )
                                     "report_archive" -> ReportArchiveScreen(
                                         viewModel = reportArchiveViewModel,
                                         onBack = { currentScreen = "MyPage" },
@@ -1063,6 +1114,7 @@ fun RunTimeApp() {
 private val FULL_BLEED_SCREENS = setOf("route_input", "generating", "route_result")
 private val BOTTOM_BLEED_SCREENS = setOf("generating")
 private const val SCREEN_FADE_IN_MS = 220
+private val LINK_RETURN_EXCLUDED = setOf("splash", "login", "signup", "password_reset", "generating")
 private const val LOGIN_PROMPT_TRIAL = "trial"
 private const val LOGIN_PROMPT_SAVE = "save"
 private const val LOGIN_PROMPT_SAVE_SHARED = "save_shared"

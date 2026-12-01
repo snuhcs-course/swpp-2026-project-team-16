@@ -17,6 +17,7 @@ import com.example.runtime.data.run.PaceAlertSettings
 import com.example.runtime.data.repository.CoachRepository
 import com.example.runtime.data.repository.CommunityRepository
 import com.example.runtime.data.repository.RouteRepository
+import com.example.runtime.data.share.ShareLinks
 import com.example.runtime.data.telemetry.Telemetry
 import com.example.runtime.ui.common.UiText
 import com.example.runtime.ui.common.toUiText
@@ -147,6 +148,9 @@ class RouteViewModel(
     var shareState by mutableStateOf<ShareState>(ShareState.Idle)
         private set
     private var sharedRouteIds by mutableStateOf<Map<Int, Int>>(emptyMap())
+    private var routeLinks = emptyMap<Int, String>()
+    var isCreatingLink by mutableStateOf(false)
+        private set
 
     val sharedRouteId: Int?
         get() = generated?.let { sharedRouteIds[it.temporaryRouteId] }
@@ -211,6 +215,7 @@ class RouteViewModel(
         savedRouteIds = emptyMap()
         shareState = ShareState.Idle
         sharedRouteIds = emptyMap()
+        routeLinks = emptyMap()
         elevationJob = null
         elevations = emptyList()
         slopes = emptyList()
@@ -662,6 +667,7 @@ class RouteViewModel(
                 savedRouteIds = emptyMap()
                 shareState = ShareState.Idle
                 sharedRouteIds = emptyMap()
+        routeLinks = emptyMap()
 
                 onSuccess()
 
@@ -1066,6 +1072,35 @@ class RouteViewModel(
                 throw e
             } catch (e: Exception) {
                 shareState = ShareState.Failed(e.toUiText())
+            }
+        }
+    }
+
+    fun shareLink(onReady: (String) -> Unit, onFailed: (UiText) -> Unit) {
+        val route = generated ?: return
+        val id = route.temporaryRouteId
+        routeLinks[id]?.let {
+            onReady(it)
+            return
+        }
+        if (isCreatingLink) return
+        isCreatingLink = true
+        sessionScope.launch {
+            try {
+                val savedId = savedRouteIds[id]
+                val link = repository.createRouteLink(
+                    routeId = savedId,
+                    temporaryRouteId = if (savedId == null) id else null,
+                )
+                val url = ShareLinks.url(link.path)
+                routeLinks = routeLinks + (id to url)
+                onReady(url)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onFailed(e.toUiText())
+            } finally {
+                isCreatingLink = false
             }
         }
     }

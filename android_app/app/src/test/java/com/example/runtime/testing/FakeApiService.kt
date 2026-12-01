@@ -2,6 +2,9 @@ package com.example.runtime.testing
 
 import com.example.runtime.data.remote.ApiResponse
 import com.example.runtime.data.remote.ApiService
+import com.example.runtime.data.remote.RouteLinkCreated
+import com.example.runtime.data.remote.RouteLinkData
+import com.example.runtime.data.remote.RouteLinkRequest
 import com.example.runtime.data.remote.ReportArchiveItem
 import com.example.runtime.data.remote.ElevationData
 import com.example.runtime.data.remote.ElevationLookupRequest
@@ -97,6 +100,8 @@ open class FakeApiService : ApiService {
     override suspend fun runs(): ApiResponse<List<RunHistoryItem>> = unexpected()
     override suspend fun planRun(body: RunPlanRequest): ApiResponse<RunPlan> = unexpected()
     override suspend fun runReport(runId: Int): ApiResponse<RunReport> = unexpected()
+    override suspend fun createRouteLink(body: RouteLinkRequest): ApiResponse<RouteLinkCreated> = unexpected()
+    override suspend fun routeLink(token: String): ApiResponse<RouteLinkData> = unexpected()
     override suspend fun runReports(): ApiResponse<List<ReportArchiveItem>> = unexpected()
     override suspend fun liveRunCoaching(body: LiveRunCoachRequest): ApiResponse<LiveRunCoachResponse> = unexpected()
     override suspend fun runningStyle(): ApiResponse<RunningStyle> = unexpected()

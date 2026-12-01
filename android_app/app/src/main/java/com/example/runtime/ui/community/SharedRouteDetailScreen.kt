@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -20,6 +21,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.runtime.R
 import com.example.runtime.data.remote.SharedRoute
+import com.example.runtime.data.share.ShareLinks
 import com.example.runtime.ui.common.AccentButton
 import com.example.runtime.ui.common.LocalAppMessages
 import com.example.runtime.ui.common.StatItem
@@ -31,6 +33,7 @@ import com.example.runtime.ui.group.CreateGroupButton
 import com.example.runtime.ui.route.FullScreenRouteMap
 import com.example.runtime.ui.route.RouteMap
 import com.example.runtime.ui.route.SaveState
+import com.example.runtime.ui.route.shareLink
 import com.example.runtime.ui.theme.Spacing
 
 @Composable
@@ -54,6 +57,8 @@ fun SharedRouteDetailScreen(
     val reviewDeletedMessage = stringResource(R.string.review_deleted_message)
     val messages = LocalAppMessages.current
     val haptic = LocalHapticFeedback.current
+    val context = LocalContext.current
+    val chooserTitle = stringResource(R.string.action_share)
     val savedMessage = stringResource(R.string.route_saved_message)
     val removedMessage = stringResource(R.string.shared_route_removed_message)
     val saveState = communityViewModel.saveState
@@ -99,6 +104,9 @@ fun SharedRouteDetailScreen(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f).sharedElement("shared-title-${route.id}")
                 )
+                IconButton(onClick = { context.shareLink(route.title, ShareLinks.communityUrl(route.id), chooserTitle) }) {
+                    Icon(painterResource(R.drawable.ic_share), contentDescription = stringResource(R.string.action_share))
+                }
                 if (route.isMine) {
                     IconButton(onClick = { showDeleteDialog = true }, enabled = !communityViewModel.isDeleting) {
                         Icon(painterResource(R.drawable.ic_delete), contentDescription = stringResource(R.string.action_unshare))

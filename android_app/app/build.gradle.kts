@@ -21,6 +21,8 @@ android {
 
         val baseUrl = providers.gradleProperty("RUNTIME_BASE_URL").getOrElse("http://10.0.2.2:8000/")
         buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
+        manifestPlaceholders["shareScheme"] = baseUrl.substringBefore("://")
+        manifestPlaceholders["shareHost"] = baseUrl.substringAfter("://").substringBefore("/").substringBefore(":")
         val googleWebClientId = providers.gradleProperty("GOOGLE_WEB_CLIENT_ID").getOrElse("")
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
         listOf("FIREBASE_PROJECT_ID", "FIREBASE_APP_ID", "FIREBASE_API_KEY", "FIREBASE_SENDER_ID").forEach { name ->
