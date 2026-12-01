@@ -66,6 +66,9 @@ import com.example.runtime.ui.route.RunNavigationScreen
 import com.example.runtime.ui.route.RunReportScreen
 import com.example.runtime.ui.mypage.RunningStyleScreen
 import com.example.runtime.ui.profile.BlockedUsersScreen
+import com.example.runtime.ui.mypage.ArchivedReportScreen
+import com.example.runtime.ui.mypage.ReportArchiveScreen
+import com.example.runtime.ui.mypage.ReportArchiveViewModel
 import com.example.runtime.ui.profile.BlockedUsersViewModel
 import com.example.runtime.ui.profile.UserProfileScreen
 import com.example.runtime.data.push.NotificationNavigation
@@ -184,6 +187,7 @@ fun RunTimeApp() {
     val runningStyleViewModel: RunningStyleViewModel = viewModel()
     val userProfileViewModel: UserProfileViewModel = viewModel()
     val blockedUsersViewModel: BlockedUsersViewModel = viewModel()
+    val reportArchiveViewModel: ReportArchiveViewModel = viewModel()
     val profileStack = remember { mutableStateListOf<String>() }
     var pendingFollowList by remember { mutableStateOf<FollowListType?>(null) }
     var profileReturnScreen by rememberSaveable { mutableStateOf("community") }
@@ -197,6 +201,7 @@ fun RunTimeApp() {
     var selectedSharedRouteId by rememberSaveable { mutableStateOf<Int?>(null) }
     var sharedDetailReturnScreen by rememberSaveable { mutableStateOf("community") }
     var runReturnScreen by rememberSaveable { mutableStateOf("route_result") }
+    var reportReturnScreen by rememberSaveable { mutableStateOf("report_archive") }
     var selectedGroupId by rememberSaveable { mutableStateOf<Int?>(null) }
     var groupRouteChoice by remember { mutableStateOf<GroupRouteChoice?>(null) }
     var groupCreateReturnScreen by rememberSaveable { mutableStateOf("community") }
@@ -234,6 +239,7 @@ fun RunTimeApp() {
         calendarViewModel.reset()
         challengeViewModel.reset()
         blockedUsersViewModel.reset()
+        reportArchiveViewModel.reset()
         selectedRouteId = null
         RunStorage.pendingRuns.clear()
         RunStorage.snapshots.clear()
@@ -411,7 +417,7 @@ fun RunTimeApp() {
                 if (currentScreen !in setOf("splash", "generating", "login", "signup", "password_reset", "run_navigation", "group_chat", "group_create", "post_detail", "post_editor")) {
                     NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                         NavigationBarItem(
-                            selected = currentScreen == "calendar",
+                            selected = currentScreen == "calendar" || (currentScreen == "archived_report" && reportReturnScreen == "calendar"),
                             onClick = { currentScreen = "calendar" },
                             icon = { Icon(painterResource(R.drawable.ic_calendar), contentDescription = null) },
                             label = { Text(stringResource(R.string.nav_calendar)) }
@@ -433,7 +439,8 @@ fun RunTimeApp() {
                             label = { Text(stringResource(R.string.nav_challenge)) }
                         )
                         NavigationBarItem(
-                            selected = currentScreen in setOf("MyPage", "saved_detail", "running_style"),
+                            selected = currentScreen in setOf("MyPage", "saved_detail", "running_style", "report_archive") ||
+                                (currentScreen == "archived_report" && reportReturnScreen != "calendar"),
                             onClick = { currentScreen = "MyPage" },
                             icon = { Icon(painterResource(R.drawable.ic_account_circle), contentDescription = null) },
                             label = { Text(stringResource(R.string.nav_my_page)) }
@@ -777,6 +784,12 @@ fun RunTimeApp() {
                                         },
                                         onCreateRoute = { currentScreen = "route_input" },
                                         onOpenRunningStyle = { currentScreen = "running_style" },
+                                        onOpenReports = { currentScreen = "report_archive" },
+                                        onOpenRunReport = { run ->
+                                            reportArchiveViewModel.open(run)
+                                            reportReturnScreen = "MyPage"
+                                            currentScreen = "archived_report"
+                                        },
                                         onOpenMyFollows = { username, type ->
                                             pendingFollowList = type
                                             openUser(username)
@@ -845,6 +858,11 @@ fun RunTimeApp() {
                                             groupReturnScreen = "calendar"
                                             currentScreen = "group_detail"
                                         },
+                                        onRunClick = { run ->
+                                            reportArchiveViewModel.open(run)
+                                            reportReturnScreen = "calendar"
+                                            currentScreen = "archived_report"
+                                        },
                                         unreadNotificationCount = notificationsViewModel.unreadCount,
                                         onOpenNotifications = openNotificationsFrom("calendar")
                                     )
@@ -894,6 +912,30 @@ fun RunTimeApp() {
                                         onBack = { currentScreen = "settings" },
                                         onOpenUser = ::openUser,
                                         onUnblocked = { username -> onBlockChanged(username, false) }
+                                    )
+                                    "report_archive" -> ReportArchiveScreen(
+                                        viewModel = reportArchiveViewModel,
+                                        onBack = { currentScreen = "MyPage" },
+                                        onOpen = { item ->
+                                            reportArchiveViewModel.open(item)
+                                            reportReturnScreen = "report_archive"
+                                            currentScreen = "archived_report"
+                                        }
+                                    )
+                                    "archived_report" -> ArchivedReportScreen(
+                                        viewModel = reportArchiveViewModel,
+                                        onBack = {
+                                            reportArchiveViewModel.close()
+                                            currentScreen = reportReturnScreen
+                                        },
+                                        onPlanNextRun = { plan ->
+                                            routeViewModel.applyPlan(plan)
+                                            currentScreen = "route_input"
+                                        },
+                                        onPlanSimilar = { meters ->
+                                            routeViewModel.planNextFromDistance(meters)
+                                            currentScreen = "route_input"
+                                        }
                                     )
                                     "running_style" -> RunningStyleScreen(
                                         viewModel = runningStyleViewModel,

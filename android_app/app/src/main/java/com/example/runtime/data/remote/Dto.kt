@@ -365,6 +365,33 @@ data class NextRunRecommendation(
 data class RunReport(
     val comment: String,
     val recommendation: NextRunRecommendation? = null,
+    @SerialName("run_id") val runId: Int? = null,
+    @SerialName("distance_m") val distanceMeters: Int? = null,
+    @SerialName("duration_s") val durationSeconds: Long? = null,
+    @SerialName("split_durations") val splitDurations: List<Long> = emptyList(),
+    @SerialName("off_route_count") val offRouteCount: Int = 0,
+    @SerialName("off_route_seconds") val offRouteSeconds: Long = 0,
+    @SerialName("finished_at") val finishedAt: String? = null,
+    val plan: RunPlan? = null,
+    val rating: Int? = null,
+)
+
+@Serializable
+data class ReportArchiveItem(
+    @SerialName("run_id") val runId: Int,
+    @SerialName("finished_at") val finishedAt: String,
+    @SerialName("distance_m") val distanceMeters: Int,
+    @SerialName("duration_s") val durationSeconds: Long,
+    @SerialName("average_pace_s") val averagePaceSeconds: Int? = null,
+    @SerialName("route_distance") val routeDistance: Int = 0,
+    @SerialName("start_name") val startName: String = "",
+    @SerialName("end_name") val endName: String = "",
+    @SerialName("shared_title") val sharedTitle: String = "",
+    val source: String = "generated",
+    @SerialName("run_type") val runType: String? = null,
+    @SerialName("in_range_count") val inRangeCount: Int = 0,
+    @SerialName("judged_split_count") val judgedSplitCount: Int = 0,
+    val comment: String = "",
 )
 
 @Serializable

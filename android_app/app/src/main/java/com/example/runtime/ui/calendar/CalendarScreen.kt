@@ -75,6 +75,7 @@ fun CalendarScreen(
     isLoggedIn: Boolean,
     onLogIn: () -> Unit,
     onGroupClick: (Int) -> Unit,
+    onRunClick: (RunHistoryItem) -> Unit = {},
     unreadNotificationCount: Int = 0,
     onOpenNotifications: (() -> Unit)? = null,
 ) {
@@ -212,6 +213,7 @@ fun CalendarScreen(
             runs = viewModel.runsByDay[viewModel.selectedDate].orEmpty(),
             groups = viewModel.groupsByDay[viewModel.selectedDate].orEmpty(),
             onGroupClick = onGroupClick,
+            onRunClick = onRunClick,
         )
         Spacer(Modifier.height(Spacing.l))
     }
@@ -310,6 +312,7 @@ private fun DayDetail(
     runs: List<RunHistoryItem>,
     groups: List<RunningGroup>,
     onGroupClick: (Int) -> Unit,
+    onRunClick: (RunHistoryItem) -> Unit,
 ) {
     val zone = ZoneId.systemDefault()
     val timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
@@ -354,6 +357,7 @@ private fun DayDetail(
         }
         runs.forEach { run ->
             Card(
+                onClick = { onRunClick(run) },
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -384,6 +388,12 @@ private fun DayDetail(
                         )
                     }
                     Text(formatDistance(run.distanceMeters), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.width(Spacing.xs))
+                    Icon(
+                        painterResource(R.drawable.ic_chevron_right),
+                        contentDescription = stringResource(R.string.report_detail_title),
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
             }
         }

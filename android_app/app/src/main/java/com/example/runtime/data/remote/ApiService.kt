@@ -119,6 +119,9 @@ interface ApiService {
     @GET("api/v1/runs/{runId}/report/")
     suspend fun runReport(@Path("runId") runId: Int): ApiResponse<RunReport>
 
+    @GET("api/v1/runs/reports/")
+    suspend fun runReports(): ApiResponse<List<ReportArchiveItem>>
+
     @HTTP(method = "DELETE", path = "api/v1/users/my_profile/", hasBody = true)
     suspend fun deleteAccount(@Body body: DeleteAccountRequest): ApiResponse<Unit>
 

@@ -2,6 +2,7 @@ package com.example.runtime.testing
 
 import com.example.runtime.data.remote.ApiResponse
 import com.example.runtime.data.remote.ApiService
+import com.example.runtime.data.remote.ReportArchiveItem
 import com.example.runtime.data.remote.ElevationData
 import com.example.runtime.data.remote.ElevationLookupRequest
 import com.example.runtime.data.remote.AuthData
@@ -96,6 +97,7 @@ open class FakeApiService : ApiService {
     override suspend fun runs(): ApiResponse<List<RunHistoryItem>> = unexpected()
     override suspend fun planRun(body: RunPlanRequest): ApiResponse<RunPlan> = unexpected()
     override suspend fun runReport(runId: Int): ApiResponse<RunReport> = unexpected()
+    override suspend fun runReports(): ApiResponse<List<ReportArchiveItem>> = unexpected()
     override suspend fun liveRunCoaching(body: LiveRunCoachRequest): ApiResponse<LiveRunCoachResponse> = unexpected()
     override suspend fun runningStyle(): ApiResponse<RunningStyle> = unexpected()
     override suspend fun deleteAccount(body: DeleteAccountRequest): ApiResponse<Unit> = unexpected()

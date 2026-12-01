@@ -2,6 +2,8 @@ package com.example.runtime.ui.mypage
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -51,9 +53,11 @@ fun MyPageScreen(
     myPageViewModel: MyPageViewModel,
     onRouteClick: (Int) -> Unit,
     onSharedRouteClick: (Int) -> Unit,
+    onOpenRunReport: (RunHistoryItem) -> Unit,
     onRunAgain: (RunHistoryItem) -> Unit,
     onCreateRoute: () -> Unit,
     onOpenRunningStyle: () -> Unit,
+    onOpenReports: () -> Unit,
     onOpenMyFollows: (String, FollowListType) -> Unit,
     onOpenInvites: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -98,12 +102,20 @@ fun MyPageScreen(
         item(key = "shortcuts") {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.m, vertical = Spacing.s)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = Spacing.m, vertical = Spacing.s)
             ) {
                 ShortcutChip(
                     text = stringResource(R.string.running_style_title),
                     icon = R.drawable.ic_directions_run,
                     onClick = onOpenRunningStyle
+                )
+                ShortcutChip(
+                    text = stringResource(R.string.report_archive_shortcut),
+                    icon = R.drawable.ic_rate_review,
+                    onClick = onOpenReports
                 )
                 if (myPageViewModel.inviteCount > 0) {
                     ShortcutChip(
@@ -148,12 +160,8 @@ fun MyPageScreen(
                 runs = myPageViewModel.runs,
                 isLoading = myPageViewModel.isLoading,
                 hasError = myPageViewModel.error != null,
-                onRunClick = { run ->
-                    when {
-                        run.isSaved -> onRouteClick(run.routeId)
-                        run.sharedRouteId != null -> onSharedRouteClick(run.sharedRouteId)
-                    }
-                },
+                onRunClick = onOpenRunReport,
+                onOpenSharedRoute = onSharedRouteClick,
                 onRunAgain = onRunAgain,
                 onCreateRoute = onCreateRoute
             )
@@ -350,6 +358,7 @@ private fun LazyListScope.runHistoryItems(
     isLoading: Boolean,
     hasError: Boolean,
     onRunClick: (RunHistoryItem) -> Unit,
+    onOpenSharedRoute: (Int) -> Unit,
     onRunAgain: (RunHistoryItem) -> Unit,
     onCreateRoute: () -> Unit,
 ) {
@@ -366,6 +375,7 @@ private fun LazyListScope.runHistoryItems(
                     RunCard(
                         run = run,
                         onClick = { onRunClick(run) },
+                        onOpenSharedRoute = { run.sharedRouteId?.let(onOpenSharedRoute) },
                         onRunAgain = { onRunAgain(run) },
                         modifier = Modifier.padding(horizontal = Spacing.m, vertical = Spacing.xs)
                     )
@@ -431,17 +441,20 @@ private fun MonthHeader(month: RunMonth) {
 }
 
 @Composable
-private fun RunCard(run: RunHistoryItem, onClick: () -> Unit, onRunAgain: () -> Unit, modifier: Modifier = Modifier) {
+private fun RunCard(
+    run: RunHistoryItem,
+    onClick: () -> Unit,
+    onOpenSharedRoute: () -> Unit,
+    onRunAgain: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val locale = currentLocale()
     val finishedAt = remember(run.finishedAt) { runFinishedAt(run) }
     Card(
         onClick = onClick,
-        enabled = run.isSaved || run.sharedRouteId != null,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-            disabledContentColor = MaterialTheme.colorScheme.onSurface
+            contentColor = MaterialTheme.colorScheme.onSurface
         ),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -477,13 +490,14 @@ private fun RunCard(run: RunHistoryItem, onClick: () -> Unit, onRunAgain: () -> 
                         modifier = Modifier.weight(1f, fill = false)
                     )
                     if (run.sharedRouteId != null) {
-                        Spacer(modifier = Modifier.width(Spacing.xs))
-                        Icon(
-                            painterResource(R.drawable.ic_share),
-                            contentDescription = stringResource(R.string.run_shared_route),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(14.dp)
-                        )
+                        IconButton(onClick = onOpenSharedRoute, modifier = Modifier.size(28.dp)) {
+                            Icon(
+                                painterResource(R.drawable.ic_share),
+                                contentDescription = stringResource(R.string.run_shared_route),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(14.dp)
+                            )
+                        }
                     }
                 }
                 Text(

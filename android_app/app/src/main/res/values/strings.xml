@@ -103,6 +103,13 @@
     <string name="run_stat_distance">Distance</string>
     <string name="run_stat_time">Time</string>
     <string name="run_stat_pace">Avg pace</string>
+    <string name="report_archive_shortcut">AI reports</string>
+    <string name="report_archive_title">AI report archive</string>
+    <string name="report_detail_title">AI report</string>
+    <string name="report_archive_hint">Reports from your past runs. Tap one to see it again.</string>
+    <string name="report_archive_empty_title">No reports yet</string>
+    <string name="report_archive_empty_message">Finish a run while logged in and its AI report is kept here.</string>
+    <string name="report_archive_in_range">%1$d of %2$d splits on target pace</string>
     <string name="run_month_pattern">MMMM yyyy</string>
     <string name="run_total_hero">Total distance</string>
     <string name="profile_follow_count">%1$d %2$s</string>
