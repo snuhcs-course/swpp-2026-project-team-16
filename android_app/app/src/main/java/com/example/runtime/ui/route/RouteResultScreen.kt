@@ -1,6 +1,5 @@
 package com.example.runtime.ui.route
 
-import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -42,6 +41,7 @@ import com.example.runtime.ui.common.AccentButton
 import com.example.runtime.ui.common.accentButtonColors
 import com.example.runtime.ui.common.GlassSurface
 import com.example.runtime.ui.common.LocalAppMessages
+import com.example.runtime.ui.common.UiText
 import com.example.runtime.ui.common.asString
 import com.example.runtime.ui.common.formatDistance
 import com.example.runtime.ui.common.formatKm
@@ -77,6 +77,15 @@ fun RouteResultScreen(
     val shareHeading = if (startName.isBlank()) stringResource(R.string.default_share_title_no_start, distanceText)
         else stringResource(R.string.default_share_title, startName, distanceText)
     val chooserTitle = stringResource(R.string.action_share)
+    val messages = LocalAppMessages.current
+    var linkFailure by remember { mutableStateOf<UiText?>(null) }
+    val linkFailureText = linkFailure?.asString()
+    LaunchedEffect(linkFailureText) {
+        linkFailureText?.let {
+            messages?.show(it)
+            linkFailure = null
+        }
+    }
     val saveState = routeViewModel.saveState
     val elevationLoadState = routeViewModel.elevationLoadState
     val routeSlopeSegments = routeViewModel.routeSlopeSegments
@@ -217,20 +226,13 @@ fun RouteResultScreen(
                         DropdownMenu(expanded = showShareMenu, onDismissRequest = { showShareMenu = false }) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.share_menu_other_apps)) },
+                                enabled = !routeViewModel.isCreatingLink,
                                 onClick = {
                                     showShareMenu = false
-                                    val mapsUrl = googleMapsRouteUrl(generated.route.route)
-                                    val text = listOfNotNull(
-                                        shareHeading,
-                                        generated.route.briefing.takeIf { it.isNotBlank() },
-                                        mapsUrl
-                                    ).joinToString("\n\n")
-                                    val intent = Intent(Intent.ACTION_SEND).apply {
-                                        type = "text/plain"
-                                        putExtra(Intent.EXTRA_SUBJECT, shareHeading)
-                                        putExtra(Intent.EXTRA_TEXT, text)
-                                    }
-                                    context.startActivity(Intent.createChooser(intent, chooserTitle))
+                                    routeViewModel.shareLink(
+                                        onReady = { url -> context.shareLink(shareHeading, url, chooserTitle) },
+                                        onFailed = { linkFailure = it }
+                                    )
                                 }
                             )
                             val sharedId = routeViewModel.sharedRouteId

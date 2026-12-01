@@ -69,6 +69,12 @@ interface ApiService {
     @POST("api/v1/routes/saved/")
     suspend fun saveRoute(@Body body: SaveRouteRequest): SaveRouteResponse
 
+    @POST("api/v1/routes/links/")
+    suspend fun createRouteLink(@Body body: RouteLinkRequest): ApiResponse<RouteLinkCreated>
+
+    @GET("api/v1/routes/links/{token}/")
+    suspend fun routeLink(@Path("token") token: String): ApiResponse<RouteLinkData>
+
     @GET("api/v1/routes/saved/{routeId}/")
     suspend fun savedRoute(@Path("routeId") routeId: Int): ApiResponse<SavedRoute>
 

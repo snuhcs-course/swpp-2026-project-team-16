@@ -1,9 +1,12 @@
 from django.contrib import admin
 from django.urls import path
-from api.views import activity, auth, board, challenges, coach, community, elevation, generate_route, groups, notifications, password_reset, places, profile, routes, social, telemetry, weather
+from api.views import activity, auth, board, challenges, coach, community, elevation, generate_route, groups, notifications, password_reset, places, profile, route_links, routes, social, telemetry, weather
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path(".well-known/assetlinks.json", route_links.asset_links, name="asset_links"),
+    path("r/<str:token>", route_links.route_link_page, name="route_link_page"),
+    path("s/<int:shared_route_id>", route_links.shared_route_page, name="shared_route_page"),
     # Staff-only aggregate usage dashboard.
     path("telemetry/dashboard/", telemetry.telemetry_dashboard, name="telemetry_dashboard"),
     path("activity/", activity.activity_dashboard, name="activity_dashboard"),
@@ -35,6 +38,8 @@ urlpatterns = [
     path("api/v1/elevations/", elevation.elevations_api, name="elevations"),
     path("api/v1/routes/saved/", routes.saved_routes_list, name="saved_routes_list"),
     path("api/v1/routes/saved/<int:route_id>/", routes.saved_routes_detail, name="saved_routes_detail"),
+    path("api/v1/routes/links/", route_links.create_route_link, name="create_route_link"),
+    path("api/v1/routes/links/<str:token>/", route_links.route_link_detail, name="route_link_detail"),
 
     # Community
     path("api/v1/runs/", community.route_runs, name="route_runs"),

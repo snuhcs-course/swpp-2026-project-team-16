@@ -9,6 +9,9 @@ import com.example.runtime.data.remote.GenerateRouteRequest
 import com.example.runtime.data.remote.GeneratedRouteData
 import com.example.runtime.data.remote.Place
 import com.example.runtime.data.remote.PlaceName
+import com.example.runtime.data.remote.RouteLinkCreated
+import com.example.runtime.data.remote.RouteLinkData
+import com.example.runtime.data.remote.RouteLinkRequest
 import com.example.runtime.data.remote.SaveRouteRequest
 import com.example.runtime.data.remote.RenameRouteRequest
 import com.example.runtime.data.remote.SavedRoute
@@ -53,6 +56,14 @@ class RouteRepository(
 
     suspend fun saveTemporaryRoute(temporaryRouteId: Int): Int? =
         api.saveRoute(SaveRouteRequest(temporaryRouteId = temporaryRouteId)).routeId
+
+    suspend fun saveRoute(routeId: Int): Int? =
+        api.saveRoute(SaveRouteRequest(routeId = routeId)).routeId ?: routeId
+
+    suspend fun createRouteLink(routeId: Int?, temporaryRouteId: Int?): RouteLinkCreated =
+        api.createRouteLink(RouteLinkRequest(routeId = routeId, temporaryRouteId = temporaryRouteId)).requireData()
+
+    suspend fun routeLink(token: String): RouteLinkData = api.routeLink(token).requireData()
 
     suspend fun savedRoutes(): List<SavedRoute> = api.savedRoutes()
 

@@ -253,6 +253,33 @@ data class SaveRouteRequest(
 )
 
 @Serializable
+data class RouteLinkRequest(
+    @SerialName("route_id") val routeId: Int? = null,
+    @SerialName("temporary_route_id") val temporaryRouteId: Int? = null,
+)
+
+@Serializable
+data class RouteLinkCreated(
+    val token: String,
+    val path: String,
+    @SerialName("route_id") val routeId: Int,
+)
+
+@Serializable
+data class RouteLinkData(
+    val token: String,
+    @SerialName("route_id") val routeId: Int,
+    val title: String,
+    val distance: Int,
+    val briefing: String = "",
+    @SerialName("start_name") val startName: String = "",
+    @SerialName("end_name") val endName: String = "",
+    val source: String = "generated",
+    val route: List<GeoJsonLineString> = emptyList(),
+    @SerialName("shared_route_id") val sharedRouteId: Int? = null,
+)
+
+@Serializable
 data class SaveRouteResponse(
     val status: String,
     val message: String? = null,
