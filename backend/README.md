@@ -36,13 +36,15 @@ Run migrations:
 python manage.py migrate
 ```
 
-Build the Seoul street graph (once, takes about 3 minutes and up to 8GB of memory):
+Configure the API credentials in a `.env` file in the `backend/` directory. `TMAP_APP_KEY` must belong to an SK Open API app that has the **TMAP pedestrian route guidance** API enabled. The same key is used by the existing place search integration.
 
 ```bash
-python manage.py build_street_graph
+cp .env.example .env
 ```
 
-This downloads the Seoul OSM extract from BBBike and saves the walking graph to `data/street_graph/seoul_walk.pkl` (not committed). Route generation uses this file for points in Seoul and only falls back to the Overpass API outside it or when the file is missing. Run it again with `--refresh` to get newer map data.
+Then set `TMAP_APP_KEY` in `.env` to the appKey from the SK Open API dashboard. Never commit `.env`.
+
+Route generation calls `POST https://apis.openapi.sk.com/tmap/routes/pedestrian` from the backend and uses the returned pedestrian LineString as the route geometry. It no longer needs the local OSM street graph or an Overpass download for route generation. Keep the TMAP key on the server; do not put it in the Android app or commit `.env`.
 
 Start server:
 

@@ -2,13 +2,13 @@ from unittest import mock
 
 from django.test import SimpleTestCase
 
-from api.route_algorithm.algorithm import count_steps, create_routes
+from api.route_algorithm.algorithm import create_routes
 from api.route_algorithm.briefing import RouteFeatures, build_briefing_prompt, fallback_briefing
 from api.route_algorithm.classes import GeoJSONPoint
 from api.route_algorithm.elevation import ClimbProfile, climb_profile, climb_profiles, climbs_late, sample_route
 from api.route_algorithm.llm import LLMError
 from api.route_algorithm.scoring import NOTE_NO_HILLS, NOTE_SLOPED_START, climb_amounts
-from api.tests.fakes import SNU, fake_elevations, grid_graph
+from api.tests.fakes import SNU, fake_elevations, fake_pedestrian_route
 
 
 def profile(gain=0, loss=None, sustained=0):
@@ -122,42 +122,32 @@ class TerrainNoteBriefingTests(SimpleTestCase):
         self.assertIn("fully flat route", fallback_briefing(self.features(NOTE_SLOPED_START), "en"))
 
 
-class CountStepsTests(SimpleTestCase):
-    def test_counts_edges_tagged_as_steps(self):
-        graph = grid_graph(size=3).to_undirected()
-        for _, _, data in graph.edges(data=True):
-            data["highway"] = "footway"
-        graph[0][1][0]["highway"] = "steps"
-        graph[1][2][0]["highway"] = ["steps", "footway"]
-
-        self.assertEqual(count_steps(graph, [0, 1, 2, 5]), 2)
-
-
 @mock.patch("api.route_algorithm.briefing.generate_text", side_effect=LLMError("offline"))
-@mock.patch("api.route_algorithm.algorithm.ox.graph.graph_from_point", return_value=grid_graph())
 class CreateRoutesTerrainTests(SimpleTestCase):
     def setUp(self):
-        for target, value in (
-            ("api.route_algorithm.street_graph.local_graph", None),
-            ("api.route_algorithm.algorithm.count_signalized_crossings", 0),
-        ):
-            patcher = mock.patch(target, return_value=value)
-            patcher.start()
-            self.addCleanup(patcher.stop)
+        patcher = mock.patch("api.route_algorithm.algorithm.count_signalized_crossings", return_value=0)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        patcher = mock.patch(
+            "api.route_algorithm.algorithm.pedestrian_route",
+            side_effect=fake_pedestrian_route,
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def create(self, elevations, preferences):
         with mock.patch("api.route_algorithm.elevation.fetch_elevations", side_effect=elevations):
             return create_routes(GeoJSONPoint(coordinates=SNU), 3000, "ko", preferences=preferences)
 
-    def test_flat_area_with_hills_wanted_says_so(self, download, llm):
+    def test_flat_area_with_hills_wanted_says_so(self, llm):
         routes = self.create(lambda points: [10.0] * len(points), ["hills"])
         self.assertIn("오르막이 거의 없어", routes[0].briefing)
 
-    def test_steep_start_with_flat_wanted_says_so(self, download, llm):
+    def test_steep_start_with_flat_wanted_says_so(self, llm):
         routes = self.create(lambda points: fake_elevations(points, grade=0.2), ["flat"])
         self.assertIn("경사지", routes[0].briefing)
 
-    def test_loops_climb_first(self, download, llm):
+    def test_loops_climb_first(self, llm):
         routes = self.create(fake_elevations, [])
         for route in routes:
             samples, _ = sample_route(route.route[0].coordinates)

@@ -2,14 +2,13 @@ import threading
 import time
 from unittest import mock
 
-import requests
-from osmnx._errors import InsufficientResponseError
 from rest_framework.test import APITestCase
 
 from api.views.generate_route import _create_routes_with_connection_cleanup
 from api.route_algorithm.algorithm import create_routes
 from api.route_algorithm.llm import LLMError
-from api.tests.fakes import SNU, fake_elevations, grid_graph
+from api.tests.fakes import SNU, fake_elevations, fake_pedestrian_route
+from api.services.tmap import PedestrianRouteError
 
 
 URL = "/api/v1/routes/generate/"
@@ -26,20 +25,17 @@ def body(**extra):
 
 class FakeMapTestCase(APITestCase):
     def setUp(self):
-        patcher = mock.patch(
-            "api.route_algorithm.algorithm.ox.graph.graph_from_point",
-            return_value=grid_graph(),
-        )
-        self.download = patcher.start()
-        self.addCleanup(patcher.stop)
-        patcher = mock.patch("api.route_algorithm.street_graph.local_graph", return_value=None)
-        patcher.start()
-        self.addCleanup(patcher.stop)
         patcher = mock.patch("api.route_algorithm.elevation.fetch_elevations", side_effect=fake_elevations)
         self.elevation = patcher.start()
         self.addCleanup(patcher.stop)
         patcher = mock.patch("api.route_algorithm.algorithm.count_signalized_crossings", return_value=0)
         patcher.start()
+        self.addCleanup(patcher.stop)
+        patcher = mock.patch(
+            "api.route_algorithm.algorithm.pedestrian_route",
+            side_effect=fake_pedestrian_route,
+        )
+        self.tmap = patcher.start()
         self.addCleanup(patcher.stop)
         patcher = mock.patch(
             "api.views.generate_route.translate_names",
@@ -194,22 +190,22 @@ class GenerateRouteErrorTests(FakeMapTestCase):
             "Start and end are the same point. Use 'loop' or 'out_and_back'.",
         )
 
-    def test_map_download_failure_returns_503(self, llm):
-        self.download.side_effect = requests.ConnectionError("offline")
+    def test_tmap_failure_returns_503(self, llm):
+        self.tmap.side_effect = PedestrianRouteError("offline")
         response = self.client.post(URL, body(), format="json")
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.data["status"], "error")
 
-    def test_map_server_error_returns_503(self, llm):
-        self.download.side_effect = InsufficientResponseError("rate limited")
+    def test_tmap_service_error_returns_503(self, llm):
+        self.tmap.side_effect = PedestrianRouteError("rate limited")
         response = self.client.post(URL, body(), format="json")
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.data["message"], "Could not load map data. Please try again later.")
 
     def test_slow_route_generation_returns_503(self, llm):
-        def slow_download(*args, **kwargs):
+        def slow_route(*args, **kwargs):
             time.sleep(0.5)
-            return grid_graph()
+            return fake_pedestrian_route(*args, **kwargs)
 
         # The API returns at the timeout, but its worker thread continues.
         # Wait for that worker to finish before this test's LLM mock is removed,
@@ -222,7 +218,7 @@ class GenerateRouteErrorTests(FakeMapTestCase):
             finally:
                 worker_finished.set()
 
-        self.download.side_effect = slow_download
+        self.tmap.side_effect = slow_route
         with mock.patch("api.views.generate_route._create_routes_with_connection_cleanup", side_effect=tracked_worker):
             with mock.patch("api.views.generate_route.ROUTE_TIMEOUT_SECONDS", 0.1):
                 response = self.client.post(URL, body(), format="json")

@@ -380,16 +380,17 @@ They are stored with the route and returned by the saved route endpoints.
 `end_point` is optional. If it is omitted, the route ends at `starting_point` (a loop).
 It is validated the same way as `starting_point`, and must not be the same place as `starting_point`.
 
-The route is built on real walking streets from OpenStreetMap, so `distance` in the response is the
-actual route length and can differ slightly from the requested `distance`.
+The backend requests pedestrian routes from the TMAP Open API and uses its walking-route geometry.
+Loop and point-to-point candidates pass their generated waypoints to the pedestrian route endpoint;
+the returned `distance` is the provider's route distance and can differ from the requested `distance`.
 
 Errors from route generation:
 
 * `400 Bad Request` with a `message` when no route can be made (for example, start and end are the same point,
   or no route within 50% of the requested distance exists)
-* `503 Service Unavailable` when the map data cannot be downloaded
+* `503 Service Unavailable` when TMAP pedestrian routing is unavailable, times out, or returns no usable walking geometry
 
-`distance` is in meters and must be an integer greater than 100.
+`distance` is in meters and must be an integer of at least 500.
 
 `language` is optional: `"ko"` (default) or `"en"`. The `briefing` is written in this language.
 Any other value returns `400 Bad Request`.

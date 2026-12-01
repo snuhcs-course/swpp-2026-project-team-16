@@ -1,25 +1,9 @@
-"""
-러닝 경로 생성 (통합 버전)
-
-모드 3가지
-- loop           : 출발점 = 도착점, 한 바퀴      -> 방법 1 (원 위 체크포인트 4개)
-- point_to_point : 출발점 != 도착점              -> 방법 2 (타원 위 경유지)
-- out_and_back   : 반환점 찍고 같은 길로 복귀    -> 방법 2의 S=E 케이스 (반경 = 타원 a)
-
-공통 흐름 (모든 모드 동일)
-1. 모양 후보 여러 개 준비 (loop: 회전각, p2p: 타원 위 위치, 왕복: 방향)
-2. 후보마다: 크기 추정 -> 경유지 찍기 -> 실제 도로로 잇기 -> 거리 측정
-3. 목표와 다르면 크기 *= 목표거리 / 실제거리 로 보정 후 재시도 (최대 MAX_ITER회)
-4. 모든 후보 중 목표 거리에 가장 가까운 코스 반환
-"""
+"""Generate running routes using TMAP's pedestrian-route geometry."""
 
 import math
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-
-import networkx as nx
-import osmnx as ox
 
 from api.route_algorithm.briefing import (
     DEFAULT_LANGUAGE,
@@ -35,15 +19,11 @@ from api.route_algorithm.crosswalk_counter import count_signalized_crossings
 from api.route_algorithm.elevation import climb_profiles
 from api.route_algorithm.preferences import resolve_multipliers, to_weights
 from api.route_algorithm.scoring import climb_amounts, score_route
-from api.route_algorithm.street_graph import street_graph
-
-ox.settings.requests_timeout = 20
-ox.settings.overpass_rate_limit = False
+from api.services.tmap import PedestrianRouteError, pedestrian_route
 
 M_PER_DEG = 111_000
 INITIAL_DETOUR = 1.3   # 실제 도로 거리 / 직선 거리 초기 추정값
 TOLERANCE = 0.05       # 목표 거리 ±5% 안이면 성공
-MAX_ITER = 4           # 후보 하나당 보정 반복 횟수
 SCORING_TOLERANCE = 0.15
 MAX_SCORED_CANDIDATES = 6
 MAX_ROUTE_OPTIONS = 3
@@ -77,134 +57,6 @@ class LocalFrame:
 
     def to_lonlat(self, x, y):
         return (self.lon0 + x / self.kx, self.lat0 + y / M_PER_DEG)
-
-
-# ---------------------------------------------------------------------------
-# 그래프 유틸
-# ---------------------------------------------------------------------------
-def route_length(route_graph, path):
-    total = 0.0
-    for a, b in zip(path, path[1:]):
-        edge_data = route_graph.get_edge_data(a, b)
-        if not edge_data:
-            continue
-        lengths = [e.get("length", 0) for e in edge_data.values() if isinstance(e, dict)]
-        if lengths:
-            total += min(lengths)
-    return total
-
-
-def count_steps(route_graph, path):
-    count = 0
-    for a, b in zip(path, path[1:]):
-        edge_data = route_graph.get_edge_data(a, b) or {}
-        for edge in edge_data.values():
-            highway = edge.get("highway") if isinstance(edge, dict) else None
-            if highway == "steps" or (isinstance(highway, list) and "steps" in highway):
-                count += 1
-                break
-    return count
-
-
-def _edge_lengths(data):
-    """Return lengths for either a Graph edge or a MultiGraph edge bundle."""
-    if not isinstance(data, dict):
-        return []
-    values = data.values() if data and all(isinstance(value, dict) for value in data.values()) else (data,)
-    return [edge.get("length", 0) for edge in values if isinstance(edge, dict)]
-
-
-def connect(route_graph, stops, reuse_penalty=10.0):
-    """Connect stops while avoiding immediate reversals and discouraging reused roads."""
-    full = []
-    used_edges = {}
-    previous_node = None
-
-    for a, b in zip(stops, stops[1:]):
-        avoid_reverse = previous_node is not None
-
-        def weighted_length(u, v, data):
-            # If a different connected path exists, do not leave a waypoint by
-            # immediately taking the same street edge back toward the previous stop.
-            if avoid_reverse and u == a and v == previous_node:
-                return None
-            lengths = _edge_lengths(data)
-            base_length = min(lengths) if lengths else 1.0
-            edge_key = frozenset((u, v))
-            return base_length * (1 + reuse_penalty * used_edges.get(edge_key, 0))
-
-        try:
-            seg = nx.shortest_path(route_graph, a, b, weight=weighted_length)
-        except nx.NetworkXNoPath:
-            if not avoid_reverse:
-                raise
-            # Dead ends and bridges may make a reversal unavoidable. Retry with
-            # the normal reuse cost instead of rejecting a route that can be built.
-            def fallback_weight(u, v, data):
-                lengths = _edge_lengths(data)
-                base_length = min(lengths) if lengths else 1.0
-                edge_key = frozenset((u, v))
-                return base_length * (1 + reuse_penalty * used_edges.get(edge_key, 0))
-
-            seg = nx.shortest_path(route_graph, a, b, weight=fallback_weight)
-        for u, v in zip(seg, seg[1:]):
-            edge_key = frozenset((u, v))
-            used_edges[edge_key] = used_edges.get(edge_key, 0) + 1
-        full.extend(seg if not full else seg[1:])
-        if len(seg) > 1:
-            previous_node = seg[-2]
-    return full
-
-
-def path_coordinates(route_graph, path):
-    """Expand simplified graph edges into their OSM street geometry."""
-    coordinates = []
-
-    for u, v in zip(path, path[1:]):
-        start = (route_graph.nodes[u]["x"], route_graph.nodes[u]["y"])
-        end = (route_graph.nodes[v]["x"], route_graph.nodes[v]["y"])
-        edge_data = route_graph.get_edge_data(u, v) or {}
-        edge_attributes = (
-            list(edge_data.values())
-            if route_graph.is_multigraph()
-            else [edge_data]
-        )
-        edge = min(edge_attributes, key=lambda item: item.get("length", float("inf")), default={})
-        geometry = edge.get("geometry")
-
-        if geometry is None:
-            segment = [start, end]
-        else:
-            raw_points = list(geometry.coords) if hasattr(geometry, "coords") else list(geometry)
-            segment = [(float(point[0]), float(point[1])) for point in raw_points if len(point) >= 2]
-            if len(segment) < 2:
-                segment = [start, end]
-            else:
-                forward_error = math.dist(segment[0], start) + math.dist(segment[-1], end)
-                reverse_error = math.dist(segment[-1], start) + math.dist(segment[0], end)
-                if reverse_error < forward_error:
-                    segment.reverse()
-                # Use graph node coordinates at joins to avoid tiny floating point gaps.
-                segment[0] = start
-                segment[-1] = end
-
-        coordinates.extend(segment if not coordinates else segment[1:])
-
-    return coordinates or [
-        (route_graph.nodes[node]["x"], route_graph.nodes[node]["y"])
-        for node in path
-    ]
-
-
-def snap(graph, frame, points_xy):
-    """평면 좌표 리스트 -> 가장 가까운 도로 노드 리스트 (한 번에 처리)"""
-    lonlats = [frame.to_lonlat(x, y) for x, y in points_xy]
-    nodes = ox.distance.nearest_nodes(
-        graph,
-        X=[p[0] for p in lonlats],
-        Y=[p[1] for p in lonlats],
-    )
-    return list(nodes)
 
 
 # ---------------------------------------------------------------------------
@@ -246,39 +98,77 @@ class Candidate:
     path: list
     length: float
     label: str
+    size: float = 0.0
+    steps_count: int = 0
+    build_request: object = None
 
 
-def calibrate(ctx, label, make_points, build_stops, init_size, min_size=0.0):
-    target = ctx["distance"]
-    size = max(init_size, min_size)
-    best = None
+def _route_at_size(start, build_request, size, label, mode):
+    end, waypoints = build_request(size)
+    route = pedestrian_route(start, end, waypoints)
+    coordinates = route.coordinates
+    length = route.distance_m
+    steps = route.stair_segments
+    if mode == "out_and_back":
+        coordinates = coordinates + coordinates[-2::-1]
+        length *= 2
+        steps *= 2
+    return Candidate(coordinates, length, label, size, steps, build_request)
 
-    for it in range(1, MAX_ITER + 1):
-        nodes = snap(ctx["graph"], ctx["frame"], make_points(size))
-        stops = build_stops(nodes)
-        if stops is None:
-            log(f"  [{label}] iter {it}: 경유지가 겹쳐서 건너뜀")
-            break
 
+def _dedupe_candidates(candidates):
+    unique = {}
+    for candidate in candidates:
+        key = tuple((round(lon, 6), round(lat, 6)) for lon, lat in candidate.path)
+        unique.setdefault(key, candidate)
+    return list(unique.values())
+
+
+def _build_candidate_set(specs, mode, start, target):
+    """Request each candidate once, then refine up to three closest candidates once."""
+    candidates, errors = [], []
+
+    def initial(spec):
+        label, build_request, size = spec
         try:
-            path = ctx["finish_path"](connect(ctx["route_graph"], stops))
-        except nx.NetworkXNoPath:
-            log(f"  [{label}] iter {it}: 연결되는 도로 없음")
-            break
+            return _route_at_size(start, build_request, size, label, mode), None
+        except PedestrianRouteError as error:
+            return None, error
 
-        length = route_length(ctx["route_graph"], path)
-        log(f"  [{label}] iter {it}: size={size:.0f}m -> {length:.0f}m")
+    with ThreadPoolExecutor(max_workers=min(4, len(specs) or 1)) as executor:
+        for candidate, error in executor.map(initial, specs):
+            if candidate:
+                candidates.append(candidate)
+            if error:
+                errors.append(error)
 
-        if best is None or abs(length - target) < abs(best.length - target):
-            best = Candidate(path, length, label)
+    if not candidates:
+        if errors:
+            raise errors[0]
+        return []
 
-        if abs(length - target) <= target * TOLERANCE or length == 0:
-            break
+    refine = [
+        c for c in sorted(candidates, key=lambda item: abs(item.length - target))[:MAX_ROUTE_OPTIONS]
+        if abs(c.length - target) > target * TOLERANCE
+    ]
 
-        # 보정: 실제 거리가 목표의 몇 배인지만큼 크기 조정
-        size = max(size * target / length, min_size)
+    def corrected(candidate):
+        size = max(candidate.size * target / max(candidate.length, 1), 1.0)
+        try:
+            return candidate, _route_at_size(
+                start, candidate.build_request, size, candidate.label, mode
+            ), None
+        except PedestrianRouteError as error:
+            return candidate, None, error
 
-    return best
+    if refine:
+        with ThreadPoolExecutor(max_workers=min(4, len(refine))) as executor:
+            for original, updated, error in executor.map(corrected, refine):
+                if updated and abs(updated.length - target) < abs(original.length - target):
+                    candidates[candidates.index(original)] = updated
+                elif error:
+                    log(f"  [{original.label}] distance refinement failed: {error}")
+    return _dedupe_candidates(candidates)
 
 
 # ---------------------------------------------------------------------------
@@ -319,119 +209,86 @@ def create_routes(
         raise ValueError("variation must be an integer from 0 to 7.")
 
     multipliers_future = preference_executor.submit(resolve_multipliers, preferences or [], preference_text)
-
-    s_lon, s_lat = starting_point.coordinates
-    frame = LocalFrame(s_lon, s_lat)
-    s_xy = (0.0, 0.0)
-
-    # --- 그래프 다운로드 범위 ---
-    if mode == "point_to_point":
-        e_lon, e_lat = end_point.coordinates
-        e_xy = frame.to_xy(e_lon, e_lat)
-        d = math.hypot(*e_xy)
-        if d < 30:
-            raise ValueError("Start and end are the same point. Use 'loop' or 'out_and_back'.")
-        center = ((s_lat + e_lat) / 2, (s_lon + e_lon) / 2)
-        radius = max(distance * 0.6, d / 2 + 300, 300)
-    else:
-        center = (s_lat, s_lon)
-        radius = max(distance * 0.7, 300)
-
-    log(f"[{mode}] Loading street graph...")
-    timer = time.perf_counter()
-
-    graph = street_graph(center, radius)
-
-    route_graph = graph.to_undirected()   # 한 번만 변환
-    log(f"  took {time.perf_counter() - timer:.2f}s ({len(graph.nodes)} nodes)")
-
-    start_node = ox.distance.nearest_nodes(graph, X=s_lon, Y=s_lat)
-
-    ctx = {
-        "graph": graph,
-        "route_graph": route_graph,
-        "frame": frame,
-        "distance": distance,
-        "finish_path": lambda p: p,
-    }
+    start = tuple(starting_point.coordinates)
+    frame = LocalFrame(*start)
+    start_xy = (0.0, 0.0)
     candidates = []
 
-    # --- 모드별 후보 생성 ---
+    log(f"[{mode}] Requesting TMAP pedestrian routes...")
+    timer = time.perf_counter()
+
     if mode == "loop":
-        init_r = distance / (INITIAL_DETOUR * (2 + 3 * math.sqrt(2)))
-
-        def stops_loop(nodes):
-            if start_node in nodes or len(set(nodes)) < len(nodes):
-                return None
-            return [start_node, *nodes, start_node]
-
+        # One TMAP request can route through up to five ordered passList points.
+        # The current loop shape uses four, then returns to its start coordinate.
+        initial_radius = distance / (INITIAL_DETOUR * (2 + 3 * math.sqrt(2)))
         rotation_offset = variation * math.pi / 64
+        specs = []
         for base_rotation in LOOP_ROTATIONS:
-            rot = base_rotation + rotation_offset
-            c = calibrate(
-                ctx, f"rot {rot:.2f}",
-                make_points=lambda r, rot=rot: loop_waypoints(r, rot),
-                build_stops=stops_loop,
-                init_size=init_r,
-            )
-            if c:
-                candidates.append(c)
+            rotation = base_rotation + rotation_offset
+
+            def build_request(radius, rotation=rotation):
+                waypoints = [
+                    frame.to_lonlat(*point)
+                    for point in loop_waypoints(radius, rotation)
+                ]
+                return start, waypoints
+
+            specs.append((f"rot {rotation:.2f}", build_request, initial_radius))
+        candidates = _build_candidate_set(specs, mode, start, distance)
 
     elif mode == "out_and_back":
-        init_r = distance / (2 * INITIAL_DETOUR)
-        ctx["finish_path"] = lambda p: p + p[::-1][1:]   # 갔던 길 그대로 복귀
-
-        def stops_out_back(nodes):
-            return None if nodes[0] == start_node else [start_node, nodes[0]]
-
+        initial_radius = distance / (2 * INITIAL_DETOUR)
         direction_offset = variation * math.pi / 64
+        specs = []
         for base_direction in OUT_BACK_DIRECTIONS:
             direction = base_direction + direction_offset
-            c = calibrate(
-                ctx, f"dir {math.degrees(direction):.0f}deg",
-                make_points=lambda r, dr=direction: out_back_waypoint(r, dr),
-                build_stops=stops_out_back,
-                init_size=init_r,
-            )
-            if c:
-                candidates.append(c)
+
+            def build_request(radius, direction=direction):
+                point_xy = out_back_waypoint(radius, direction)[0]
+                return frame.to_lonlat(*point_xy), []
+
+            specs.append((f"dir {math.degrees(direction):.0f}deg", build_request, initial_radius))
+        candidates = _build_candidate_set(specs, mode, start, distance)
 
     else:  # point_to_point
-        end_node = ox.distance.nearest_nodes(graph, X=e_lon, Y=e_lat)
-        try:
-            shortest = nx.shortest_path(route_graph, start_node, end_node, weight="length")
-        except nx.NetworkXNoPath:
-            raise ValueError("No street path connects start and end.")
-        shortest_len = route_length(route_graph, shortest)
+        end = tuple(end_point.coordinates)
+        end_xy = frame.to_xy(*end)
+        straight_distance = math.dist(start_xy, end_xy)
+        if straight_distance < 30:
+            raise ValueError("Start and end are the same point. Use 'loop' or 'out_and_back'.")
 
-        # 0. 최단 거리가 이미 목표 이상이면 최단 경로를 그대로 안내
-        if shortest_len >= distance * (1 - TOLERANCE):
-            candidates.append(Candidate(shortest, shortest_len, "shortest"))
+        # Ask TMAP for a shortest-distance walk when even the direct route cannot
+        # satisfy the requested distance; otherwise create ellipse-shaped detours.
+        shortest_route = pedestrian_route(start, end, search_option="10")
+        if shortest_route.distance_m >= distance * (1 - TOLERANCE):
+            candidates.append(Candidate(
+                shortest_route.coordinates,
+                shortest_route.distance_m,
+                "shortest",
+                steps_count=shortest_route.stair_segments,
+            ))
         else:
-            c_focal = d / 2
-            init_a = distance / (2 * INITIAL_DETOUR)
-
-            def stops_p2p(nodes):
-                return None if nodes[0] in (start_node, end_node) else [start_node, nodes[0], end_node]
-
+            end_xy = frame.to_xy(*end)
+            c_focal = straight_distance / 2
+            initial_a = max(distance / (2 * INITIAL_DETOUR), c_focal * 1.05)
             theta_offset = variation * math.pi / 64
+            specs = []
             for base_theta in ELLIPSE_THETAS:
                 theta = base_theta + theta_offset
-                c = calibrate(
-                    ctx, f"theta {math.degrees(theta):.0f}deg",
-                    make_points=lambda a, th=theta: ellipse_waypoint(s_xy, e_xy, a, th),
-                    build_stops=stops_p2p,
-                    init_size=init_a,
-                    min_size=c_focal * 1.05,   # a > c 여야 타원이 됨
-                )
-                if c:
-                    candidates.append(c)
 
-    # --- 최종 선택 ---
+                def build_request(a, theta=theta):
+                    waypoint_xy = ellipse_waypoint(start_xy, end_xy, a, theta)[0]
+                    return end, [frame.to_lonlat(*waypoint_xy)]
+
+                specs.append((f"theta {math.degrees(theta):.0f}deg", build_request, initial_a))
+            candidates = _build_candidate_set(specs, mode, start, distance)
+
+    log(f"  TMAP pedestrian routing took {time.perf_counter() - timer:.2f}s")
+
     if not candidates:
-        raise ValueError("Could not find a connected route near the starting point.")
+        raise ValueError("Could not find a connected pedestrian route near the requested points.")
 
-    ranked = sorted({tuple(c.path): c for c in candidates}.values(), key=lambda c: abs(c.length - distance))
+    ranked = sorted(_dedupe_candidates(candidates), key=lambda c: abs(c.length - distance))
     closest = ranked[0]
 
     if closest.label != "shortest" and abs(closest.length - distance) > distance * 0.5:
@@ -442,21 +299,14 @@ def create_routes(
 
     pool = [c for c in ranked if abs(c.length - distance) <= distance * SCORING_TOLERANCE] or [closest]
     pool = pool[:MAX_SCORED_CANDIDATES]
+    coordinates = [c.path for c in pool]
 
-    coordinates = [path_coordinates(route_graph, c.path) for c in pool]
-    # Count pedestrian-signal crossing events from Seoul's crosswalk inventory.
-    # OSM traffic_signal tags are incomplete and are not the source of this value.
     signals = [count_signalized_crossings(route_coordinates) for route_coordinates in coordinates]
-    signals_for_scoring = (
-        signals
-        if all(signal is not None for signal in signals)
-        else [None] * len(signals)
-    )
     profiles = climb_profiles(coordinates, reversible=mode == "loop") or [None] * len(pool)
     for i, profile in enumerate(profiles):
         if profile is not None and profile.reversed:
             coordinates[i] = coordinates[i][::-1]
-    steps_counts = [count_steps(route_graph, c.path) for c in pool]
+    steps_counts = [candidate.steps_count for candidate in pool]
     multipliers = multipliers_future.result()
     weights = to_weights(multipliers)
     log(f"  preference multipliers {multipliers}")
