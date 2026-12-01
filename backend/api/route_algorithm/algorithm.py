@@ -114,24 +114,86 @@ def _edge_lengths(data):
     return [edge.get("length", 0) for edge in values if isinstance(edge, dict)]
 
 
-def connect(route_graph, stops, reuse_penalty=3.0):
-    """Connect stops while discouraging roads already used earlier in this candidate."""
+def connect(route_graph, stops, reuse_penalty=10.0):
+    """Connect stops while avoiding immediate reversals and discouraging reused roads."""
     full = []
     used_edges = {}
-
-    def weighted_length(_u, _v, data):
-        lengths = _edge_lengths(data)
-        base_length = min(lengths) if lengths else 1.0
-        edge_key = frozenset((_u, _v))
-        return base_length * (1 + reuse_penalty * used_edges.get(edge_key, 0))
+    previous_node = None
 
     for a, b in zip(stops, stops[1:]):
-        seg = nx.shortest_path(route_graph, a, b, weight=weighted_length)
+        avoid_reverse = previous_node is not None
+
+        def weighted_length(u, v, data):
+            # If a different connected path exists, do not leave a waypoint by
+            # immediately taking the same street edge back toward the previous stop.
+            if avoid_reverse and u == a and v == previous_node:
+                return None
+            lengths = _edge_lengths(data)
+            base_length = min(lengths) if lengths else 1.0
+            edge_key = frozenset((u, v))
+            return base_length * (1 + reuse_penalty * used_edges.get(edge_key, 0))
+
+        try:
+            seg = nx.shortest_path(route_graph, a, b, weight=weighted_length)
+        except nx.NetworkXNoPath:
+            if not avoid_reverse:
+                raise
+            # Dead ends and bridges may make a reversal unavoidable. Retry with
+            # the normal reuse cost instead of rejecting a route that can be built.
+            def fallback_weight(u, v, data):
+                lengths = _edge_lengths(data)
+                base_length = min(lengths) if lengths else 1.0
+                edge_key = frozenset((u, v))
+                return base_length * (1 + reuse_penalty * used_edges.get(edge_key, 0))
+
+            seg = nx.shortest_path(route_graph, a, b, weight=fallback_weight)
         for u, v in zip(seg, seg[1:]):
             edge_key = frozenset((u, v))
             used_edges[edge_key] = used_edges.get(edge_key, 0) + 1
         full.extend(seg if not full else seg[1:])
+        if len(seg) > 1:
+            previous_node = seg[-2]
     return full
+
+
+def path_coordinates(route_graph, path):
+    """Expand simplified graph edges into their OSM street geometry."""
+    coordinates = []
+
+    for u, v in zip(path, path[1:]):
+        start = (route_graph.nodes[u]["x"], route_graph.nodes[u]["y"])
+        end = (route_graph.nodes[v]["x"], route_graph.nodes[v]["y"])
+        edge_data = route_graph.get_edge_data(u, v) or {}
+        edge_attributes = (
+            list(edge_data.values())
+            if route_graph.is_multigraph()
+            else [edge_data]
+        )
+        edge = min(edge_attributes, key=lambda item: item.get("length", float("inf")), default={})
+        geometry = edge.get("geometry")
+
+        if geometry is None:
+            segment = [start, end]
+        else:
+            raw_points = list(geometry.coords) if hasattr(geometry, "coords") else list(geometry)
+            segment = [(float(point[0]), float(point[1])) for point in raw_points if len(point) >= 2]
+            if len(segment) < 2:
+                segment = [start, end]
+            else:
+                forward_error = math.dist(segment[0], start) + math.dist(segment[-1], end)
+                reverse_error = math.dist(segment[-1], start) + math.dist(segment[0], end)
+                if reverse_error < forward_error:
+                    segment.reverse()
+                # Use graph node coordinates at joins to avoid tiny floating point gaps.
+                segment[0] = start
+                segment[-1] = end
+
+        coordinates.extend(segment if not coordinates else segment[1:])
+
+    return coordinates or [
+        (route_graph.nodes[node]["x"], route_graph.nodes[node]["y"])
+        for node in path
+    ]
 
 
 def snap(graph, frame, points_xy):
@@ -381,7 +443,7 @@ def create_routes(
     pool = [c for c in ranked if abs(c.length - distance) <= distance * SCORING_TOLERANCE] or [closest]
     pool = pool[:MAX_SCORED_CANDIDATES]
 
-    coordinates = [[(graph.nodes[n]["x"], graph.nodes[n]["y"]) for n in c.path] for c in pool]
+    coordinates = [path_coordinates(route_graph, c.path) for c in pool]
     # Count pedestrian-signal crossing events from Seoul's crosswalk inventory.
     # OSM traffic_signal tags are incomplete and are not the source of this value.
     signals = [count_signalized_crossings(route_coordinates) for route_coordinates in coordinates]

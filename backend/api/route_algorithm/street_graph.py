@@ -161,8 +161,14 @@ def build_walk_graph(osm_path):
         node_data.update(kept)
     for _, _, edge_data in graph.edges(data=True):
         length = edge_data["length"]
+        geometry = edge_data.get("geometry")
+        if geometry is not None:
+            raw_coordinates = list(geometry.coords) if hasattr(geometry, "coords") else list(geometry)
+            geometry = tuple((float(point[0]), float(point[1])) for point in raw_coordinates if len(point) >= 2)
         edge_data.clear()
         edge_data["length"] = length
+        if geometry and len(geometry) >= 2:
+            edge_data["geometry"] = geometry
 
     graph.graph["bounds"] = ways.bounds
     return graph
@@ -180,6 +186,10 @@ class LocalStreetGraph:
     def __init__(self, graph):
         self.graph = graph
         self.bounds = graph.graph.get("bounds")
+        self.has_edge_geometry = any(
+            data.get("geometry") is not None
+            for _, _, data in graph.edges(data=True)
+        )
         self.node_ids = np.array(list(graph.nodes))
         self.xs = np.array([graph.nodes[n]["x"] for n in self.node_ids])
         self.ys = np.array([graph.nodes[n]["y"] for n in self.node_ids])
@@ -197,6 +207,11 @@ class LocalStreetGraph:
         inside = (self.xs >= west) & (self.xs <= east) & (self.ys >= south) & (self.ys <= north)
         subgraph = self.graph.subgraph(self.node_ids[inside].tolist()).copy()
         if len(subgraph) == 0:
+            return None
+        # Older distributed pickle files stripped all edge geometry. Using one
+        # as a street map would render long chords between intersections, so
+        # let street_graph() fall back to a fresh OSMnx walking graph instead.
+        if subgraph.number_of_edges() > 0 and not self.has_edge_geometry:
             return None
         return truncate.largest_component(subgraph, strongly=False)
 
