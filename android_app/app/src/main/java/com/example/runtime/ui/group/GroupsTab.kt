@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -18,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.runtime.R
 import com.example.runtime.ui.common.EmptyState
+import com.example.runtime.ui.common.ThinSearchBar
 import com.example.runtime.ui.common.LOCATION_PERMISSIONS
 import com.example.runtime.ui.common.LocalAppMessages
 import com.example.runtime.ui.common.asString
@@ -43,6 +45,7 @@ fun GroupsTab(
     val locationUnavailable = stringResource(R.string.error_location_unavailable)
     val locationDenied = stringResource(R.string.error_location_permission)
     var isLocating by remember { mutableStateOf(false) }
+    var search by rememberSaveable { mutableStateOf(groupsViewModel.query) }
 
     LaunchedEffect(Unit) {
         groupsViewModel.refresh()
@@ -117,6 +120,13 @@ fun GroupsTab(
                     }
                 }
             }
+            ThinSearchBar(
+                value = search,
+                onValueChange = { search = it },
+                onSearch = groupsViewModel::search,
+                placeholder = stringResource(R.string.group_search_placeholder),
+                modifier = Modifier.padding(top = Spacing.s)
+            )
             groupsViewModel.error?.let {
                 Text(
                     it.asString(),
@@ -135,7 +145,8 @@ fun GroupsTab(
                 groupsViewModel.groups.isEmpty() && groupsViewModel.error == null -> EmptyState(
                     icon = R.drawable.ic_groups,
                     title = stringResource(
-                        when (groupsViewModel.filter) {
+                        if (groupsViewModel.query.isNotEmpty()) R.string.search_no_results
+                        else when (groupsViewModel.filter) {
                             GroupFilter.MINE -> R.string.no_my_groups
                             GroupFilter.CLOSING_SOON -> R.string.no_closing_soon_groups
                             GroupFilter.NEARBY -> R.string.no_nearby_groups
@@ -143,7 +154,9 @@ fun GroupsTab(
                             else -> R.string.no_groups
                         }
                     ),
-                    message = stringResource(R.string.no_groups_message),
+                    message = stringResource(
+                        if (groupsViewModel.query.isNotEmpty()) R.string.search_no_results_message else R.string.no_groups_message
+                    ),
                     modifier = Modifier.fillMaxSize()
                 )
                 else -> LazyColumn(

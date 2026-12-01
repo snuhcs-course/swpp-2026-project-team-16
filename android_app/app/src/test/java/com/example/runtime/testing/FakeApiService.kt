@@ -108,7 +108,7 @@ open class FakeApiService : ApiService {
     override suspend fun registerDevice(body: DeviceRequest): ApiResponse<Unit> = unexpected()
     override suspend fun unregisterDevice(body: DeviceRequest): ApiResponse<Unit> = unexpected()
     override suspend fun updateRunningStyle(body: RunningStyle): ApiResponse<RunningStyle> = unexpected()
-    override suspend fun sharedRoutes(sort: String, filter: String?, latitude: Double?, longitude: Double?): ApiResponse<List<SharedRoute>> = unexpected()
+    override suspend fun sharedRoutes(sort: String, filter: String?, latitude: Double?, longitude: Double?, query: String?): ApiResponse<List<SharedRoute>> = unexpected()
     override suspend fun rateRun(runId: Int, body: RateRunRequest): ApiResponse<RunRating> = unexpected()
     override suspend fun userProfile(username: String): ApiResponse<UserProfile> = unexpected()
     override suspend fun follow(username: String): ApiResponse<FollowState> = unexpected()
@@ -126,7 +126,7 @@ open class FakeApiService : ApiService {
     override suspend fun updateReview(reviewId: Int, body: ReviewRequest): ApiResponse<RouteReview> = unexpected()
     override suspend fun deleteReview(reviewId: Int): ApiResponse<Unit> = unexpected()
 
-    override suspend fun groups(filter: String, latitude: Double?, longitude: Double?, radiusKm: Double?): ApiResponse<List<RunningGroup>> = unexpected()
+    override suspend fun groups(filter: String, latitude: Double?, longitude: Double?, radiusKm: Double?, query: String?): ApiResponse<List<RunningGroup>> = unexpected()
     override suspend fun group(groupId: Int): ApiResponse<RunningGroup> = unexpected()
     override suspend fun createGroup(body: CreateGroupRequest): ApiResponse<RunningGroup> = unexpected()
     override suspend fun deleteGroup(groupId: Int): ApiResponse<Unit> = unexpected()

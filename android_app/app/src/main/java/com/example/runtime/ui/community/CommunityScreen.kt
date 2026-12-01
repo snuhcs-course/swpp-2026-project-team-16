@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.example.runtime.R
 import com.example.runtime.data.remote.SharedRoute
 import com.example.runtime.ui.common.EmptyState
+import com.example.runtime.ui.common.ThinSearchBar
 import com.example.runtime.ui.common.asString
 import com.example.runtime.ui.common.formatDistance
 import com.example.runtime.ui.common.placeholder
@@ -116,6 +118,7 @@ private fun SharedRoutesTab(
     onLogInRequired: () -> Unit,
 ) {
     val context = LocalContext.current
+    var search by rememberSaveable { mutableStateOf(communityViewModel.query) }
     LaunchedEffect(Unit) {
         communityViewModel.refresh()
         if (context.hasLocationPermission()) {
@@ -147,6 +150,13 @@ private fun SharedRoutesTab(
                 )
             }
         }
+        ThinSearchBar(
+            value = search,
+            onValueChange = { search = it },
+            onSearch = communityViewModel::search,
+            placeholder = stringResource(R.string.route_search_placeholder),
+            modifier = Modifier.padding(top = Spacing.s)
+        )
         communityViewModel.error?.let {
             Text(
                 it.asString(),
@@ -164,8 +174,16 @@ private fun SharedRoutesTab(
             }
             communityViewModel.routes.isEmpty() && communityViewModel.error == null -> EmptyState(
                 icon = R.drawable.ic_route,
-                title = stringResource(if (communityViewModel.followingOnly) R.string.no_following_routes else R.string.no_shared_routes),
-                message = stringResource(R.string.no_shared_routes_message),
+                title = stringResource(
+                    when {
+                        communityViewModel.query.isNotEmpty() -> R.string.search_no_results
+                        communityViewModel.followingOnly -> R.string.no_following_routes
+                        else -> R.string.no_shared_routes
+                    }
+                ),
+                message = stringResource(
+                    if (communityViewModel.query.isNotEmpty()) R.string.search_no_results_message else R.string.no_shared_routes_message
+                ),
                 modifier = Modifier.fillMaxSize()
             )
             else -> LazyColumn(

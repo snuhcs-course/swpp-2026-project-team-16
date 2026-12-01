@@ -96,6 +96,18 @@ class CommunityViewModel(
         refresh()
     }
 
+    var query by mutableStateOf("")
+        private set
+
+    fun search(query: String) {
+        val trimmed = query.trim()
+        if (trimmed == this.query) return
+        this.query = trimmed
+        refreshJob?.cancel()
+        isLoading = false
+        refresh()
+    }
+
     fun toggleFollowingOnly() {
         followingOnly = !followingOnly
         refreshJob?.cancel()
@@ -110,15 +122,20 @@ class CommunityViewModel(
         val sort = sort
         val filter = if (followingOnly) FOLLOWING_FILTER else null
         val origin = location.takeIf { sort == RouteSort.RECOMMENDED }
+        val query = query
         refreshJob = viewModelScope.launch {
             try {
-                routes = repository.sharedRoutes(sort.key, filter, origin?.first, origin?.second)
+                routes = repository.sharedRoutes(sort.key, filter, origin?.first, origin?.second, query.ifBlank { null })
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 error = e.toUiText()
             } finally {
-                if (this@CommunityViewModel.sort == sort && (this@CommunityViewModel.followingOnly == (filter != null))) isLoading = false
+                if (
+                    this@CommunityViewModel.sort == sort &&
+                    this@CommunityViewModel.followingOnly == (filter != null) &&
+                    this@CommunityViewModel.query == query
+                ) isLoading = false
             }
         }
     }
@@ -229,6 +246,7 @@ class CommunityViewModel(
         refreshJob?.cancel()
         isLoading = false
         followingOnly = false
+        query = ""
         routes = emptyList()
         error = null
         detail = null

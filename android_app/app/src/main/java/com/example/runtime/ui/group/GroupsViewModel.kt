@@ -124,6 +124,16 @@ class GroupsViewModel(
         reload()
     }
 
+    var query by mutableStateOf("")
+        private set
+
+    fun search(query: String) {
+        val trimmed = query.trim()
+        if (trimmed == this.query) return
+        this.query = trimmed
+        reload()
+    }
+
     fun changeRadius(radiusKm: Double) {
         if (radiusKm == this.radiusKm) return
         this.radiusKm = radiusKm
@@ -143,9 +153,10 @@ class GroupsViewModel(
         val filter = filter
         val origin = location.takeIf { filter == GroupFilter.NEARBY }
         val radius = radiusKm.takeIf { origin != null }
+        val query = query.ifBlank { null }
         refreshJob = viewModelScope.launch {
             try {
-                groups = repository.groups(filter.key, origin?.first, origin?.second, radius)
+                groups = repository.groups(filter.key, origin?.first, origin?.second, radius, query)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -448,6 +459,7 @@ class GroupsViewModel(
         messages = emptyList()
         routeChoices = null
         filter = GroupFilter.ALL
+        query = ""
         location = null
     }
 }

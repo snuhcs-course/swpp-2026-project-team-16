@@ -232,6 +232,27 @@ class GroupListTests(GroupTestBase):
         self.assertEqual(self.client.get(GROUPS_URL, {"filter": "mine"}).status_code, 401)
 
 
+class GroupSearchTests(GroupTestBase):
+    def test_matches_title_description_start_and_host(self):
+        night = self.make_group()
+        night.title = "한강 나이트 런"
+        night.description = "반포에서 출발"
+        night.save()
+        day = self.make_group(host=self.runner)
+        day.start_name = "서울숲"
+        day.save()
+
+        def search(query):
+            return [item["id"] for item in self.client.get(GROUPS_URL, {"q": query}).data["data"]]
+
+        self.assertEqual(search("나이트"), [night.id])
+        self.assertEqual(search("반포"), [night.id])
+        self.assertEqual(search("서울숲"), [day.id])
+        self.assertEqual(search("RUNNER"), [day.id])
+        self.assertEqual(sorted(search("")), sorted([night.id, day.id]))
+        self.assertEqual(search("zzz"), [])
+
+
 class GroupRunTests(GroupTestBase):
     def setUp(self):
         super().setUp()

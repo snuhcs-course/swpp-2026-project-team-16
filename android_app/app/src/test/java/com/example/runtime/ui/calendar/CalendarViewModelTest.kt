@@ -165,7 +165,7 @@ class CalendarViewModelTest {
             ),
         )
 
-        override suspend fun groups(filter: String, latitude: Double?, longitude: Double?, radiusKm: Double?): ApiResponse<List<RunningGroup>> {
+        override suspend fun groups(filter: String, latitude: Double?, longitude: Double?, radiusKm: Double?, query: String?): ApiResponse<List<RunningGroup>> {
             groupFilters += filter
             return ApiResponse(
                 status = "success",

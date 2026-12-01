@@ -42,6 +42,20 @@ class GroupsViewModelTest {
     }
 
     @Test
+    fun search_keepsTheFilterAndSendsTheQuery() {
+        viewModel.changeFilter(GroupFilter.CLOSING_SOON)
+        viewModel.search(" 한강 ")
+        viewModel.search("")
+
+        assertEquals(listOf(null, "한강", null), api.searches)
+        assertEquals(listOf("closing_soon", "closing_soon", "closing_soon"), api.queries.map { it.filter })
+
+        viewModel.search("night")
+        viewModel.reset()
+        assertEquals("", viewModel.query)
+    }
+
+    @Test
     fun filters_sendTheirQuery() {
         viewModel.refresh()
 
@@ -236,6 +250,7 @@ class GroupsViewModelTest {
 
     private class GroupApi : FakeApiService() {
         val queries = mutableListOf<Query>()
+        val searches = mutableListOf<String?>()
         val created = mutableListOf<CreateGroupRequest>()
         val sentMessages = mutableListOf<SendMessageRequest>()
         var failJoin = false
@@ -263,8 +278,9 @@ class GroupsViewModelTest {
             return ApiResponse(status = "success", data = GroupInvite(1, "me", "2026-11-01T00:00:00Z", sample(groupId)))
         }
 
-        override suspend fun groups(filter: String, latitude: Double?, longitude: Double?, radiusKm: Double?): ApiResponse<List<RunningGroup>> {
+        override suspend fun groups(filter: String, latitude: Double?, longitude: Double?, radiusKm: Double?, query: String?): ApiResponse<List<RunningGroup>> {
             queries += Query(filter, latitude, longitude, radiusKm)
+            searches += query
             return ApiResponse(status = "success", data = listOf(sample(1), sample(2)))
         }
 
