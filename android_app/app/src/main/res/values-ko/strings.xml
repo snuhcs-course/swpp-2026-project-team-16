@@ -356,6 +356,10 @@
     <string name="board_filter_all">전체</string>
     <string name="board_filter_scraps">스크랩</string>
     <string name="board_filter_mine">내가 쓴 글</string>
+    <string name="route_search_placeholder">경로 이름, 장소, 작성자 검색</string>
+    <string name="group_search_placeholder">모임 이름, 장소, 호스트 검색</string>
+    <string name="search_no_results">검색 결과가 없어요.</string>
+    <string name="search_no_results_message">다른 검색어로 찾아보세요.</string>
     <string name="board_search_placeholder">글 제목, 내용 검색</string>
     <string name="action_clear">지우기</string>
     <string name="board_empty">아직 글이 없어요.</string>

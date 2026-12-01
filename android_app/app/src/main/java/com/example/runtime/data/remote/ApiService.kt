@@ -161,6 +161,7 @@ interface ApiService {
         @Query("filter") filter: String? = null,
         @Query("lat") latitude: Double? = null,
         @Query("lng") longitude: Double? = null,
+        @Query("q") query: String? = null,
     ): ApiResponse<List<SharedRoute>>
 
     @PATCH("api/v1/runs/{runId}/")
@@ -217,6 +218,7 @@ interface ApiService {
         @Query("lat") latitude: Double? = null,
         @Query("lon") longitude: Double? = null,
         @Query("radius_km") radiusKm: Double? = null,
+        @Query("q") query: String? = null,
     ): ApiResponse<List<RunningGroup>>
 
     @GET("api/v1/groups/{groupId}/")

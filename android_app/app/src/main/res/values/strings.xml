@@ -361,6 +361,10 @@
     <string name="board_filter_all">All</string>
     <string name="board_filter_scraps">Scrapped</string>
     <string name="board_filter_mine">My posts</string>
+    <string name="route_search_placeholder">Search routes, places or people</string>
+    <string name="group_search_placeholder">Search groups, places or hosts</string>
+    <string name="search_no_results">Nothing matches your search.</string>
+    <string name="search_no_results_message">Try a different word.</string>
     <string name="board_search_placeholder">Search posts</string>
     <string name="action_clear">Clear</string>
     <string name="board_empty">No posts yet.</string>

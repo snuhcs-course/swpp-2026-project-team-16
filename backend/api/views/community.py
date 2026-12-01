@@ -25,6 +25,7 @@ MAX_DESCRIPTION_LENGTH = 300
 MAX_COMMENT_LENGTH = 500
 SORTS = ("latest", "popular", "rating", "reviews", "recommended")
 ROUTE_FILTERS = ("all", "following")
+MAX_QUERY_LENGTH = 50
 EDITED_AFTER = timedelta(seconds=1)
 MAX_CLIENT_ID_LENGTH = 64
 MAX_LATE_UPLOAD = timedelta(days=30)
@@ -352,6 +353,17 @@ def shared_routes_list(request):
             if not request.user.is_authenticated:
                 return _auth_required()
             shared_routes = shared_routes.filter(shared_by__followers__follower=request.user)
+        query = (request.query_params.get("q") or "").strip()[:MAX_QUERY_LENGTH]
+        if query:
+            shared_routes = shared_routes.filter(
+                Q(title__icontains=query)
+                | Q(description__icontains=query)
+                | Q(route__start_name__icontains=query)
+                | Q(route__end_name__icontains=query)
+                | Q(route__start_name_en__icontains=query)
+                | Q(route__end_name_en__icontains=query)
+                | Q(shared_by__username__icontains=query)
+            )
         language = request_language(request)
         if sort == "recommended":
             origin, error = _parse_origin(request.query_params)

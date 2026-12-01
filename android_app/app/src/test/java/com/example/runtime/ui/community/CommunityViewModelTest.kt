@@ -37,6 +37,26 @@ class CommunityViewModelTest {
     }
 
     @Test
+    fun search_sendsTheTrimmedQueryAndClearingListsEverything() {
+        viewModel.refresh()
+        viewModel.search("  한강 ")
+        viewModel.search("한강")
+        viewModel.search("")
+
+        assertEquals(listOf(null, "한강", null), api.searches)
+        assertEquals("", viewModel.query)
+    }
+
+    @Test
+    fun search_isForgottenOnReset() {
+        viewModel.search("palace")
+
+        viewModel.reset()
+
+        assertEquals("", viewModel.query)
+    }
+
+    @Test
     fun refresh_failureShowsTheError() {
         api.failList = true
 
@@ -187,10 +207,13 @@ class CommunityViewModelTest {
 
         val origins = mutableListOf<Pair<Double, Double>?>()
 
-        override suspend fun sharedRoutes(sort: String, filter: String?, latitude: Double?, longitude: Double?): ApiResponse<List<SharedRoute>> {
+        val searches = mutableListOf<String?>()
+
+        override suspend fun sharedRoutes(sort: String, filter: String?, latitude: Double?, longitude: Double?, query: String?): ApiResponse<List<SharedRoute>> {
             sorts += sort
             filters += filter
             origins += if (latitude != null && longitude != null) latitude to longitude else null
+            searches += query
             if (failList) throw IOException("offline")
             return ApiResponse(status = "success", data = listOf(shared(1), shared(2)))
         }

@@ -34,6 +34,7 @@ MAX_RADIUS_KM = 50.0
 MESSAGE_PAGE_SIZE = 100
 RANKING_MIN_COMPLETION = 0.8
 FILTERS = ("all", "closing_soon", "mine", "following")
+MAX_QUERY_LENGTH = 50
 EARTH_RADIUS_M = 6_371_000
 
 
@@ -239,6 +240,14 @@ def groups_list(request):
             groups = groups.filter(host__followers__follower=request.user, meet_at__gt=now).order_by("meet_at", "id")
         else:
             groups = groups.filter(meet_at__gt=now).order_by("meet_at", "id")
+        query = (request.query_params.get("q") or "").strip()[:MAX_QUERY_LENGTH]
+        if query:
+            groups = groups.filter(
+                Q(title__icontains=query)
+                | Q(description__icontains=query)
+                | Q(start_name__icontains=query)
+                | Q(host__username__icontains=query)
+            )
         groups = list(groups)
 
         if group_filter == "closing_soon":

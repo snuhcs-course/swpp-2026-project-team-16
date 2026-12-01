@@ -18,8 +18,13 @@ class CommunityRepository(private val api: ApiService = ApiClient.api) {
 
     suspend fun runs(): List<RunHistoryItem> = api.runs().data.orEmpty()
 
-    suspend fun sharedRoutes(sort: String, filter: String? = null, latitude: Double? = null, longitude: Double? = null): List<SharedRoute> =
-        api.sharedRoutes(sort, filter, latitude, longitude).data.orEmpty()
+    suspend fun sharedRoutes(
+        sort: String,
+        filter: String? = null,
+        latitude: Double? = null,
+        longitude: Double? = null,
+        query: String? = null,
+    ): List<SharedRoute> = api.sharedRoutes(sort, filter, latitude, longitude, query).data.orEmpty()
 
     suspend fun rateRun(runId: Int, rating: Int): Int = api.rateRun(runId, RateRunRequest(rating)).requireData().rating
 

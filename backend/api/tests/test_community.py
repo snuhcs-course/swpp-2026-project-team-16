@@ -238,6 +238,33 @@ class SharedRouteTests(CommunityTestBase):
         self.assertTrue(Route.objects.filter(id=self.my_route.id).exists())
 
 
+class SharedRouteSearchTests(CommunityTestBase):
+    def setUp(self):
+        super().setUp()
+        han = self.route(created_by=self.other)
+        han.start_name = "여의나루역"
+        han.save()
+        self.han = SharedRoute.objects.create(route=han, shared_by=self.other, title="한강 야간 런", description="노을이 예뻐요")
+        self.palace = SharedRoute.objects.create(route=self.route(created_by=self.runner), shared_by=self.runner, title="Palace loop")
+
+    def search(self, query, **params):
+        return self.client.get(SHARED_URL, {"q": query, **params}).data["data"]
+
+    def test_matches_title_description_place_and_author(self):
+        self.assertEqual([item["id"] for item in self.search("한강")], [self.han.id])
+        self.assertEqual([item["id"] for item in self.search("노을")], [self.han.id])
+        self.assertEqual([item["id"] for item in self.search("여의나루")], [self.han.id])
+        self.assertEqual([item["id"] for item in self.search("PALACE")], [self.palace.id])
+        self.assertEqual([item["id"] for item in self.search("runner")], [self.palace.id])
+
+    def test_blank_query_lists_everything_and_unknown_finds_nothing(self):
+        self.assertEqual(len(self.search("  ")), 2)
+        self.assertEqual(self.search("없는 경로"), [])
+
+    def test_works_with_the_recommended_sort(self):
+        self.assertEqual([item["id"] for item in self.search("한강", sort="recommended")], [self.han.id])
+
+
 class ReviewTests(CommunityTestBase):
     def setUp(self):
         super().setUp()

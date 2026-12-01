@@ -13,8 +13,13 @@ import com.example.runtime.data.remote.SendMessageRequest
 
 class GroupRepository(private val api: ApiService = ApiClient.api) {
 
-    suspend fun groups(filter: String, latitude: Double? = null, longitude: Double? = null, radiusKm: Double? = null): List<RunningGroup> =
-        api.groups(filter, latitude, longitude, radiusKm).data.orEmpty()
+    suspend fun groups(
+        filter: String,
+        latitude: Double? = null,
+        longitude: Double? = null,
+        radiusKm: Double? = null,
+        query: String? = null,
+    ): List<RunningGroup> = api.groups(filter, latitude, longitude, radiusKm, query).data.orEmpty()
 
     suspend fun group(groupId: Int): RunningGroup = api.group(groupId).requireData()
 
