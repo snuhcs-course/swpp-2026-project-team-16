@@ -64,6 +64,7 @@ fun GeneratingScreen(routeViewModel: RouteViewModel, onComplete: () -> Unit, onF
         GlassSurface(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
                 .padding(Spacing.m)
                 .fillMaxWidth()
         ) {
