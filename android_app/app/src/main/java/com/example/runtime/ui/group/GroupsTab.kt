@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -19,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.runtime.R
 import com.example.runtime.ui.common.EmptyState
+import com.example.runtime.ui.common.RefreshableEmpty
 import com.example.runtime.ui.common.ThinSearchBar
 import com.example.runtime.ui.common.LOCATION_PERMISSIONS
 import com.example.runtime.ui.common.LocalAppMessages
@@ -30,6 +32,7 @@ import com.example.runtime.ui.common.placeholder
 import com.example.runtime.ui.theme.Spacing
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GroupsTab(
     groupsViewModel: GroupsViewModel,
@@ -135,36 +138,45 @@ fun GroupsTab(
                     modifier = Modifier.padding(Spacing.s)
                 )
             }
-            when {
-                groupsViewModel.isLoading && groupsViewModel.groups.isEmpty() -> Column(
-                    verticalArrangement = Arrangement.spacedBy(Spacing.m),
-                    modifier = Modifier.padding(top = Spacing.m)
-                ) {
-                    repeat(3) { Box(modifier = Modifier.fillMaxWidth().height(150.dp).placeholder(MaterialTheme.shapes.medium)) }
-                }
-                groupsViewModel.groups.isEmpty() && groupsViewModel.error == null -> EmptyState(
-                    icon = R.drawable.ic_groups,
-                    title = stringResource(
-                        if (groupsViewModel.query.isNotEmpty()) R.string.search_no_results
-                        else when (groupsViewModel.filter) {
-                            GroupFilter.MINE -> R.string.no_my_groups
-                            GroupFilter.CLOSING_SOON -> R.string.no_closing_soon_groups
-                            GroupFilter.NEARBY -> R.string.no_nearby_groups
-                            GroupFilter.FOLLOWING -> R.string.no_following_groups
-                            else -> R.string.no_groups
+            PullToRefreshBox(
+                isRefreshing = groupsViewModel.isLoading && groupsViewModel.groups.isNotEmpty(),
+                onRefresh = groupsViewModel::refresh,
+                modifier = Modifier.fillMaxSize()
+            ) {
+                when {
+                    groupsViewModel.isLoading && groupsViewModel.groups.isEmpty() -> Column(
+                        verticalArrangement = Arrangement.spacedBy(Spacing.m),
+                        modifier = Modifier.padding(top = Spacing.m)
+                    ) {
+                        repeat(3) { Box(modifier = Modifier.fillMaxWidth().height(150.dp).placeholder(MaterialTheme.shapes.medium)) }
+                    }
+                    groupsViewModel.groups.isEmpty() && groupsViewModel.error == null -> RefreshableEmpty { fill ->
+                        EmptyState(
+                            icon = R.drawable.ic_groups,
+                            title = stringResource(
+                                if (groupsViewModel.query.isNotEmpty()) R.string.search_no_results
+                                else when (groupsViewModel.filter) {
+                                    GroupFilter.MINE -> R.string.no_my_groups
+                                    GroupFilter.CLOSING_SOON -> R.string.no_closing_soon_groups
+                                    GroupFilter.NEARBY -> R.string.no_nearby_groups
+                                    GroupFilter.FOLLOWING -> R.string.no_following_groups
+                                    else -> R.string.no_groups
+                                }
+                            ),
+                            message = stringResource(
+                                if (groupsViewModel.query.isNotEmpty()) R.string.search_no_results_message else R.string.no_groups_message
+                            ),
+                            modifier = fill
+                        )
+                    }
+                    else -> LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(Spacing.m),
+                        contentPadding = PaddingValues(top = Spacing.m, bottom = 88.dp),
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        items(groupsViewModel.groups, key = { it.id }) { group ->
+                            GroupCard(group = group, onClick = { onGroupClick(group.id) })
                         }
-                    ),
-                    message = stringResource(
-                        if (groupsViewModel.query.isNotEmpty()) R.string.search_no_results_message else R.string.no_groups_message
-                    ),
-                    modifier = Modifier.fillMaxSize()
-                )
-                else -> LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(Spacing.m),
-                    contentPadding = PaddingValues(top = Spacing.m, bottom = 88.dp)
-                ) {
-                    items(groupsViewModel.groups, key = { it.id }) { group ->
-                        GroupCard(group = group, onClick = { onGroupClick(group.id) })
                     }
                 }
             }

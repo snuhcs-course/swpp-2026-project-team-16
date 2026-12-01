@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -24,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.example.runtime.R
 import com.example.runtime.data.remote.SharedRoute
 import com.example.runtime.ui.common.EmptyState
+import com.example.runtime.ui.common.RefreshableEmpty
 import com.example.runtime.ui.common.ThinSearchBar
 import com.example.runtime.ui.common.asString
 import com.example.runtime.ui.common.formatDistance
@@ -110,6 +112,7 @@ fun CommunityScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SharedRoutesTab(
     communityViewModel: CommunityViewModel,
@@ -165,37 +168,46 @@ private fun SharedRoutesTab(
                 modifier = Modifier.padding(Spacing.s)
             )
         }
-        when {
-            communityViewModel.isLoading && communityViewModel.routes.isEmpty() -> Column(
-                verticalArrangement = Arrangement.spacedBy(Spacing.m),
-                modifier = Modifier.padding(top = Spacing.m)
-            ) {
-                repeat(3) { Box(modifier = Modifier.fillMaxWidth().height(120.dp).placeholder(MaterialTheme.shapes.medium)) }
-            }
-            communityViewModel.routes.isEmpty() && communityViewModel.error == null -> EmptyState(
-                icon = R.drawable.ic_route,
-                title = stringResource(
-                    when {
-                        communityViewModel.query.isNotEmpty() -> R.string.search_no_results
-                        communityViewModel.followingOnly -> R.string.no_following_routes
-                        else -> R.string.no_shared_routes
-                    }
-                ),
-                message = stringResource(
-                    if (communityViewModel.query.isNotEmpty()) R.string.search_no_results_message else R.string.no_shared_routes_message
-                ),
-                modifier = Modifier.fillMaxSize()
-            )
-            else -> LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(Spacing.m),
-                contentPadding = PaddingValues(vertical = Spacing.m)
-            ) {
-                items(communityViewModel.routes, key = { it.id }) { route ->
-                    SharedRouteCard(
-                        route = route,
-                        reason = route.recommendReason.takeIf { communityViewModel.sort == RouteSort.RECOMMENDED },
-                        onClick = { onRouteClick(route.id) }
+        PullToRefreshBox(
+            isRefreshing = communityViewModel.isLoading && communityViewModel.routes.isNotEmpty(),
+            onRefresh = communityViewModel::refresh,
+            modifier = Modifier.fillMaxSize()
+        ) {
+            when {
+                communityViewModel.isLoading && communityViewModel.routes.isEmpty() -> Column(
+                    verticalArrangement = Arrangement.spacedBy(Spacing.m),
+                    modifier = Modifier.padding(top = Spacing.m)
+                ) {
+                    repeat(3) { Box(modifier = Modifier.fillMaxWidth().height(120.dp).placeholder(MaterialTheme.shapes.medium)) }
+                }
+                communityViewModel.routes.isEmpty() && communityViewModel.error == null -> RefreshableEmpty { fill ->
+                    EmptyState(
+                        icon = R.drawable.ic_route,
+                        title = stringResource(
+                            when {
+                                communityViewModel.query.isNotEmpty() -> R.string.search_no_results
+                                communityViewModel.followingOnly -> R.string.no_following_routes
+                                else -> R.string.no_shared_routes
+                            }
+                        ),
+                        message = stringResource(
+                            if (communityViewModel.query.isNotEmpty()) R.string.search_no_results_message else R.string.no_shared_routes_message
+                        ),
+                        modifier = fill
                     )
+                }
+                else -> LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(Spacing.m),
+                    contentPadding = PaddingValues(vertical = Spacing.m),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    items(communityViewModel.routes, key = { it.id }) { route ->
+                        SharedRouteCard(
+                            route = route,
+                            reason = route.recommendReason.takeIf { communityViewModel.sort == RouteSort.RECOMMENDED },
+                            onClick = { onRouteClick(route.id) }
+                        )
+                    }
                 }
             }
         }
