@@ -25,10 +25,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -39,7 +42,6 @@ import com.example.runtime.ui.common.AccentButton
 import com.example.runtime.ui.common.accentButtonColors
 import com.example.runtime.ui.common.GlassSurface
 import com.example.runtime.ui.common.LocalAppMessages
-import com.example.runtime.ui.common.StatItem
 import com.example.runtime.ui.common.asString
 import com.example.runtime.ui.common.formatDistance
 import com.example.runtime.ui.common.formatKm
@@ -52,8 +54,8 @@ import com.example.runtime.ui.theme.Spacing
 import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
 
-private val CARD_HEIGHT = 340.dp
-private val PANEL_HEIGHT = 560.dp
+private val CARD_HEIGHT = 196.dp
+private val ACTION_HEIGHT = 52.dp
 
 // 6. Route Result Screen (화면 6)
 @Composable
@@ -81,6 +83,8 @@ fun RouteResultScreen(
     val options = routeViewModel.options.ifEmpty { listOf(generated) }
 
     var showPanel by rememberSaveable { mutableStateOf(true) }
+    var panelHeightPx by remember { mutableIntStateOf(0) }
+    val density = LocalDensity.current
     val pagerState = rememberPagerState(initialPage = routeViewModel.selectedOption) { options.size }
     val scope = rememberCoroutineScope()
 
@@ -97,7 +101,10 @@ fun RouteResultScreen(
             modifier = Modifier.fillMaxSize(),
             onClick = { showPanel = !showPanel },
             slopeSegments = routeSlopeSegments,
-            contentPadding = PaddingValues(top = 72.dp, bottom = if (showPanel) PANEL_HEIGHT else 0.dp)
+            contentPadding = PaddingValues(
+                top = 72.dp,
+                bottom = if (showPanel) with(density) { panelHeightPx.toDp() } else 0.dp
+            )
         )
         if (elevationLoadState == ElevationLoadState.Success &&
             routeSlopeSegments.isNotEmpty()
@@ -115,7 +122,11 @@ fun RouteResultScreen(
             exit = slideOutVertically { it / 2 } + fadeOut(),
             modifier = Modifier.align(Alignment.BottomCenter)
         ) {
-            Column(modifier = Modifier.padding(bottom = Spacing.m)) {
+            Column(
+                modifier = Modifier
+                    .onSizeChanged { panelHeightPx = it.height }
+                    .padding(bottom = Spacing.m)
+            ) {
                 Box(modifier = Modifier.fillMaxWidth()) {
                     HorizontalPager(
                         state = pagerState,
@@ -185,17 +196,7 @@ fun RouteResultScreen(
                         modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs)
                     )
                 }
-                
-                Button(
-                    onClick = onStartRun,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = Spacing.l)
-                ) {
-                    Text(stringResource(R.string.run_start))
-                }
-                Spacer(modifier = Modifier.height(Spacing.s))
-                
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -209,7 +210,7 @@ fun RouteResultScreen(
                                 containerColor = glassColor(),
                                 contentColor = MaterialTheme.colorScheme.onSurface
                             ),
-                            modifier = Modifier.size(52.dp)
+                            modifier = Modifier.size(ACTION_HEIGHT)
                         ) {
                             Icon(painterResource(R.drawable.ic_share), contentDescription = stringResource(R.string.action_share))
                         }
@@ -275,6 +276,16 @@ fun RouteResultScreen(
                         },
                         modifier = Modifier.weight(1f)
                     )
+                    Spacer(modifier = Modifier.width(Spacing.s))
+                    Button(
+                        onClick = onStartRun,
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(ACTION_HEIGHT)
+                    ) {
+                        Text(stringResource(R.string.run_start), style = MaterialTheme.typography.labelLarge)
+                    }
                 }
             }
         }
@@ -369,7 +380,7 @@ private fun RouteOptionCard(
 ) {
     val route = option.route
     GlassSurface(modifier = modifier.fillMaxWidth().semantics { this.selected = isSelected }) {
-        Column(modifier = Modifier.fillMaxSize().padding(Spacing.l)) {
+        Column(modifier = Modifier.fillMaxSize().padding(horizontal = Spacing.l, vertical = Spacing.m)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (index == 0) {
                     Text(
@@ -395,16 +406,30 @@ private fun RouteOptionCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Spacer(modifier = Modifier.height(Spacing.s))
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(formatKm(route.distance), style = MaterialTheme.typography.displayLarge)
-                Spacer(modifier = Modifier.width(Spacing.xs))
-                Text(
-                    stringResource(R.string.unit_km),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 6.dp)
+            Spacer(modifier = Modifier.height(Spacing.xs))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(formatKm(route.distance), style = MaterialTheme.typography.headlineSmall)
+                    Spacer(modifier = Modifier.width(Spacing.xs))
+                    Text(
+                        stringResource(R.string.unit_km),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 5.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.weight(1f))
+                CompactStat(
+                    label = stringResource(R.string.stat_climb),
+                    value = route.elevationGainM?.let { stringResource(R.string.value_meters, it) } ?: "–",
+                    icon = R.drawable.ic_trending_up
                 )
+                Spacer(modifier = Modifier.width(Spacing.m))
+                CompactStat(
+                    label = stringResource(R.string.stat_traffic_lights),
+                    value = route.trafficLightCount?.toString() ?: "—",
+                    icon = R.drawable.ic_traffic
+                ) // AI-assited with ChatGPT, 2026-10-16 ; reviewd by Soonyoung
             }
             if (route.isShortestPath) {
                 Text(
@@ -413,24 +438,9 @@ private fun RouteOptionCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Spacer(modifier = Modifier.height(Spacing.m))
-            Row {
-                StatItem(
-                    label = stringResource(R.string.stat_climb),
-                    value = route.elevationGainM?.let { stringResource(R.string.value_meters, it) } ?: "–",
-                    icon = R.drawable.ic_trending_up,
-                    modifier = Modifier.weight(1f)
-                )
-                StatItem(
-                    label = stringResource(R.string.stat_traffic_lights),
-                    value = route.trafficLightCount?.toString() ?: "—",
-                    icon = R.drawable.ic_traffic,
-                    modifier = Modifier.weight(1f)
-                ) // AI-assited with ChatGPT, 2026-10-16 ; reviewd by Soonyoung
-            }
             HorizontalDivider(
                 color = glassBorderColor(),
-                modifier = Modifier.padding(vertical = Spacing.m)
+                modifier = Modifier.padding(vertical = Spacing.s)
             )
             Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 SectionLabel(stringResource(R.string.elevation_information))
@@ -444,10 +454,30 @@ private fun RouteOptionCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Spacer(modifier = Modifier.height(Spacing.m))
+                Spacer(modifier = Modifier.height(Spacing.s))
                 SectionLabel(stringResource(R.string.llm_briefing))
                 Text(route.briefing, style = MaterialTheme.typography.bodyMedium)
             }
+        }
+    }
+}
+
+@Composable
+private fun CompactStat(label: String, value: String, @DrawableRes icon: Int) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "$label $value" }
+    ) {
+        Icon(
+            painterResource(icon),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(16.dp)
+        )
+        Spacer(modifier = Modifier.width(Spacing.xs))
+        Column {
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, style = MaterialTheme.typography.titleSmall)
         }
     }
 }
@@ -473,7 +503,7 @@ private fun PlaceholderLines() {
 @Composable
 private fun PageDots(count: Int, selected: Int) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.m),
+        modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.s),
         horizontalArrangement = Arrangement.Center
     ) {
         repeat(count) { index ->
