@@ -1,9 +1,10 @@
 from django.contrib import admin
 from django.urls import path
-from api.views import activity, auth, board, challenges, coach, community, elevation, generate_route, groups, notifications, password_reset, places, profile, route_links, routes, social, telemetry, weather
+from api.views import activity, health, auth, board, challenges, coach, community, elevation, generate_route, groups, notifications, password_reset, places, profile, route_links, routes, social, telemetry, weather
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("healthz", health.healthz, name="healthz"),
     path(".well-known/assetlinks.json", route_links.asset_links, name="asset_links"),
     path("r/<str:token>", route_links.route_link_page, name="route_link_page"),
     path("s/<int:shared_route_id>", route_links.shared_route_page, name="shared_route_page"),

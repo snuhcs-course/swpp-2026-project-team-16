@@ -7,7 +7,8 @@ services:
     branch: iteration-5-demo
     rootDir: backend
     buildCommand: ./build.sh
-    startCommand: python manage.py migrate --noinput && gunicorn backend.wsgi --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
+    startCommand: python manage.py migrate --noinput && gunicorn backend.wsgi --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 120
+    healthCheckPath: /healthz
     envVars:
       - key: PYTHON_VERSION
         value: 3.14.2

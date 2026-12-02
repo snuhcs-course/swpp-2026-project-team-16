@@ -1,6 +1,7 @@
 from pathlib import Path
 import os
 import dj_database_url
+from backend.database import harden
 from dotenv import load_dotenv
 from django.core.exceptions import ImproperlyConfigured
 
@@ -79,10 +80,10 @@ WSGI_APPLICATION = 'backend.wsgi.application'
 
 
 DATABASES = {
-    'default': dj_database_url.config(
+    'default': harden(dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
         conn_max_age=600,
-    )
+    ))
 }
 
 
