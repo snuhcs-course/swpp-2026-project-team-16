@@ -1,0 +1,1244 @@
+[
+  {
+    "case_id": "BR-01",
+    "title": "short flat route; no crossings or hills",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 3000,
+      "total_elevation_gain_m": 0,
+      "traffic_light_count": 0,
+      "crosswalk_count": 0,
+      "uphill_segments": [],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 3000,
+      "traffic_light_count": 0,
+      "total_elevation_gain_m": 0,
+      "uphill_segments": [],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-02",
+    "title": "one moderate uphill",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 5000,
+      "total_elevation_gain_m": 42,
+      "traffic_light_count": 2,
+      "crosswalk_count": 4,
+      "uphill_segments": [
+        {
+          "start_km": 2.0,
+          "length_m": 300,
+          "elevation_gain_m": 18
+        }
+      ],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 5000,
+      "traffic_light_count": 2,
+      "total_elevation_gain_m": 42,
+      "uphill_segments": [
+        {
+          "start_km": 2.0,
+          "length_m": 300,
+          "elevation_gain_m": 18
+        }
+      ],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-03",
+    "title": "two separated uphills",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 7000,
+      "total_elevation_gain_m": 95,
+      "traffic_light_count": 4,
+      "crosswalk_count": 7,
+      "uphill_segments": [
+        {
+          "start_km": 1.5,
+          "length_m": 450,
+          "elevation_gain_m": 25
+        },
+        {
+          "start_km": 5.0,
+          "length_m": 600,
+          "elevation_gain_m": 31
+        }
+      ],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 7000,
+      "traffic_light_count": 4,
+      "total_elevation_gain_m": 95,
+      "uphill_segments": [
+        {
+          "start_km": 1.5,
+          "length_m": 450,
+          "elevation_gain_m": 25
+        },
+        {
+          "start_km": 5.0,
+          "length_m": 600,
+          "elevation_gain_m": 31
+        }
+      ],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-04",
+    "title": "mostly flat note",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 4000,
+      "total_elevation_gain_m": 16,
+      "traffic_light_count": 1,
+      "crosswalk_count": 2,
+      "uphill_segments": [],
+      "terrain_note": "no_hills"
+    },
+    "required_facts": {
+      "distance_m": 4000,
+      "traffic_light_count": 1,
+      "total_elevation_gain_m": 16,
+      "uphill_segments": [],
+      "terrain_note": "no_hills"
+    }
+  },
+  {
+    "case_id": "BR-05",
+    "title": "many crossings and late uphill",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 6000,
+      "total_elevation_gain_m": 72,
+      "traffic_light_count": 6,
+      "crosswalk_count": 9,
+      "uphill_segments": [
+        {
+          "start_km": 4.0,
+          "length_m": 250,
+          "elevation_gain_m": 12
+        }
+      ],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 6000,
+      "traffic_light_count": 6,
+      "total_elevation_gain_m": 72,
+      "uphill_segments": [
+        {
+          "start_km": 4.0,
+          "length_m": 250,
+          "elevation_gain_m": 12
+        }
+      ],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-06",
+    "title": "unknown total elevation",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 5000,
+      "total_elevation_gain_m": null,
+      "traffic_light_count": 3,
+      "crosswalk_count": 5,
+      "uphill_segments": [],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 5000,
+      "traffic_light_count": 3,
+      "total_elevation_gain_m": null,
+      "uphill_segments": [],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-07",
+    "title": "sloped start note",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 2500,
+      "total_elevation_gain_m": 20,
+      "traffic_light_count": 0,
+      "crosswalk_count": 1,
+      "uphill_segments": [],
+      "terrain_note": "sloped_start"
+    },
+    "required_facts": {
+      "distance_m": 2500,
+      "traffic_light_count": 0,
+      "total_elevation_gain_m": 20,
+      "uphill_segments": [],
+      "terrain_note": "sloped_start"
+    }
+  },
+  {
+    "case_id": "BR-08",
+    "title": "long route with hills",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 10000,
+      "total_elevation_gain_m": 130,
+      "traffic_light_count": 8,
+      "crosswalk_count": 12,
+      "uphill_segments": [
+        {
+          "start_km": 2.0,
+          "length_m": 500,
+          "elevation_gain_m": 35
+        },
+        {
+          "start_km": 7.5,
+          "length_m": 400,
+          "elevation_gain_m": 28
+        }
+      ],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 10000,
+      "traffic_light_count": 8,
+      "total_elevation_gain_m": 130,
+      "uphill_segments": [
+        {
+          "start_km": 2.0,
+          "length_m": 500,
+          "elevation_gain_m": 35
+        },
+        {
+          "start_km": 7.5,
+          "length_m": 400,
+          "elevation_gain_m": 28
+        }
+      ],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-09",
+    "title": "crosswalk count unavailable",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 3500,
+      "total_elevation_gain_m": 0,
+      "traffic_light_count": 2,
+      "crosswalk_count": null,
+      "uphill_segments": [],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 3500,
+      "traffic_light_count": 2,
+      "total_elevation_gain_m": 0,
+      "uphill_segments": [],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-10",
+    "title": "early uphill",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 5200,
+      "total_elevation_gain_m": 33,
+      "traffic_light_count": 3,
+      "crosswalk_count": 6,
+      "uphill_segments": [
+        {
+          "start_km": 0.8,
+          "length_m": 200,
+          "elevation_gain_m": 10
+        }
+      ],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 5200,
+      "traffic_light_count": 3,
+      "total_elevation_gain_m": 33,
+      "uphill_segments": [
+        {
+          "start_km": 0.8,
+          "length_m": 200,
+          "elevation_gain_m": 10
+        }
+      ],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-11",
+    "title": "zero signalized crossings",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 8000,
+      "total_elevation_gain_m": 61,
+      "traffic_light_count": 0,
+      "crosswalk_count": 0,
+      "uphill_segments": [],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 8000,
+      "traffic_light_count": 0,
+      "total_elevation_gain_m": 61,
+      "uphill_segments": [],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-12",
+    "title": "English output case",
+    "language": "en",
+    "route_features": {
+      "distance_m": 4200,
+      "total_elevation_gain_m": 48,
+      "traffic_light_count": 2,
+      "crosswalk_count": 3,
+      "uphill_segments": [
+        {
+          "start_km": 1.0,
+          "length_m": 220,
+          "elevation_gain_m": 11
+        }
+      ],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 4200,
+      "traffic_light_count": 2,
+      "total_elevation_gain_m": 48,
+      "uphill_segments": [
+        {
+          "start_km": 1.0,
+          "length_m": 220,
+          "elevation_gain_m": 11
+        }
+      ],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-13",
+    "title": "very short flat route",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 2000,
+      "total_elevation_gain_m": 8,
+      "traffic_light_count": 0,
+      "crosswalk_count": 0,
+      "uphill_segments": [],
+      "terrain_note": "no_hills"
+    },
+    "required_facts": {
+      "distance_m": 2000,
+      "traffic_light_count": 0,
+      "total_elevation_gain_m": 8,
+      "uphill_segments": [],
+      "terrain_note": "no_hills"
+    }
+  },
+  {
+    "case_id": "BR-14",
+    "title": "long route with two substantial climbs",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 15000,
+      "total_elevation_gain_m": 210,
+      "traffic_light_count": 10,
+      "crosswalk_count": 16,
+      "uphill_segments": [
+        {
+          "start_km": 3.0,
+          "length_m": 700,
+          "elevation_gain_m": 52
+        },
+        {
+          "start_km": 11.0,
+          "length_m": 900,
+          "elevation_gain_m": 64
+        }
+      ],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 15000,
+      "traffic_light_count": 10,
+      "total_elevation_gain_m": 210,
+      "uphill_segments": [
+        {
+          "start_km": 3.0,
+          "length_m": 700,
+          "elevation_gain_m": 52
+        },
+        {
+          "start_km": 11.0,
+          "length_m": 900,
+          "elevation_gain_m": 64
+        }
+      ],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-15",
+    "title": "hill with no traffic lights",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 6500,
+      "total_elevation_gain_m": 55,
+      "traffic_light_count": 0,
+      "crosswalk_count": 8,
+      "uphill_segments": [
+        {
+          "start_km": 2.5,
+          "length_m": 350,
+          "elevation_gain_m": 20
+        }
+      ],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 6500,
+      "traffic_light_count": 0,
+      "total_elevation_gain_m": 55,
+      "uphill_segments": [
+        {
+          "start_km": 2.5,
+          "length_m": 350,
+          "elevation_gain_m": 20
+        }
+      ],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-16",
+    "title": "many lights and no crosswalks reported",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 4500,
+      "total_elevation_gain_m": 12,
+      "traffic_light_count": 7,
+      "crosswalk_count": 0,
+      "uphill_segments": [],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 4500,
+      "traffic_light_count": 7,
+      "total_elevation_gain_m": 12,
+      "uphill_segments": [],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-17",
+    "title": "zero elevation gain with flat note",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 9000,
+      "total_elevation_gain_m": 0,
+      "traffic_light_count": 1,
+      "crosswalk_count": 2,
+      "uphill_segments": [],
+      "terrain_note": "no_hills"
+    },
+    "required_facts": {
+      "distance_m": 9000,
+      "traffic_light_count": 1,
+      "total_elevation_gain_m": 0,
+      "uphill_segments": [],
+      "terrain_note": "no_hills"
+    }
+  },
+  {
+    "case_id": "BR-18",
+    "title": "early and late climbs",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 5500,
+      "total_elevation_gain_m": 88,
+      "traffic_light_count": 5,
+      "crosswalk_count": 4,
+      "uphill_segments": [
+        {
+          "start_km": 0.4,
+          "length_m": 180,
+          "elevation_gain_m": 14
+        },
+        {
+          "start_km": 4.2,
+          "length_m": 500,
+          "elevation_gain_m": 38
+        }
+      ],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 5500,
+      "traffic_light_count": 5,
+      "total_elevation_gain_m": 88,
+      "uphill_segments": [
+        {
+          "start_km": 0.4,
+          "length_m": 180,
+          "elevation_gain_m": 14
+        },
+        {
+          "start_km": 4.2,
+          "length_m": 500,
+          "elevation_gain_m": 38
+        }
+      ],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-19",
+    "title": "long early climb",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 7500,
+      "total_elevation_gain_m": 105,
+      "traffic_light_count": 3,
+      "crosswalk_count": 10,
+      "uphill_segments": [
+        {
+          "start_km": 1.0,
+          "length_m": 800,
+          "elevation_gain_m": 48
+        }
+      ],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 7500,
+      "traffic_light_count": 3,
+      "total_elevation_gain_m": 105,
+      "uphill_segments": [
+        {
+          "start_km": 1.0,
+          "length_m": 800,
+          "elevation_gain_m": 48
+        }
+      ],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-20",
+    "title": "unknown elevation and crossing counts",
+    "language": "en",
+    "route_features": {
+      "distance_m": 3200,
+      "total_elevation_gain_m": null,
+      "traffic_light_count": 0,
+      "crosswalk_count": null,
+      "uphill_segments": [],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 3200,
+      "traffic_light_count": 0,
+      "total_elevation_gain_m": null,
+      "uphill_segments": [],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-21",
+    "title": "three climbs across a long route",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 12000,
+      "total_elevation_gain_m": 160,
+      "traffic_light_count": 9,
+      "crosswalk_count": 14,
+      "uphill_segments": [
+        {
+          "start_km": 2.0,
+          "length_m": 450,
+          "elevation_gain_m": 32
+        },
+        {
+          "start_km": 6.0,
+          "length_m": 550,
+          "elevation_gain_m": 44
+        },
+        {
+          "start_km": 10.0,
+          "length_m": 300,
+          "elevation_gain_m": 24
+        }
+      ],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 12000,
+      "traffic_light_count": 9,
+      "total_elevation_gain_m": 160,
+      "uphill_segments": [
+        {
+          "start_km": 2.0,
+          "length_m": 450,
+          "elevation_gain_m": 32
+        },
+        {
+          "start_km": 6.0,
+          "length_m": 550,
+          "elevation_gain_m": 44
+        },
+        {
+          "start_km": 10.0,
+          "length_m": 300,
+          "elevation_gain_m": 24
+        }
+      ],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-22",
+    "title": "mostly flat with a late short climb",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 5000,
+      "total_elevation_gain_m": 25,
+      "traffic_light_count": 4,
+      "crosswalk_count": 5,
+      "uphill_segments": [
+        {
+          "start_km": 4.3,
+          "length_m": 250,
+          "elevation_gain_m": 15
+        }
+      ],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 5000,
+      "traffic_light_count": 4,
+      "total_elevation_gain_m": 25,
+      "uphill_segments": [
+        {
+          "start_km": 4.3,
+          "length_m": 250,
+          "elevation_gain_m": 15
+        }
+      ],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-23",
+    "title": "few lights and many crosswalks",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 6800,
+      "total_elevation_gain_m": 70,
+      "traffic_light_count": 2,
+      "crosswalk_count": 11,
+      "uphill_segments": [
+        {
+          "start_km": 3.1,
+          "length_m": 650,
+          "elevation_gain_m": 41
+        }
+      ],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 6800,
+      "traffic_light_count": 2,
+      "total_elevation_gain_m": 70,
+      "uphill_segments": [
+        {
+          "start_km": 3.1,
+          "length_m": 650,
+          "elevation_gain_m": 41
+        }
+      ],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-24",
+    "title": "steep start on a short route",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 2800,
+      "total_elevation_gain_m": 35,
+      "traffic_light_count": 1,
+      "crosswalk_count": 2,
+      "uphill_segments": [
+        {
+          "start_km": 0.2,
+          "length_m": 300,
+          "elevation_gain_m": 25
+        }
+      ],
+      "terrain_note": "sloped_start"
+    },
+    "required_facts": {
+      "distance_m": 2800,
+      "traffic_light_count": 1,
+      "total_elevation_gain_m": 35,
+      "uphill_segments": [
+        {
+          "start_km": 0.2,
+          "length_m": 300,
+          "elevation_gain_m": 25
+        }
+      ],
+      "terrain_note": "sloped_start"
+    }
+  },
+  {
+    "case_id": "BR-25",
+    "title": "long sustained climb and many lights",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 10500,
+      "total_elevation_gain_m": 118,
+      "traffic_light_count": 12,
+      "crosswalk_count": 6,
+      "uphill_segments": [
+        {
+          "start_km": 5.0,
+          "length_m": 1000,
+          "elevation_gain_m": 60
+        }
+      ],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 10500,
+      "traffic_light_count": 12,
+      "total_elevation_gain_m": 118,
+      "uphill_segments": [
+        {
+          "start_km": 5.0,
+          "length_m": 1000,
+          "elevation_gain_m": 60
+        }
+      ],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-26",
+    "title": "traffic light count unavailable",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 4000,
+      "total_elevation_gain_m": 5,
+      "traffic_light_count": null,
+      "crosswalk_count": 3,
+      "uphill_segments": [],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 4000,
+      "traffic_light_count": null,
+      "total_elevation_gain_m": 5,
+      "uphill_segments": [],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-27",
+    "title": "three short separated climbs",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 8200,
+      "total_elevation_gain_m": 92,
+      "traffic_light_count": 6,
+      "crosswalk_count": 8,
+      "uphill_segments": [
+        {
+          "start_km": 1.2,
+          "length_m": 300,
+          "elevation_gain_m": 16
+        },
+        {
+          "start_km": 3.8,
+          "length_m": 450,
+          "elevation_gain_m": 29
+        },
+        {
+          "start_km": 6.5,
+          "length_m": 250,
+          "elevation_gain_m": 18
+        }
+      ],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 8200,
+      "traffic_light_count": 6,
+      "total_elevation_gain_m": 92,
+      "uphill_segments": [
+        {
+          "start_km": 1.2,
+          "length_m": 300,
+          "elevation_gain_m": 16
+        },
+        {
+          "start_km": 3.8,
+          "length_m": 450,
+          "elevation_gain_m": 29
+        },
+        {
+          "start_km": 6.5,
+          "length_m": 250,
+          "elevation_gain_m": 18
+        }
+      ],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-28",
+    "title": "one climb and no traffic lights",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 6200,
+      "total_elevation_gain_m": 44,
+      "traffic_light_count": 0,
+      "crosswalk_count": 7,
+      "uphill_segments": [
+        {
+          "start_km": 2.0,
+          "length_m": 500,
+          "elevation_gain_m": 28
+        }
+      ],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 6200,
+      "traffic_light_count": 0,
+      "total_elevation_gain_m": 44,
+      "uphill_segments": [
+        {
+          "start_km": 2.0,
+          "length_m": 500,
+          "elevation_gain_m": 28
+        }
+      ],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-29",
+    "title": "long route with incomplete total elevation",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 14000,
+      "total_elevation_gain_m": null,
+      "traffic_light_count": 11,
+      "crosswalk_count": 18,
+      "uphill_segments": [
+        {
+          "start_km": 4.0,
+          "length_m": 600,
+          "elevation_gain_m": 37
+        }
+      ],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 14000,
+      "traffic_light_count": 11,
+      "total_elevation_gain_m": null,
+      "uphill_segments": [
+        {
+          "start_km": 4.0,
+          "length_m": 600,
+          "elevation_gain_m": 37
+        }
+      ],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-30",
+    "title": "short route with no mapped uphill segments",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 3600,
+      "total_elevation_gain_m": 18,
+      "traffic_light_count": 3,
+      "crosswalk_count": 4,
+      "uphill_segments": [],
+      "terrain_note": "no_hills"
+    },
+    "required_facts": {
+      "distance_m": 3600,
+      "traffic_light_count": 3,
+      "total_elevation_gain_m": 18,
+      "uphill_segments": [],
+      "terrain_note": "no_hills"
+    }
+  },
+  {
+    "case_id": "BR-31",
+    "title": "climbs near route start and finish",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 9800,
+      "total_elevation_gain_m": 145,
+      "traffic_light_count": 5,
+      "crosswalk_count": 12,
+      "uphill_segments": [
+        {
+          "start_km": 0.8,
+          "length_m": 400,
+          "elevation_gain_m": 30
+        },
+        {
+          "start_km": 8.0,
+          "length_m": 750,
+          "elevation_gain_m": 55
+        }
+      ],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 9800,
+      "traffic_light_count": 5,
+      "total_elevation_gain_m": 145,
+      "uphill_segments": [
+        {
+          "start_km": 0.8,
+          "length_m": 400,
+          "elevation_gain_m": 30
+        },
+        {
+          "start_km": 8.0,
+          "length_m": 750,
+          "elevation_gain_m": 55
+        }
+      ],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-32",
+    "title": "many lights and few crosswalks",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 7200,
+      "total_elevation_gain_m": 66,
+      "traffic_light_count": 8,
+      "crosswalk_count": 2,
+      "uphill_segments": [
+        {
+          "start_km": 3.5,
+          "length_m": 400,
+          "elevation_gain_m": 27
+        }
+      ],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 7200,
+      "traffic_light_count": 8,
+      "total_elevation_gain_m": 66,
+      "uphill_segments": [
+        {
+          "start_km": 3.5,
+          "length_m": 400,
+          "elevation_gain_m": 27
+        }
+      ],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-33",
+    "title": "all crossing counts and elevation are zero",
+    "language": "en",
+    "route_features": {
+      "distance_m": 5100,
+      "total_elevation_gain_m": 0,
+      "traffic_light_count": 0,
+      "crosswalk_count": 0,
+      "uphill_segments": [],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 5100,
+      "traffic_light_count": 0,
+      "total_elevation_gain_m": 0,
+      "uphill_segments": [],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-34",
+    "title": "large elevation with two climbs",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 11500,
+      "total_elevation_gain_m": 185,
+      "traffic_light_count": 4,
+      "crosswalk_count": 15,
+      "uphill_segments": [
+        {
+          "start_km": 2.2,
+          "length_m": 900,
+          "elevation_gain_m": 70
+        },
+        {
+          "start_km": 8.2,
+          "length_m": 650,
+          "elevation_gain_m": 45
+        }
+      ],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 11500,
+      "traffic_light_count": 4,
+      "total_elevation_gain_m": 185,
+      "uphill_segments": [
+        {
+          "start_km": 2.2,
+          "length_m": 900,
+          "elevation_gain_m": 70
+        },
+        {
+          "start_km": 8.2,
+          "length_m": 650,
+          "elevation_gain_m": 45
+        }
+      ],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-35",
+    "title": "climb in final third",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 4300,
+      "total_elevation_gain_m": 27,
+      "traffic_light_count": 2,
+      "crosswalk_count": 5,
+      "uphill_segments": [
+        {
+          "start_km": 2.8,
+          "length_m": 280,
+          "elevation_gain_m": 17
+        }
+      ],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 4300,
+      "traffic_light_count": 2,
+      "total_elevation_gain_m": 27,
+      "uphill_segments": [
+        {
+          "start_km": 2.8,
+          "length_m": 280,
+          "elevation_gain_m": 17
+        }
+      ],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-36",
+    "title": "sloped start and later mapped uphill",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 8700,
+      "total_elevation_gain_m": 74,
+      "traffic_light_count": 7,
+      "crosswalk_count": 9,
+      "uphill_segments": [
+        {
+          "start_km": 1.7,
+          "length_m": 520,
+          "elevation_gain_m": 33
+        }
+      ],
+      "terrain_note": "sloped_start"
+    },
+    "required_facts": {
+      "distance_m": 8700,
+      "traffic_light_count": 7,
+      "total_elevation_gain_m": 74,
+      "uphill_segments": [
+        {
+          "start_km": 1.7,
+          "length_m": 520,
+          "elevation_gain_m": 33
+        }
+      ],
+      "terrain_note": "sloped_start"
+    }
+  },
+  {
+    "case_id": "BR-37",
+    "title": "short route with unknown elevation",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 3000,
+      "total_elevation_gain_m": null,
+      "traffic_light_count": 0,
+      "crosswalk_count": 1,
+      "uphill_segments": [],
+      "terrain_note": "no_hills"
+    },
+    "required_facts": {
+      "distance_m": 3000,
+      "traffic_light_count": 0,
+      "total_elevation_gain_m": null,
+      "uphill_segments": [],
+      "terrain_note": "no_hills"
+    }
+  },
+  {
+    "case_id": "BR-38",
+    "title": "long hilly route with many crossings",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 13200,
+      "total_elevation_gain_m": 205,
+      "traffic_light_count": 13,
+      "crosswalk_count": 20,
+      "uphill_segments": [
+        {
+          "start_km": 1.5,
+          "length_m": 450,
+          "elevation_gain_m": 32
+        },
+        {
+          "start_km": 5.0,
+          "length_m": 1200,
+          "elevation_gain_m": 86
+        },
+        {
+          "start_km": 10.5,
+          "length_m": 500,
+          "elevation_gain_m": 35
+        }
+      ],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 13200,
+      "traffic_light_count": 13,
+      "total_elevation_gain_m": 205,
+      "uphill_segments": [
+        {
+          "start_km": 1.5,
+          "length_m": 450,
+          "elevation_gain_m": 32
+        },
+        {
+          "start_km": 5.0,
+          "length_m": 1200,
+          "elevation_gain_m": 86
+        },
+        {
+          "start_km": 10.5,
+          "length_m": 500,
+          "elevation_gain_m": 35
+        }
+      ],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-39",
+    "title": "one light and zero crosswalks",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 5700,
+      "total_elevation_gain_m": 39,
+      "traffic_light_count": 1,
+      "crosswalk_count": 0,
+      "uphill_segments": [
+        {
+          "start_km": 1.0,
+          "length_m": 240,
+          "elevation_gain_m": 13
+        }
+      ],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 5700,
+      "traffic_light_count": 1,
+      "total_elevation_gain_m": 39,
+      "uphill_segments": [
+        {
+          "start_km": 1.0,
+          "length_m": 240,
+          "elevation_gain_m": 13
+        }
+      ],
+      "terrain_note": null
+    }
+  },
+  {
+    "case_id": "BR-40",
+    "title": "two separated climbs",
+    "language": "ko",
+    "route_features": {
+      "distance_m": 7600,
+      "total_elevation_gain_m": 81,
+      "traffic_light_count": 4,
+      "crosswalk_count": 6,
+      "uphill_segments": [
+        {
+          "start_km": 2.0,
+          "length_m": 300,
+          "elevation_gain_m": 20
+        },
+        {
+          "start_km": 5.8,
+          "length_m": 600,
+          "elevation_gain_m": 39
+        }
+      ],
+      "terrain_note": null
+    },
+    "required_facts": {
+      "distance_m": 7600,
+      "traffic_light_count": 4,
+      "total_elevation_gain_m": 81,
+      "uphill_segments": [
+        {
+          "start_km": 2.0,
+          "length_m": 300,
+          "elevation_gain_m": 20
+        },
+        {
+          "start_km": 5.8,
+          "length_m": 600,
+          "elevation_gain_m": 39
+        }
+      ],
+      "terrain_note": null
+    }
+  }
+]
