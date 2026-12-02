@@ -55,7 +55,7 @@ services:
 
 databases:
   - name: runtime-db
-    plan: free
+    plan: basic-1gb
     region: singapore
     databaseName: runtime
     user: runtime
