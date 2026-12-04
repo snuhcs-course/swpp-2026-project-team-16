@@ -772,4 +772,8 @@
     <string name="challenge_quests">평생 퀘스트</string>
     <string name="challenge_quests_done">완료 %1$d / %2$d</string>
     <string name="challenge_quest_reward">%2$s에 완료, %1$s 배지 획득</string>
+    <string name="board_add_photos">사진 추가</string>
+    <string name="board_remove_photo">사진 빼기</string>
+    <string name="board_photo_preview">대표</string>
+    <string name="board_photo_description">사진 %2$d장 중 %1$d번째</string>
 </resources>

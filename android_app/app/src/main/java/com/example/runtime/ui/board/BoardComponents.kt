@@ -1,5 +1,6 @@
 package com.example.runtime.ui.board
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -7,6 +8,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -17,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.example.runtime.R
 import com.example.runtime.data.remote.BoardComment
 import com.example.runtime.data.remote.BoardPost
+import com.example.runtime.ui.common.RemoteImage
 import com.example.runtime.ui.common.formatDateTime
 import com.example.runtime.ui.common.parseInstant
 import com.example.runtime.ui.theme.Spacing
@@ -57,12 +60,43 @@ fun CountLabel(icon: Int, count: Int, tint: Color, modifier: Modifier = Modifier
 
 @Composable
 fun PostCard(post: BoardPost, onClick: () -> Unit) {
-    Column(
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(horizontal = Spacing.m, vertical = 10.dp)
     ) {
+        PostCardText(post, modifier = Modifier.weight(1f))
+        post.previewPhotoUrl?.let { url ->
+            Spacer(modifier = Modifier.width(Spacing.m))
+            Box(modifier = Modifier.size(64.dp)) {
+                RemoteImage(
+                    url,
+                    contentDescription = null,
+                    maxSide = 256,
+                    modifier = Modifier.fillMaxSize().clip(MaterialTheme.shapes.small)
+                )
+                if (post.photoCount > 1) {
+                    Text(
+                        post.photoCount.toString(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White,
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(3.dp)
+                            .background(Color.Black.copy(alpha = 0.6f), MaterialTheme.shapes.extraSmall)
+                            .padding(horizontal = 4.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PostCardText(post: BoardPost, modifier: Modifier) {
+    Column(modifier = modifier) {
         Text(post.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
             post.body,

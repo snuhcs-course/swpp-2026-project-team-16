@@ -1,7 +1,10 @@
 package com.example.runtime.ui.board
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -10,6 +13,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -17,6 +23,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.runtime.R
 import com.example.runtime.data.remote.BoardComment
+import com.example.runtime.data.remote.BoardPhoto
+import com.example.runtime.ui.common.RemoteImage
 import com.example.runtime.data.remote.BoardPost
 import com.example.runtime.ui.common.LocalAppMessages
 import com.example.runtime.ui.common.asString
@@ -272,6 +280,10 @@ private fun PostBody(post: BoardPost, onOpenAuthor: () -> Unit, onLike: () -> Un
     Text(post.title, style = MaterialTheme.typography.titleLarge)
     Spacer(modifier = Modifier.height(Spacing.s))
     Text(post.body, style = MaterialTheme.typography.bodyLarge)
+    post.photos?.takeIf { it.isNotEmpty() }?.let { photos ->
+        Spacer(modifier = Modifier.height(Spacing.m))
+        PhotoPager(photos)
+    }
     Spacer(modifier = Modifier.height(Spacing.m))
     Row(verticalAlignment = Alignment.CenterVertically) {
         CountLabel(R.drawable.ic_thumb_up, post.likeCount, MaterialTheme.colorScheme.error)
@@ -377,4 +389,37 @@ private fun ConfirmDeleteDialog(title: String, onDismiss: () -> Unit, onConfirm:
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         }
     )
+}
+
+@Composable
+private fun PhotoPager(photos: List<BoardPhoto>) {
+    val pagerState = rememberPagerState { photos.size }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .aspectRatio(1f)
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+    ) {
+        HorizontalPager(state = pagerState, key = { photos[it].id }, modifier = Modifier.fillMaxSize()) { page ->
+            RemoteImage(
+                photos[page].url,
+                contentDescription = stringResource(R.string.board_photo_description, page + 1, photos.size),
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+        if (photos.size > 1) {
+            Text(
+                "${pagerState.currentPage + 1}/${photos.size}",
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(Spacing.s)
+                    .background(Color.Black.copy(alpha = 0.55f), MaterialTheme.shapes.extraLarge)
+                    .padding(horizontal = Spacing.s, vertical = 2.dp)
+            )
+        }
+    }
 }

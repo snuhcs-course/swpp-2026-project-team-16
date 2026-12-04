@@ -785,4 +785,8 @@
     <string name="challenge_quests">Lifetime quests</string>
     <string name="challenge_quests_done">%1$d / %2$d done</string>
     <string name="challenge_quest_reward">Done on %2$s, earned %1$s</string>
+    <string name="board_add_photos">Add photos</string>
+    <string name="board_remove_photo">Remove photo</string>
+    <string name="board_photo_preview">Cover</string>
+    <string name="board_photo_description">Photo %1$d of %2$d</string>
 </resources>

@@ -75,6 +75,7 @@ urlpatterns = [
     path("api/v1/board/posts/<int:post_id>/report/", board.post_report, name="post_report"),
     path("api/v1/board/posts/<int:post_id>/comments/", board.post_comments, name="post_comments"),
     path("api/v1/board/comments/<int:comment_id>/", board.comment_detail, name="comment_detail"),
+    path("api/v1/board/photos/<int:photo_id>/", board.post_photo, name="post_photo"),
     path("api/v1/board/comments/<int:comment_id>/report/", board.comment_report, name="comment_report"),
 
     path("api/v1/weather/", weather.weather_briefing, name="weather_briefing"),

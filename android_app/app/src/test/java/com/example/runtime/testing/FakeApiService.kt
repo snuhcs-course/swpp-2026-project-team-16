@@ -147,6 +147,8 @@ open class FakeApiService : ApiService {
     override suspend fun post(postId: Int): ApiResponse<BoardPost> = unexpected()
     override suspend fun createPost(body: PostRequest): ApiResponse<BoardPost> = unexpected()
     override suspend fun updatePost(postId: Int, body: PostRequest): ApiResponse<BoardPost> = unexpected()
+    override suspend fun createPostWithPhotos(body: MultipartBody): ApiResponse<BoardPost> = unexpected()
+    override suspend fun updatePostWithPhotos(postId: Int, body: MultipartBody): ApiResponse<BoardPost> = unexpected()
     override suspend fun deletePost(postId: Int): ApiResponse<Unit> = unexpected()
     override suspend fun likePost(postId: Int): ApiResponse<BoardPost> = unexpected()
     override suspend fun unlikePost(postId: Int): ApiResponse<BoardPost> = unexpected()

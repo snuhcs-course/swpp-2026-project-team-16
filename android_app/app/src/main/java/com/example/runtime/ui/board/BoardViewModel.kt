@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.runtime.R
 import com.example.runtime.data.remote.BoardComment
+import com.example.runtime.data.remote.BoardPhoto
 import com.example.runtime.data.remote.BoardPost
 import com.example.runtime.data.repository.BoardRepository
 import com.example.runtime.ui.common.UiText
@@ -33,6 +34,17 @@ enum class ReportReason(val key: String, @StringRes val label: Int) {
 const val MAX_POST_TITLE_LENGTH = 100
 const val MAX_POST_BODY_LENGTH = 2000
 const val MAX_COMMENT_LENGTH = 500
+const val MAX_POST_PHOTOS = 10
+
+sealed interface PhotoDraft {
+    val key: String
+
+    data class Existing(val photo: BoardPhoto) : PhotoDraft {
+        override val key: String get() = "existing-${photo.id}"
+    }
+
+    class New(val bytes: ByteArray, override val key: String) : PhotoDraft
+}
 
 sealed interface BoardSubmitState {
     data object Idle : BoardSubmitState
@@ -73,6 +85,33 @@ class BoardViewModel(
 
     var commentState by mutableStateOf<BoardSubmitState>(BoardSubmitState.Idle)
         private set
+
+    var draftPhotos by mutableStateOf<List<PhotoDraft>>(emptyList())
+        private set
+
+    private var draftKey: Int? = null
+    private var newPhotoCount = 0
+
+    fun beginDraft(editing: BoardPost?) {
+        val key = editing?.id ?: NEW_POST_DRAFT
+        if (draftKey == key) return
+        draftKey = key
+        draftPhotos = editing?.photos.orEmpty().map { PhotoDraft.Existing(it) }
+    }
+
+    fun addPhotos(photos: List<ByteArray>) {
+        val added = photos.map { PhotoDraft.New(it, "new-${newPhotoCount++}") }
+        draftPhotos = (draftPhotos + added).take(MAX_POST_PHOTOS)
+    }
+
+    fun removePhoto(key: String) {
+        draftPhotos = draftPhotos.filterNot { it.key == key }
+    }
+
+    fun endDraft() {
+        draftKey = null
+        draftPhotos = emptyList()
+    }
 
     private var refreshJob: Job? = null
     private var detailJob: Job? = null
@@ -200,14 +239,25 @@ class BoardViewModel(
         val trimmedBody = body.trim()
         if (trimmedTitle.isEmpty() || trimmedBody.isEmpty() || submitState == BoardSubmitState.Submitting) return
         submitState = BoardSubmitState.Submitting
+        val photos = draftPhotos
+        val newPhotos = photos.filterIsInstance<PhotoDraft.New>().map { it.bytes }
+        val keptIds = photos.filterIsInstance<PhotoDraft.Existing>().map { it.photo.id }
+        val originalIds = detail?.takeIf { it.id == editingId }?.photos.orEmpty().map { it.id }
         viewModelScope.launch {
             submitState = try {
                 val saved = if (editingId == null) {
-                    repository.create(trimmedTitle, trimmedBody, anonymous).also { posts = listOf(it) + posts }
+                    repository.create(trimmedTitle, trimmedBody, anonymous, newPhotos).also { posts = listOf(it) + posts }
                 } else {
-                    repository.update(editingId, trimmedTitle, trimmedBody)
+                    repository.update(
+                        editingId,
+                        trimmedTitle,
+                        trimmedBody,
+                        keptPhotoIds = keptIds.takeIf { it != originalIds },
+                        newPhotos = newPhotos,
+                    )
                 }
                 showPost(saved, detail?.takeIf { it.id == saved.id }?.comments ?: emptyList())
+                endDraft()
                 onSaved(saved.id)
                 BoardSubmitState.Idle
             } catch (e: CancellationException) {
@@ -259,3 +309,5 @@ class BoardViewModel(
         query = ""
     }
 }
+
+private const val NEW_POST_DRAFT = -1

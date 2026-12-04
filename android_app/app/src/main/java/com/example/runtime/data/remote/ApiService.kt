@@ -266,6 +266,12 @@ interface ApiService {
     @PATCH("api/v1/board/posts/{postId}/")
     suspend fun updatePost(@Path("postId") postId: Int, @Body body: PostRequest): ApiResponse<BoardPost>
 
+    @POST("api/v1/board/posts/")
+    suspend fun createPostWithPhotos(@Body body: MultipartBody): ApiResponse<BoardPost>
+
+    @PATCH("api/v1/board/posts/{postId}/")
+    suspend fun updatePostWithPhotos(@Path("postId") postId: Int, @Body body: MultipartBody): ApiResponse<BoardPost>
+
     @DELETE("api/v1/board/posts/{postId}/")
     suspend fun deletePost(@Path("postId") postId: Int): ApiResponse<Unit>
 

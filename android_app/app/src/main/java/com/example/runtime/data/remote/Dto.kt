@@ -594,11 +594,17 @@ data class BoardPost(
     @SerialName("like_count") val likeCount: Int = 0,
     @SerialName("scrap_count") val scrapCount: Int = 0,
     @SerialName("comment_count") val commentCount: Int = 0,
+    @SerialName("photo_count") val photoCount: Int = 0,
+    @SerialName("preview_photo_url") val previewPhotoUrl: String? = null,
+    val photos: List<BoardPhoto>? = null,
     val liked: Boolean = false,
     val scrapped: Boolean = false,
     val reported: Boolean = false,
     val comments: List<BoardComment> = emptyList(),
 )
+
+@Serializable
+data class BoardPhoto(val id: Int, val url: String)
 
 @Serializable
 data class BoardComment(
