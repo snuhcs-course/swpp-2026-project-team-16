@@ -776,4 +776,5 @@
     <string name="board_remove_photo">사진 빼기</string>
     <string name="board_photo_preview">대표</string>
     <string name="board_photo_description">사진 %2$d장 중 %1$d번째</string>
+    <string name="board_close_photo">사진 닫기</string>
 </resources>

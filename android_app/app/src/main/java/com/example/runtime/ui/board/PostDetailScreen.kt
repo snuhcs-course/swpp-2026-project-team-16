@@ -22,6 +22,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.runtime.R
+import kotlinx.coroutines.launch
 import com.example.runtime.data.remote.BoardComment
 import com.example.runtime.data.remote.BoardPhoto
 import com.example.runtime.ui.common.RemoteImage
@@ -394,6 +395,14 @@ private fun ConfirmDeleteDialog(title: String, onDismiss: () -> Unit, onConfirm:
 @Composable
 private fun PhotoPager(photos: List<BoardPhoto>) {
     val pagerState = rememberPagerState { photos.size }
+    val scope = rememberCoroutineScope()
+    var viewerPage by rememberSaveable { mutableStateOf<Int?>(null) }
+    viewerPage?.let { start ->
+        PhotoViewer(photos, startPage = start, onClose = { last ->
+            viewerPage = null
+            scope.launch { pagerState.scrollToPage(last) }
+        })
+    }
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -406,7 +415,7 @@ private fun PhotoPager(photos: List<BoardPhoto>) {
                 photos[page].url,
                 contentDescription = stringResource(R.string.board_photo_description, page + 1, photos.size),
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize().clickable { viewerPage = page }
             )
         }
         if (photos.size > 1) {
