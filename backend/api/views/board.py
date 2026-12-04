@@ -9,6 +9,7 @@ from rest_framework.response import Response
 from api.models import (
     REPORT_REASONS,
     REPORTS_TO_HIDE,
+    AnonymousBlock,
     Comment,
     CommentReport,
     Post,
@@ -16,7 +17,7 @@ from api.models import (
     PostReport,
     PostScrap,
 )
-from api.services.blocks import blocked_ids, has_blocked
+from api.services.blocks import has_anonymous_blocked, has_blocked, hidden_authors, hidden_content_q, is_hidden_from
 from api.services.notifications import notify
 from api.activity import log_activity
 
@@ -46,10 +47,11 @@ def _hidden_comment_ids():
 
 
 def _visible_posts(user=None):
-    blocked = blocked_ids(user)
+    authors = hidden_authors(user)
     comment_filter = ~Q(comments__id__in=_hidden_comment_ids())
-    if blocked:
-        comment_filter &= ~Q(comments__author_id__in=blocked)
+    hidden_comments = hidden_content_q(authors, "comments__")
+    if hidden_comments is not None:
+        comment_filter &= ~hidden_comments
     posts = (
         Post.objects.select_related("author")
         .annotate(
@@ -60,7 +62,8 @@ def _visible_posts(user=None):
         )
         .filter(report_count__lt=REPORTS_TO_HIDE)
     )
-    return posts.exclude(author_id__in=blocked) if blocked else posts
+    hidden_posts = hidden_content_q(authors)
+    return posts.exclude(hidden_posts) if hidden_posts is not None else posts
 
 
 def _get_post(post_id, user=None):
@@ -100,7 +103,7 @@ def _comments_data(post, user):
     for comment in comments:
         if comment.anonymous and comment.author_id != post.author_id and comment.author_id not in numbers:
             numbers[comment.author_id] = len(numbers) + 1
-    blocked = blocked_ids(user)
+    authors = hidden_authors(user)
     reported = set()
     if user.is_authenticated:
         reported = set(CommentReport.objects.filter(user=user, comment__post=post).values_list("comment_id", flat=True))
@@ -117,7 +120,7 @@ def _comments_data(post, user):
             "created_at": comment.created_at,
         }
         for comment in comments
-        if comment.report_count < REPORTS_TO_HIDE and comment.author_id not in blocked
+        if comment.report_count < REPORTS_TO_HIDE and not is_hidden_from(comment, authors)
     ]
 
 
@@ -288,7 +291,8 @@ def post_comments(request, post_id):
             return _error("anonymous must be true or false.", status.HTTP_400_BAD_REQUEST)
         comment = Comment.objects.create(post=post, author=request.user, body=body.strip(), anonymous=anonymous)
         log_activity(request.user, "comment_created", post_id=post.id, comment_id=comment.id, body=comment.body, anonymous=anonymous)
-        if post.author_id != request.user.id and not has_blocked(post.author, request.user):
+        muted = has_anonymous_blocked if anonymous else has_blocked
+        if post.author_id != request.user.id and not muted(post.author, request.user):
             notify(post.author, "post_comment", actor=None if anonymous else request.user, post=post, text=body.strip())
         code = status.HTTP_201_CREATED
     else:
@@ -304,7 +308,7 @@ def _get_comment(comment_id, user=None):
         .filter(id=comment_id, report_count__lt=REPORTS_TO_HIDE)
         .first()
     )
-    if comment is None or comment.author_id in blocked_ids(user) or _get_post(comment.post_id, user) is None:
+    if comment is None or is_hidden_from(comment, hidden_authors(user)) or _get_post(comment.post_id, user) is None:
         return None
     return comment
 
@@ -342,3 +346,39 @@ def comment_report(request, comment_id):
         return _error("You already reported this comment.", status.HTTP_400_BAD_REQUEST)
     hidden = comment.reports.count() >= REPORTS_TO_HIDE
     return Response({"status": "success", "data": {"hidden": hidden}}, status=status.HTTP_201_CREATED)
+
+
+def _block_anonymous_author(request, author_id, anonymous, title):
+    if not anonymous:
+        return _error("Only anonymous authors can be blocked here.", status.HTTP_400_BAD_REQUEST)
+    if author_id == request.user.id:
+        return _error("You can't block yourself.", status.HTTP_400_BAD_REQUEST)
+    try:
+        with transaction.atomic():
+            AnonymousBlock.objects.get_or_create(
+                blocker=request.user, blocked_id=author_id, defaults={"source_title": title[:100]}
+            )
+    except IntegrityError:
+        pass
+    log_activity(request.user, "anonymous_blocked", title=title)
+    return Response({"status": "success"}, status=status.HTTP_200_OK)
+
+
+@api_view(["POST"])
+def post_block_author(request, post_id):
+    if not request.user.is_authenticated:
+        return _auth_required()
+    post = _get_post(post_id, request.user)
+    if post is None:
+        return _post_not_found()
+    return _block_anonymous_author(request, post.author_id, post.anonymous, post.title)
+
+
+@api_view(["POST"])
+def comment_block_author(request, comment_id):
+    if not request.user.is_authenticated:
+        return _auth_required()
+    comment = _get_comment(comment_id, request.user)
+    if comment is None:
+        return _error("Comment not found.", status.HTTP_404_NOT_FOUND)
+    return _block_anonymous_author(request, comment.author_id, comment.anonymous, comment.post.title)

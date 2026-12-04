@@ -67,6 +67,8 @@ def summarize(log):
         return f"group #{d.get('group_id')} · {_short(d.get('text'))}"
     if action in ("followed", "unfollowed", "blocked", "unblocked"):
         return d.get("username", "")
+    if action == "anonymous_blocked":
+        return d.get("title", "")
     if action in ("signed_up", "logged_in"):
         return d.get("method", "")
     return ""

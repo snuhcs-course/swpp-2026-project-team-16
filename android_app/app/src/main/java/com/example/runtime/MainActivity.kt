@@ -45,6 +45,10 @@ import com.example.runtime.ui.auth.LoginPromptDialog
 import com.example.runtime.ui.auth.LoginScreen
 import com.example.runtime.ui.auth.PasswordResetScreen
 import com.example.runtime.ui.auth.SignUpScreen
+import com.example.runtime.ui.common.UiText
+import com.example.runtime.ui.profile.BlockConfirmDialog
+import com.example.runtime.ui.profile.BlockRequest
+import com.example.runtime.ui.profile.BlockViewModel
 import com.example.runtime.ui.common.LocalAnimatedVisibilityScope
 import com.example.runtime.ui.common.LocalSharedTransitionScope
 import com.example.runtime.ui.common.AppMessages
@@ -199,6 +203,9 @@ fun RunTimeApp() {
     val runningStyleViewModel: RunningStyleViewModel = viewModel()
     val userProfileViewModel: UserProfileViewModel = viewModel()
     val blockedUsersViewModel: BlockedUsersViewModel = viewModel()
+    val blockViewModel: BlockViewModel = viewModel()
+    var pendingBlock by remember { mutableStateOf<PendingBlock?>(null) }
+    var blockLoginReturn by rememberSaveable { mutableStateOf("community") }
     val reportArchiveViewModel: ReportArchiveViewModel = viewModel()
     val linkedRouteViewModel: LinkedRouteViewModel = viewModel()
     var linkedRouteReturnScreen by rememberSaveable { mutableStateOf("route_input") }
@@ -337,6 +344,43 @@ fun RunTimeApp() {
         if (blocked) groupsViewModel.hideMessagesFrom(username)
         boardViewModel.refresh()
         communityViewModel.refresh()
+    }
+
+    fun requestBlock(request: BlockRequest, onBlocked: () -> Unit) {
+        if (!authViewModel.isLoggedIn) {
+            blockLoginReturn = currentScreen
+            loginPrompt = LOGIN_PROMPT_BLOCK
+        } else {
+            pendingBlock = PendingBlock(request, onBlocked)
+        }
+    }
+
+    fun confirmBlock(block: PendingBlock) {
+        pendingBlock = null
+        blockViewModel.block(
+            block.request,
+            onBlocked = {
+                when (val request = block.request) {
+                    is BlockRequest.User -> {
+                        appMessages.show(context.getString(R.string.user_blocked, request.username))
+                        onBlockChanged(request.username, true)
+                    }
+                    else -> {
+                        appMessages.show(context.getString(R.string.anonymous_blocked))
+                        boardViewModel.refresh()
+                    }
+                }
+                block.onBlocked()
+            },
+            onFailed = { error ->
+                appMessages.show(
+                    when (error) {
+                        is UiText.Resource -> context.getString(error.id, *error.args.toTypedArray())
+                        is UiText.Plain -> error.value
+                    }
+                )
+            }
+        )
     }
 
     fun closeUser() {
@@ -712,7 +756,13 @@ fun RunTimeApp() {
                                                 currentScreen = "post_editor"
                                             },
                                             onLogInRequired = { loginPrompt = LOGIN_PROMPT_POST },
-                                            onOpenUser = ::openUser
+                                            onOpenUser = ::openUser,
+                                            onBlock = { request, closesPost ->
+                                                requestBlock(request) {
+                                                    if (closesPost) currentScreen = postReturnScreen
+                                                    else boardViewModel.loadDetail(postId)
+                                                }
+                                            }
                                         )
                                     }
                                     "post_editor" -> PostEditorScreen(
@@ -744,14 +794,16 @@ fun RunTimeApp() {
                                             },
                                             onOpenChat = { currentScreen = "group_chat" },
                                             onLogInToJoin = { loginPrompt = LOGIN_PROMPT_GROUP_DETAIL },
-                                            onOpenUser = ::openUser
+                                            onOpenUser = ::openUser,
+                                            onBlockUser = { username -> requestBlock(BlockRequest.User(username)) {} }
                                         )
                                     }
                                     "group_chat" -> selectedGroupId?.let { groupId ->
                                         GroupChatScreen(
                                             groupsViewModel = groupsViewModel,
                                             groupId = groupId,
-                                            onBack = { currentScreen = "group_detail" }
+                                            onBack = { currentScreen = "group_detail" },
+                                            onBlockUser = { username -> requestBlock(BlockRequest.User(username)) {} }
                                         )
                                     }
                                     "group_create" -> CreateGroupScreen(
@@ -797,7 +849,13 @@ fun RunTimeApp() {
                                                     )
                                                 }
                                             },
-                                            onOpenUser = ::openUser
+                                            onOpenUser = ::openUser,
+                                            onBlockUser = { username, isSharer ->
+                                                requestBlock(BlockRequest.User(username)) {
+                                                    if (isSharer) currentScreen = sharedDetailReturnScreen
+                                                    else communityViewModel.loadDetail(sharedRouteId)
+                                                }
+                                            }
                                         )
                                     }
                                     "MyPage" -> if (!authViewModel.isLoggedIn) GuestMyPageScreen(
@@ -956,7 +1014,8 @@ fun RunTimeApp() {
                                         viewModel = blockedUsersViewModel,
                                         onBack = { currentScreen = "settings" },
                                         onOpenUser = ::openUser,
-                                        onUnblocked = { username -> onBlockChanged(username, false) }
+                                        onUnblocked = { username -> onBlockChanged(username, false) },
+                                        onAnonymousUnblocked = { boardViewModel.refresh() }
                                     )
                                     "linked_route" -> LinkedRouteScreen(
                                         viewModel = linkedRouteViewModel,
@@ -1034,6 +1093,14 @@ fun RunTimeApp() {
                 }
             }
 
+            pendingBlock?.let { block ->
+                BlockConfirmDialog(
+                    request = block.request,
+                    onDismiss = { pendingBlock = null },
+                    onConfirm = { confirmBlock(block) }
+                )
+            }
+
             loginPrompt?.let { reason ->
                 LoginPromptDialog(
                     message = when (reason) {
@@ -1044,6 +1111,7 @@ fun RunTimeApp() {
                         LOGIN_PROMPT_GROUP, LOGIN_PROMPT_GROUP_DETAIL, LOGIN_PROMPT_GROUP_SHARED -> R.string.login_prompt_group
                         LOGIN_PROMPT_BOARD, LOGIN_PROMPT_POST -> R.string.login_prompt_board
                         LOGIN_PROMPT_FOLLOW -> R.string.login_prompt_follow
+                        LOGIN_PROMPT_BLOCK -> R.string.login_prompt_block
                         else -> R.string.login_prompt_trial_used
                     },
                     onLogIn = {
@@ -1056,6 +1124,7 @@ fun RunTimeApp() {
                             LOGIN_PROMPT_GROUP, LOGIN_PROMPT_BOARD -> openAuth("login", returnTo = "community", save = false)
                             LOGIN_PROMPT_POST -> openAuth("login", returnTo = "post_detail", save = false)
                             LOGIN_PROMPT_FOLLOW -> openAuth("login", returnTo = "user_profile", save = false)
+                            LOGIN_PROMPT_BLOCK -> openAuth("login", returnTo = blockLoginReturn, save = false)
                             LOGIN_PROMPT_GROUP_DETAIL -> openAuth("login", returnTo = "group_detail", save = false)
                             else -> openAuth("login", returnTo = "route_input", save = false)
                         }
@@ -1128,6 +1197,9 @@ private const val LOGIN_PROMPT_BOARD = "board"
 private const val LOGIN_PROMPT_POST = "post"
 private const val LOGIN_PROMPT_SHARE_ROUTE = "share_route"
 private const val LOGIN_PROMPT_FOLLOW = "follow"
+private const val LOGIN_PROMPT_BLOCK = "block"
+
+private class PendingBlock(val request: BlockRequest, val onBlocked: () -> Unit)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

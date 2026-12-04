@@ -1,5 +1,6 @@
 from api.models import (
     ActivityLog,
+    AnonymousBlock,
     Block,
     Comment,
     Follow,
@@ -127,14 +128,16 @@ class BlockInteractionTests(SocialTestBase):
         self.assertIsNotNone(notify(self.me, "follow", actor=self.other, sender=lambda n: None))
         self.assertEqual(Notification.objects.filter(recipient=self.me).count(), 1)
 
-    def test_anonymous_comments_from_blocked_users_do_not_notify(self):
+    def test_named_comments_from_blocked_users_do_not_notify_but_anonymous_ones_do(self):
         post = Post.objects.create(author=self.me, title="Mine", body="b")
         self.log_in(self.star)
 
-        response = self.client.post(f"/api/v1/board/posts/{post.id}/comments/", {"body": "hi"}, format="json")
-
-        self.assertEqual(response.status_code, 201)
+        named = self.client.post(f"/api/v1/board/posts/{post.id}/comments/", {"body": "hi", "anonymous": False}, format="json")
+        self.assertEqual(named.status_code, 201)
         self.assertFalse(Notification.objects.filter(recipient=self.me).exists())
+
+        self.client.post(f"/api/v1/board/posts/{post.id}/comments/", {"body": "hi"}, format="json")
+        self.assertEqual(Notification.objects.filter(recipient=self.me).count(), 1)
 
 
 class BlockedContentTests(SocialTestBase):
@@ -142,10 +145,12 @@ class BlockedContentTests(SocialTestBase):
         super().setUp()
         Block.objects.create(blocker=self.me, blocked=self.star)
 
-    def test_board_hides_posts_and_comments_from_blocked_users(self):
-        hidden = Post.objects.create(author=self.star, title="Hidden", body="b", anonymous=True)
+    def test_board_hides_only_named_posts_and_comments_from_blocked_users(self):
+        hidden = Post.objects.create(author=self.star, title="Hidden", body="b", anonymous=False)
+        Post.objects.create(author=self.star, title="Anonymous", body="b", anonymous=True)
         post = Post.objects.create(author=self.other, title="Visible", body="b")
-        Comment.objects.create(post=post, author=self.star, body="blocked comment")
+        Comment.objects.create(post=post, author=self.star, body="blocked comment", anonymous=False)
+        Comment.objects.create(post=post, author=self.star, body="anonymous comment", anonymous=True)
         Comment.objects.create(post=post, author=self.other, body="ok comment")
         self.log_in(self.me)
 
@@ -153,10 +158,10 @@ class BlockedContentTests(SocialTestBase):
         detail = self.client.get(f"/api/v1/board/posts/{post.id}/").data["data"]
         comments = self.client.get(f"/api/v1/board/posts/{post.id}/comments/").data["data"]
 
-        self.assertEqual([(p["title"], p["comment_count"]) for p in posts], [("Visible", 1)])
-        self.assertEqual(detail["comment_count"], 1)
-        self.assertEqual([c["body"] for c in detail["comments"]], ["ok comment"])
-        self.assertEqual([c["body"] for c in comments], ["ok comment"])
+        self.assertEqual([(p["title"], p["comment_count"]) for p in posts], [("Visible", 2), ("Anonymous", 0)])
+        self.assertEqual(detail["comment_count"], 2)
+        self.assertEqual([c["body"] for c in detail["comments"]], ["anonymous comment", "ok comment"])
+        self.assertEqual([c["body"] for c in comments], ["anonymous comment", "ok comment"])
         self.assertEqual(self.client.get(f"/api/v1/board/posts/{hidden.id}/").status_code, 404)
 
     def test_blocked_user_still_sees_the_blockers_posts(self):
@@ -194,3 +199,87 @@ class BlockedContentTests(SocialTestBase):
 
         self.assertEqual([r["title"] for r in routes], ["Other route"])
         self.assertEqual([r["comment"] for r in reviews], ["good"])
+
+
+class AnonymousBlockTests(SocialTestBase):
+    def setUp(self):
+        super().setUp()
+        self.anonymous_post = Post.objects.create(author=self.star, title="Anon rant", body="b", anonymous=True)
+        self.named_post = Post.objects.create(author=self.star, title="Named post", body="b", anonymous=False)
+        self.thread = Post.objects.create(author=self.other, title="Thread", body="b")
+        self.anonymous_comment = Comment.objects.create(post=self.thread, author=self.star, body="anon reply", anonymous=True)
+        Comment.objects.create(post=self.thread, author=self.star, body="named reply", anonymous=False)
+
+    def block_post_author(self, post):
+        return self.client.post(f"/api/v1/board/posts/{post.id}/block_author/")
+
+    def test_blocking_an_anonymous_author_hides_only_their_anonymous_writing(self):
+        self.log_in(self.me)
+
+        response = self.block_post_author(self.anonymous_post)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data, {"status": "success"})
+        posts = self.client.get("/api/v1/board/posts/").data["data"]
+        comments = self.client.get(f"/api/v1/board/posts/{self.thread.id}/comments/").data["data"]
+        self.assertEqual([(p["title"], p["comment_count"]) for p in posts], [("Thread", 1), ("Named post", 0)])
+        self.assertEqual([c["body"] for c in comments], ["named reply"])
+        self.assertEqual(self.client.get(f"/api/v1/board/posts/{self.anonymous_post.id}/").status_code, 404)
+        self.assertFalse(Block.objects.exists())
+
+    def test_anonymous_block_does_not_touch_named_activity(self):
+        self.share(self.star, "Star route")
+        self.log_in(self.me)
+        self.block_post_author(self.anonymous_post)
+
+        profile = self.client.get("/api/v1/users/star/profile/").data["data"]
+        routes = self.client.get("/api/v1/community/routes/").data["data"]
+
+        self.assertFalse(profile["is_blocked"])
+        self.assertEqual([p["title"] for p in profile["posts"]], ["Named post"])
+        self.assertEqual([r["title"] for r in routes], ["Star route"])
+        self.assertEqual(self.client.post("/api/v1/users/star/follow/").status_code, 200)
+
+    def test_an_anonymous_comment_author_can_be_blocked(self):
+        self.log_in(self.me)
+
+        response = self.client.post(f"/api/v1/board/comments/{self.anonymous_comment.id}/block_author/")
+
+        self.assertEqual(response.status_code, 200)
+        block = AnonymousBlock.objects.get()
+        self.assertEqual((block.blocker, block.blocked, block.source_title), (self.me, self.star, "Thread"))
+
+    def test_named_writing_and_your_own_cannot_be_blocked_here(self):
+        self.assertEqual(self.block_post_author(self.anonymous_post).status_code, 401)
+        self.log_in(self.me)
+        self.assertEqual(self.block_post_author(self.named_post).status_code, 400)
+        self.log_in(self.star)
+        self.assertEqual(self.block_post_author(self.anonymous_post).status_code, 400)
+        self.assertFalse(AnonymousBlock.objects.exists())
+
+    def test_list_never_reveals_who_was_blocked_and_unblocking_restores_posts(self):
+        self.log_in(self.me)
+        self.block_post_author(self.anonymous_post)
+
+        listed = self.client.get("/api/v1/users/my_profile/anonymous_blocks/").data["data"]
+
+        self.assertEqual(len(listed), 1)
+        self.assertEqual(set(listed[0]), {"id", "source_title", "blocked_at"})
+        self.assertEqual(listed[0]["source_title"], "Anon rant")
+        self.log_in(self.other)
+        self.assertEqual(self.client.delete(f"/api/v1/users/my_profile/anonymous_blocks/{listed[0]['id']}/").status_code, 404)
+        self.log_in(self.me)
+        remaining = self.client.delete(f"/api/v1/users/my_profile/anonymous_blocks/{listed[0]['id']}/").data["data"]
+        self.assertEqual(remaining, [])
+        self.assertEqual(self.client.get(f"/api/v1/board/posts/{self.anonymous_post.id}/").status_code, 200)
+
+    def test_anonymous_comments_from_anonymously_blocked_users_do_not_notify(self):
+        AnonymousBlock.objects.create(blocker=self.me, blocked=self.star)
+        post = Post.objects.create(author=self.me, title="Mine", body="b")
+        self.log_in(self.star)
+
+        self.client.post(f"/api/v1/board/posts/{post.id}/comments/", {"body": "hi"}, format="json")
+        self.assertFalse(Notification.objects.filter(recipient=self.me).exists())
+
+        self.client.post(f"/api/v1/board/posts/{post.id}/comments/", {"body": "hi", "anonymous": False}, format="json")
+        self.assertEqual(Notification.objects.filter(recipient=self.me).count(), 1)

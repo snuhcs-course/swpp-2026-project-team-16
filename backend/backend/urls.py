@@ -24,6 +24,8 @@ urlpatterns = [
     path("api/v1/users/my_profile/running_style/", coach.running_style, name="running_style"),
     path("api/v1/users/my_profile/notification_settings/", notifications.notification_settings, name="notification_settings"),
     path("api/v1/users/my_profile/blocks/", social.my_blocks, name="my_blocks"),
+    path("api/v1/users/my_profile/anonymous_blocks/", social.my_anonymous_blocks, name="my_anonymous_blocks"),
+    path("api/v1/users/my_profile/anonymous_blocks/<int:block_id>/", social.anonymous_block_detail, name="anonymous_block_detail"),
     path("api/v1/notifications/", notifications.notifications_list, name="notifications_list"),
     path("api/v1/notifications/read/", notifications.notifications_read, name="notifications_read"),
     path("api/v1/devices/", notifications.devices, name="devices"),
@@ -76,6 +78,8 @@ urlpatterns = [
     path("api/v1/board/posts/<int:post_id>/comments/", board.post_comments, name="post_comments"),
     path("api/v1/board/comments/<int:comment_id>/", board.comment_detail, name="comment_detail"),
     path("api/v1/board/comments/<int:comment_id>/report/", board.comment_report, name="comment_report"),
+    path("api/v1/board/posts/<int:post_id>/block_author/", board.post_block_author, name="post_block_author"),
+    path("api/v1/board/comments/<int:comment_id>/block_author/", board.comment_block_author, name="comment_block_author"),
 
     path("api/v1/weather/", weather.weather_briefing, name="weather_briefing"),
     path("api/v1/challenges/", challenges.challenges, name="challenges"),

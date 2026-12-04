@@ -5,12 +5,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.runtime.data.remote.AnonymousBlock
 import com.example.runtime.data.remote.BlockedUser
 import com.example.runtime.data.repository.SocialRepository
 import com.example.runtime.ui.common.UiText
 import com.example.runtime.ui.common.toUiText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 class BlockedUsersViewModel(
@@ -23,6 +26,10 @@ class BlockedUsersViewModel(
         private set
     var unblocking by mutableStateOf<Set<String>>(emptySet())
         private set
+    var anonymousBlocks by mutableStateOf<List<AnonymousBlock>>(emptyList())
+        private set
+    var unblockingAnonymous by mutableStateOf<Set<Int>>(emptySet())
+        private set
 
     private var loadJob: Job? = null
 
@@ -31,7 +38,13 @@ class BlockedUsersViewModel(
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             try {
-                users = repository.blockedUsers()
+                val (named, anonymous) = coroutineScope {
+                    val named = async { repository.blockedUsers() }
+                    val anonymous = async { repository.anonymousBlocks() }
+                    named.await() to anonymous.await()
+                }
+                anonymousBlocks = anonymous
+                users = named
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -59,10 +72,30 @@ class BlockedUsersViewModel(
         }
     }
 
+    fun unblockAnonymous(blockId: Int, onUnblocked: () -> Unit = {}) {
+        if (blockId in unblockingAnonymous) return
+        unblockingAnonymous = unblockingAnonymous + blockId
+        error = null
+        viewModelScope.launch {
+            try {
+                anonymousBlocks = repository.unblockAnonymous(blockId)
+                onUnblocked()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                error = e.toUiText()
+            } finally {
+                unblockingAnonymous = unblockingAnonymous - blockId
+            }
+        }
+    }
+
     fun reset() {
         loadJob?.cancel()
         users = null
         error = null
         unblocking = emptySet()
+        anonymousBlocks = emptyList()
+        unblockingAnonymous = emptySet()
     }
 }
