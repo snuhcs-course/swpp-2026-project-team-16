@@ -5,14 +5,13 @@
     <string name="nav_my_page">My Page</string>
     <string name="splash_tagline">Running routes made for you</string>
 
-    <string name="label_name">Username:</string>
-    <string name="label_email">Email:</string>
-    <string name="label_password">Password:</string>
+    <string name="label_email">Email</string>
+    <string name="label_password">Password</string>
     <string name="action_log_in">Log-in</string>
     <string name="action_sign_up">Sign up</string>
     <string name="switch_to_sign_up">Create an account</string>
     <string name="switch_to_log_in">Already have an account? Log-in</string>
-    <string name="label_password_confirm">Confirm password:</string>
+    <string name="label_password_confirm">Confirm password</string>
     <string name="show_password">Show password</string>
     <string name="hide_password">Hide password</string>
     <string name="or">or</string>
@@ -47,8 +46,8 @@
     <string name="action_send_code">Send code</string>
     <string name="reset_password_code_hint">If an account uses %1$s, we sent a 6-digit code to it. The code expires in 10 minutes.</string>
     <string name="label_reset_code">6-digit code:</string>
-    <string name="label_new_password">New password:</string>
-    <string name="label_new_password_confirm">Confirm new password:</string>
+    <string name="label_new_password">New password</string>
+    <string name="label_new_password_confirm">Confirm new password</string>
     <string name="action_change_password">Change password</string>
     <string name="action_resend_code">Send a new code</string>
     <string name="action_use_other_email">Use a different email</string>
@@ -785,4 +784,14 @@
     <string name="challenge_quests">Lifetime quests</string>
     <string name="challenge_quests_done">%1$d / %2$d done</string>
     <string name="challenge_quest_reward">Done on %2$s, earned %1$s</string>
+    <string name="label_username">Username</string>
+    <string name="username_hint">You use this to log in.</string>
+    <string name="error_username_required">Enter a username.</string>
+    <string name="password_hint">At least 8 characters.</string>
+    <string name="signup_step_profile">Profile</string>
+    <string name="signup_step_account">Account</string>
+    <string name="signup_step_label">%1$d. %2$s</string>
+    <string name="signup_previous_step">Back to previous step</string>
+    <string name="name_available">Available</string>
+    <string name="name_taken">Already taken</string>
 </resources>

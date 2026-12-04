@@ -32,7 +32,7 @@ fun LoginScreen(
     BackHandler(onBack = ::leave)
 
     AuthLayout(title = stringResource(R.string.title_log_in)) {
-        AuthTextField(value = name, onValueChange = { name = it }, label = stringResource(R.string.label_name))
+        AuthTextField(value = name, onValueChange = { name = it }, label = stringResource(R.string.label_username))
         Spacer(modifier = Modifier.height(Spacing.m))
         PasswordField(value = password, onValueChange = { password = it }, label = stringResource(R.string.label_password))
         TextButton(

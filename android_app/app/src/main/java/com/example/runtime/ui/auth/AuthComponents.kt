@@ -84,12 +84,18 @@ fun AuthTextField(
     onValueChange: (String) -> Unit,
     label: String,
     keyboardType: KeyboardType = KeyboardType.Text,
+    isError: Boolean = false,
+    supportingText: String? = null,
+    trailingIcon: (@Composable () -> Unit)? = null,
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
         singleLine = true,
+        isError = isError,
+        supportingText = supportingText?.let { { Text(it) } },
+        trailingIcon = trailingIcon,
         shape = MaterialTheme.shapes.medium,
         keyboardOptions = doneKeyboardOptions(keyboardType),
         keyboardActions = hideKeyboardActions(),
