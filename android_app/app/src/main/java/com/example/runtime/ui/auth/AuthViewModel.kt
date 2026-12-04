@@ -42,35 +42,37 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { guestTrialStorage.markTrialUsed() }
     }
 
-    fun login(username: String, password: String, onSuccess: () -> Unit) {
-        if (username.isBlank() || password.isEmpty()) {
-            uiState = AuthUiState(error = UiText.Resource(R.string.error_username_password_required))
+    fun login(email: String, password: String, onSuccess: () -> Unit) {
+        if (email.isBlank() || password.isEmpty()) {
+            uiState = AuthUiState(error = UiText.Resource(R.string.error_email_password_required))
             return
         }
-        authenticate(onSuccess) { repository.login(username.trim(), password) }
+        authenticate(onSuccess) { repository.login(email.trim(), password) }
+    }
+
+    fun checkAccount(email: String, password: String, passwordConfirm: String): Boolean {
+        val error = accountError(email, password, passwordConfirm)
+        uiState = AuthUiState(error = error?.let { UiText.Resource(it) })
+        return error == null
     }
 
     fun register(
-        username: String,
         email: String,
         password: String,
         passwordConfirm: String,
         onSuccess: () -> Unit,
         displayName: String = "",
     ) {
-        val error = when {
-            username.isBlank() || email.isBlank() || password.isEmpty() || passwordConfirm.isEmpty() ->
-                R.string.error_all_fields_required
-            !Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() -> R.string.error_email_invalid
-            password.length < MIN_PASSWORD_LENGTH -> R.string.error_password_short
-            password != passwordConfirm -> R.string.error_password_mismatch
-            else -> null
-        }
-        if (error != null) {
-            uiState = AuthUiState(error = UiText.Resource(error))
-            return
-        }
-        authenticate(onSuccess) { repository.register(username.trim(), email.trim(), password, displayName.trim()) }
+        if (!checkAccount(email, password, passwordConfirm)) return
+        authenticate(onSuccess) { repository.register(email.trim(), password, displayName.trim()) }
+    }
+
+    private fun accountError(email: String, password: String, passwordConfirm: String): Int? = when {
+        email.isBlank() || password.isEmpty() || passwordConfirm.isEmpty() -> R.string.error_all_fields_required
+        !Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() -> R.string.error_email_invalid
+        password.length < MIN_PASSWORD_LENGTH -> R.string.error_password_short
+        password != passwordConfirm -> R.string.error_password_mismatch
+        else -> null
     }
 
     fun googleLogin(idToken: String, onSuccess: () -> Unit) {

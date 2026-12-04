@@ -17,51 +17,31 @@ class SignUpViewModel(
     private val repository: NameAvailabilityRepository = NameAvailabilityRepository(),
 ) : ViewModel() {
 
-    var usernameStatus by mutableStateOf(NameStatus.Idle)
+    var nicknameStatus by mutableStateOf(NameStatus.Idle)
         private set
 
-    private var rawNicknameStatus by mutableStateOf(NameStatus.Idle)
+    private var checked: String? = null
+    private var job: Job? = null
 
-    private val usernameCheck = NameCheck(repository::isUsernameAvailable) { usernameStatus = it }
-    private val nicknameCheck = NameCheck(repository::isNicknameAvailable) { rawNicknameStatus = it }
-
-    fun checkUsername(username: String) = usernameCheck.update(username)
-
-    fun checkNickname(nickname: String) = nicknameCheck.update(nickname)
-
-    fun nicknameStatus(username: String, nickname: String): NameStatus {
-        val name = nickname.trim()
-        return if (name.isNotEmpty() && name.equals(username.trim(), ignoreCase = true)) usernameStatus else rawNicknameStatus
-    }
-
-    private inner class NameCheck(
-        private val lookup: suspend (String) -> Boolean,
-        private val publish: (NameStatus) -> Unit,
-    ) {
-        private var checked: String? = null
-        private var job: Job? = null
-
-        fun update(raw: String) {
-            val name = raw.trim()
-            if (name == checked) return
-            checked = name
-            job?.cancel()
-            if (name.isEmpty()) {
-                publish(NameStatus.Idle)
-                return
-            }
-            publish(NameStatus.Checking)
-            job = viewModelScope.launch {
-                delay(CHECK_DELAY_MS)
-                val status = try {
-                    if (lookup(name)) NameStatus.Available else NameStatus.Taken
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    checked = null
-                    NameStatus.Idle
-                }
-                publish(status)
+    fun checkNickname(raw: String) {
+        val name = raw.trim()
+        if (name == checked) return
+        checked = name
+        job?.cancel()
+        if (name.isEmpty()) {
+            nicknameStatus = NameStatus.Idle
+            return
+        }
+        nicknameStatus = NameStatus.Checking
+        job = viewModelScope.launch {
+            delay(CHECK_DELAY_MS)
+            nicknameStatus = try {
+                if (repository.isNicknameAvailable(name)) NameStatus.Available else NameStatus.Taken
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                checked = null
+                NameStatus.Idle
             }
         }
     }

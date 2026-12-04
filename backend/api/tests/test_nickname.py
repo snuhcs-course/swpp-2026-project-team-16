@@ -22,14 +22,14 @@ class NicknameTests(APITestCase):
         self.client.credentials(HTTP_AUTHORIZATION=f"Token {Token.objects.get_or_create(user=user)[0].key}")
 
     def register(self, **extra):
-        body = {"username": "carol", "email": "c@test.com", "password": "password123", **extra}
+        body = {"email": "c@test.com", "password": "password123", **extra}
         return self.client.post(REGISTER_URL, body, format="json")
 
     def test_sign_up_with_a_nickname(self):
         response = self.register(display_name="  Dawn Runner ")
 
         self.assertEqual(response.status_code, 201)
-        self.assertEqual(Profile.objects.get(user__username="carol").display_name, "Dawn Runner")
+        self.assertEqual(Profile.objects.get(user__email="c@test.com").display_name, "Dawn Runner")
 
     def test_sign_up_without_a_nickname_still_works(self):
         self.assertEqual(self.register().status_code, 201)
@@ -39,15 +39,7 @@ class NicknameTests(APITestCase):
             response = self.register(display_name=name)
             self.assertEqual(response.status_code, 400)
             self.assertEqual(response.data["message"], "This nickname is already taken.")
-        self.assertFalse(get_user_model().objects.filter(username="carol").exists())
-
-    def test_username_cannot_copy_someone_elses_nickname(self):
-        response = self.client.post(REGISTER_URL, {"username": "Runner Kim", "email": "x@test.com", "password": "password123"}, format="json")
-
-        self.assertEqual(response.status_code, 400)
-
-    def test_nickname_can_match_your_own_username(self):
-        self.assertEqual(self.register(display_name="Carol").status_code, 201)
+        self.assertFalse(get_user_model().objects.filter(email="c@test.com").exists())
 
     def test_editing_profile_rejects_taken_nicknames_but_keeps_your_own(self):
         self.log_in(self.bob)
@@ -84,17 +76,12 @@ class NameAvailabilityTests(APITestCase):
         self.assertFalse(self.available(nickname="ALICE"))
         self.assertTrue(self.available(nickname="Dawn Runner"))
 
-    def test_usernames_follow_the_sign_up_rule(self):
-        self.assertFalse(self.available(username="alice"))
-        self.assertFalse(self.available(username="RUNNER KIM"))
-        self.assertTrue(self.available(username="carol"))
-
     def test_your_own_nickname_is_available_to_you(self):
         self.client.credentials(HTTP_AUTHORIZATION=f"Token {Token.objects.get_or_create(user=self.alice)[0].key}")
         self.assertTrue(self.available(nickname="Runner Kim"))
 
-    def test_needs_exactly_one_non_blank_name(self):
+    def test_needs_a_non_blank_nickname(self):
         self.assertEqual(self.client.get(AVAILABILITY_URL).status_code, 400)
-        self.assertEqual(self.client.get(AVAILABILITY_URL, {"username": "a", "nickname": "b"}).status_code, 400)
+        self.assertEqual(self.client.get(AVAILABILITY_URL, {"username": "a"}).status_code, 400)
         self.assertEqual(self.client.get(AVAILABILITY_URL, {"nickname": "   "}).status_code, 400)
         self.assertEqual(self.client.get(AVAILABILITY_URL, {"nickname": "x" * 31}).status_code, 400)

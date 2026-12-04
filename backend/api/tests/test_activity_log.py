@@ -37,12 +37,12 @@ class ActivityLogTests(APITestCase):
     def test_sign_up_and_log_in_are_logged(self):
         self.client.post(
             "/api/v1/auth/register/",
-            {"username": "new", "email": "new@example.com", "password": "pass-1234"},
+            {"email": "new@example.com", "password": "pass-1234"},
             format="json",
         )
-        self.client.post("/api/v1/auth/login/", {"username": "new", "password": "pass-1234"}, format="json")
+        self.client.post("/api/v1/auth/login/", {"email": "new@example.com", "password": "pass-1234"}, format="json")
 
-        new_user = get_user_model().objects.get(username="new")
+        new_user = get_user_model().objects.get(email="new@example.com")
         self.assertEqual(actions(new_user), ["signed_up", "logged_in"])
 
     @mock.patch("api.views.generate_route.create_routes", return_value=[FakeRoute()])

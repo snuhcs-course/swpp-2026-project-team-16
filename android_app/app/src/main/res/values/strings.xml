@@ -165,11 +165,9 @@
     <string name="error_empty_response">Empty response from server.</string>
     <string name="error_all_fields_required">All fields are required.</string>
     <string name="error_auth_required">Please log in again.</string>
-    <string name="error_invalid_credentials">Invalid username or password.</string>
+    <string name="error_invalid_credentials">Invalid email or password.</string>
     <string name="error_route_not_found">Route not found.</string>
     <string name="error_temporary_route_not_found">Temporary route not found.</string>
-    <string name="error_username_exists">Username already exists.</string>
-    <string name="error_username_password_required">Username and password are required.</string>
 
     <string name="route_option_recommended">Recommended</string>
     <string name="route_option_climb">↑ %1$dm</string>
@@ -729,7 +727,7 @@
     <string name="report_rate_hint">Your rating tunes the community "For you" order to your taste.</string>
     <string name="report_rate_saved">Rating saved. It will shape your next recommendations.</string>
     <string name="label_nickname_optional">Nickname (optional)</string>
-    <string name="nickname_hint">Must be different from everyone else\'s. If empty, your username is shown.</string>
+    <string name="nickname_hint">Must be different from everyone else\'s. If empty, an automatically made name is shown.</string>
     <string name="error_nickname_taken">That nickname is already taken.</string>
     <string name="guidance_free">Free run</string>
     <string name="guidance_route">Route</string>
@@ -784,9 +782,6 @@
     <string name="challenge_quests">Lifetime quests</string>
     <string name="challenge_quests_done">%1$d / %2$d done</string>
     <string name="challenge_quest_reward">Done on %2$s, earned %1$s</string>
-    <string name="label_username">Username</string>
-    <string name="username_hint">You use this to log in.</string>
-    <string name="error_username_required">Enter a username.</string>
     <string name="password_hint">At least 8 characters.</string>
     <string name="signup_step_profile">Profile</string>
     <string name="signup_step_account">Account</string>
@@ -794,4 +789,10 @@
     <string name="signup_previous_step">Back to previous step</string>
     <string name="name_available">Available</string>
     <string name="name_taken">Already taken</string>
+    <string name="error_email_password_required">Email and password are required.</string>
+    <string name="settings_change_password">Change password</string>
+    <string name="settings_set_password">Set a password</string>
+    <string name="label_current_password">Current password</string>
+    <string name="password_changed_message">Your password was changed.</string>
+    <string name="password_set_message">Your password was set. You can now log in with your email too.</string>
 </resources>

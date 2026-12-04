@@ -30,74 +30,58 @@ class SignUpViewModelTest {
         advanceTimeBy(SignUpViewModel.CHECK_DELAY_MS / 2)
         viewModel.checkNickname(" Runner ")
 
-        assertEquals(NameStatus.Checking, viewModel.nicknameStatus("", "Runner"))
+        assertEquals(NameStatus.Checking, viewModel.nicknameStatus)
         advanceUntilIdle()
 
-        assertEquals(listOf("nickname:Runner"), api.requests)
-        assertEquals(NameStatus.Available, viewModel.nicknameStatus("", "Runner"))
+        assertEquals(listOf("Runner"), api.requests)
+        assertEquals(NameStatus.Available, viewModel.nicknameStatus)
     }
 
     @Test
-    fun takenNamesAreReported() = runTest(mainDispatcherRule.dispatcher) {
+    fun takenNicknamesAreReported() = runTest(mainDispatcherRule.dispatcher) {
         api.taken += "alice"
 
-        viewModel.checkUsername("alice")
+        viewModel.checkNickname("Alice")
         advanceUntilIdle()
 
-        assertEquals(NameStatus.Taken, viewModel.usernameStatus)
-        assertEquals(listOf("username:alice"), api.requests)
+        assertEquals(NameStatus.Taken, viewModel.nicknameStatus)
     }
 
     @Test
-    fun blankNamesClearTheStatusWithoutAsking() = runTest(mainDispatcherRule.dispatcher) {
-        viewModel.checkUsername("bob")
+    fun blankNicknamesClearTheStatusWithoutAsking() = runTest(mainDispatcherRule.dispatcher) {
+        viewModel.checkNickname("bob")
         advanceUntilIdle()
-        viewModel.checkUsername("  ")
-        advanceUntilIdle()
-
-        assertEquals(NameStatus.Idle, viewModel.usernameStatus)
-        assertEquals(listOf("username:bob"), api.requests)
-    }
-
-    @Test
-    fun nicknameMatchingTheUsernameFollowsTheUsernameStatus() = runTest(mainDispatcherRule.dispatcher) {
-        api.takenNicknames += "carol"
-
-        viewModel.checkUsername("Carol")
-        viewModel.checkNickname("carol")
+        viewModel.checkNickname("  ")
         advanceUntilIdle()
 
-        assertEquals(NameStatus.Available, viewModel.nicknameStatus("Carol", "carol"))
-        assertEquals(NameStatus.Taken, viewModel.nicknameStatus("Dave", "carol"))
+        assertEquals(NameStatus.Idle, viewModel.nicknameStatus)
+        assertEquals(listOf("bob"), api.requests)
     }
 
     @Test
     fun failedChecksShowNothingAndRetryOnTheNextChange() = runTest(mainDispatcherRule.dispatcher) {
         api.failing = true
-        viewModel.checkUsername("erin")
+        viewModel.checkNickname("erin")
         advanceUntilIdle()
-        assertEquals(NameStatus.Idle, viewModel.usernameStatus)
+        assertEquals(NameStatus.Idle, viewModel.nicknameStatus)
 
         api.failing = false
-        viewModel.checkUsername("erin")
+        viewModel.checkNickname("erin")
         advanceUntilIdle()
 
-        assertEquals(NameStatus.Available, viewModel.usernameStatus)
+        assertEquals(NameStatus.Available, viewModel.nicknameStatus)
         assertEquals(2, api.requests.size)
     }
 
     private class NameApi : FakeApiService() {
         val requests = mutableListOf<String>()
         val taken = mutableSetOf<String>()
-        val takenNicknames = mutableSetOf<String>()
         var failing = false
 
-        override suspend fun nameAvailability(username: String?, nickname: String?): ApiResponse<NameAvailability> {
-            val name = username ?: nickname!!
-            requests += if (username != null) "username:$name" else "nickname:$name"
+        override suspend fun nameAvailability(nickname: String): ApiResponse<NameAvailability> {
+            requests += nickname
             if (failing) throw IOException("offline")
-            val blocked = if (nickname != null) taken + takenNicknames else taken
-            return ApiResponse(status = "success", data = NameAvailability(name.lowercase() !in blocked))
+            return ApiResponse(status = "success", data = NameAvailability(nickname.lowercase() !in taken))
         }
     }
 }

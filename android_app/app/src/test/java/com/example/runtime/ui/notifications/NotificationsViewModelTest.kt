@@ -2,6 +2,10 @@ package com.example.runtime.ui.notifications
 
 import com.example.runtime.data.remote.ApiResponse
 import com.example.runtime.data.remote.AppNotification
+import com.example.runtime.data.remote.ChangePasswordRequest
+import com.example.runtime.data.remote.ProfileData
+import com.example.runtime.R
+import com.example.runtime.ui.common.UiText
 import com.example.runtime.data.remote.DeleteAccountRequest
 import com.example.runtime.data.remote.NotificationPage
 import com.example.runtime.data.remote.ReadNotificationRequest
@@ -72,7 +76,49 @@ class NotificationsViewModelTest {
         assertEquals(DeleteAccountRequest("secret"), api.deletes.single())
     }
 
+    @Test
+    fun changePassword_sendsBothPasswords() {
+        var changed = false
+
+        viewModel.changePassword("old-password", "new-password", "new-password") { changed = true }
+
+        assertTrue(changed)
+        assertEquals(ChangePasswordRequest("old-password", "new-password"), api.passwordChanges.single())
+    }
+
+    @Test
+    fun changePassword_checksLengthAndConfirmationWithoutCallingTheServer() {
+        viewModel.changePassword("old-password", "short", "short") {}
+        assertEquals(UiText.Resource(R.string.error_password_short), viewModel.passwordError)
+
+        viewModel.changePassword("old-password", "new-password", "other-password") {}
+        assertEquals(UiText.Resource(R.string.error_password_mismatch), viewModel.passwordError)
+
+        assertTrue(api.passwordChanges.isEmpty())
+    }
+
+    @Test
+    fun changePassword_failureShowsTheErrorAndKeepsTheDialog() {
+        api.failPassword = true
+        var changed = false
+
+        viewModel.changePassword("wrong", "new-password", "new-password") { changed = true }
+
+        assertFalse(changed)
+        assertNotNull(viewModel.passwordError)
+        assertFalse(viewModel.isChangingPassword)
+    }
+
     private class NotificationApi : FakeApiService() {
+        var failPassword = false
+        val passwordChanges = mutableListOf<ChangePasswordRequest>()
+
+        override suspend fun changePassword(body: ChangePasswordRequest): ApiResponse<ProfileData> {
+            if (failPassword) throw IOException("offline")
+            passwordChanges += body
+            return ApiResponse(status = "success", data = ProfileData(username = "runner", email = "r@test.com"))
+        }
+
         var failUpdate = false
         val reads = mutableListOf<ReadNotificationRequest>()
         val updates = mutableListOf<Map<String, Boolean>>()
