@@ -191,6 +191,18 @@ interface ApiService {
     @GET("api/v1/users/my_profile/blocks/")
     suspend fun blockedUsers(): ApiResponse<List<BlockedUser>>
 
+    @GET("api/v1/users/my_profile/anonymous_blocks/")
+    suspend fun anonymousBlocks(): ApiResponse<List<AnonymousBlock>>
+
+    @DELETE("api/v1/users/my_profile/anonymous_blocks/{blockId}/")
+    suspend fun unblockAnonymous(@Path("blockId") blockId: Int): ApiResponse<List<AnonymousBlock>>
+
+    @POST("api/v1/board/posts/{postId}/block_author/")
+    suspend fun blockPostAuthor(@Path("postId") postId: Int): ApiResponse<Unit>
+
+    @POST("api/v1/board/comments/{commentId}/block_author/")
+    suspend fun blockCommentAuthor(@Path("commentId") commentId: Int): ApiResponse<Unit>
+
     @GET("api/v1/users/{username}/followers/")
     suspend fun followers(@Path("username") username: String): ApiResponse<List<FollowUser>>
 

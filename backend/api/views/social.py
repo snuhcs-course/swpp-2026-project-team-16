@@ -6,7 +6,7 @@ from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from api.models import Block, Follow, GroupInvite
+from api.models import AnonymousBlock, Block, Follow, GroupInvite
 from api.services.blocks import blocked_between, has_blocked
 from api.services.language import request_language
 from api.services.notifications import notify
@@ -206,3 +206,29 @@ def my_blocks(request):
         for block in blocks
     ]
     return Response({"status": "success", "data": data}, status=status.HTTP_200_OK)
+
+
+def _anonymous_blocks(user):
+    data = [
+        {"id": block.id, "source_title": block.source_title, "blocked_at": block.created_at}
+        for block in AnonymousBlock.objects.filter(blocker=user)
+    ]
+    return Response({"status": "success", "data": data}, status=status.HTTP_200_OK)
+
+
+@api_view(["GET"])
+def my_anonymous_blocks(request):
+    if not request.user.is_authenticated:
+        return _auth_required()
+    return _anonymous_blocks(request.user)
+
+
+@api_view(["DELETE"])
+def anonymous_block_detail(request, block_id):
+    if not request.user.is_authenticated:
+        return _auth_required()
+    deleted, _ = AnonymousBlock.objects.filter(id=block_id, blocker=request.user).delete()
+    if not deleted:
+        return _error("Block not found.", status.HTTP_404_NOT_FOUND)
+    log_activity(request.user, "anonymous_unblocked")
+    return _anonymous_blocks(request.user)

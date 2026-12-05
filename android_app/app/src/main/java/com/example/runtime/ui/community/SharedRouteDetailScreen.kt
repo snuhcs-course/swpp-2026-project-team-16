@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.runtime.R
+import com.example.runtime.ui.profile.BlockMenuButton
 import com.example.runtime.data.remote.SharedRoute
 import com.example.runtime.data.share.ShareLinks
 import com.example.runtime.ui.common.AccentButton
@@ -47,6 +48,7 @@ fun SharedRouteDetailScreen(
     onLogInToReview: () -> Unit,
     onCreateGroup: (SharedRoute) -> Unit,
     onOpenUser: (String) -> Unit = {},
+    onBlockUser: (username: String, isSharer: Boolean) -> Unit = { _, _ -> },
 ) {
     var showFullMap by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -111,6 +113,8 @@ fun SharedRouteDetailScreen(
                     IconButton(onClick = { showDeleteDialog = true }, enabled = !communityViewModel.isDeleting) {
                         Icon(painterResource(R.drawable.ic_delete), contentDescription = stringResource(R.string.action_unshare))
                     }
+                } else {
+                    BlockMenuButton(stringResource(R.string.action_block_sharer)) { onBlockUser(route.sharedBy, true) }
                 }
             }
         }
@@ -233,6 +237,7 @@ fun SharedRouteDetailScreen(
                     review = review,
                     onEdit = { showReviewDialog = true },
                     onDelete = { deletingReviewId = review.id },
+                    onBlock = if (review.isMine) null else ({ onBlockUser(review.author, false) }),
                     modifier = Modifier.padding(top = if (index == 0) Spacing.s else 0.dp)
                 )
             }

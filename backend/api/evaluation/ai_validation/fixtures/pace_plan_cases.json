@@ -1,0 +1,2457 @@
+[
+  {
+    "case_id": "PP-01-1",
+    "family_id": "PP-01",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 3000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "오늘은 3km로 달릴게. 마지막 1km는 5:30 페이스",
+    "expected": {
+      "distance_m": 3000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-01-2",
+    "family_id": "PP-01",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 3000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 거리는 3km로 정했어. 구간별로 마지막 1km는 5:30 페이스.",
+    "expected": {
+      "distance_m": 3000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-01-3",
+    "family_id": "PP-01",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 3000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "3km 코스를 만들고 싶어. 마지막 1km는 5:30 페이스.",
+    "expected": {
+      "distance_m": 3000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-01-4",
+    "family_id": "PP-01",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 3000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "전체 3km야. 마지막 1km는 5:30 페이스.",
+    "expected": {
+      "distance_m": 3000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-01-5",
+    "family_id": "PP-01",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 3000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "거리는 3km로 고정하고, 마지막 1km는 5:30 페이스.",
+    "expected": {
+      "distance_m": 3000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-02-1",
+    "family_id": "PP-02",
+    "category": "no_explicit_intervals",
+    "language": "ko",
+    "selected_distance_m": 4000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 4km로 달릴게. 오늘은 편하게 달리고 싶어",
+    "expected": {
+      "distance_m": 4000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": []
+    }
+  },
+  {
+    "case_id": "PP-02-2",
+    "family_id": "PP-02",
+    "category": "no_explicit_intervals",
+    "language": "ko",
+    "selected_distance_m": 4000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 4km로 달릴게. 구간을 나누지 말고 자연스럽게 뛰고 싶어",
+    "expected": {
+      "distance_m": 4000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": []
+    }
+  },
+  {
+    "case_id": "PP-02-3",
+    "family_id": "PP-02",
+    "category": "no_explicit_intervals",
+    "language": "ko",
+    "selected_distance_m": 4000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 4km로 달릴게. 일정한 리듬으로 부담 없이 달릴래",
+    "expected": {
+      "distance_m": 4000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": []
+    }
+  },
+  {
+    "case_id": "PP-02-4",
+    "family_id": "PP-02",
+    "category": "no_explicit_intervals",
+    "language": "ko",
+    "selected_distance_m": 4000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 4km로 달릴게. 속도를 따로 정하지 않고 컨디션에 맞춰 달릴게",
+    "expected": {
+      "distance_m": 4000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": []
+    }
+  },
+  {
+    "case_id": "PP-02-5",
+    "family_id": "PP-02",
+    "category": "no_explicit_intervals",
+    "language": "ko",
+    "selected_distance_m": 4000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 4km로 달릴게. 특별한 페이스 변화 없이 달리고 싶어",
+    "expected": {
+      "distance_m": 4000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": []
+    }
+  },
+  {
+    "case_id": "PP-03-1",
+    "family_id": "PP-03",
+    "category": "no_explicit_intervals",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 5km로 달릴게. 오늘은 편하게 달리고 싶어",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": []
+    }
+  },
+  {
+    "case_id": "PP-03-2",
+    "family_id": "PP-03",
+    "category": "no_explicit_intervals",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 5km로 달릴게. 구간을 나누지 말고 자연스럽게 뛰고 싶어",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": []
+    }
+  },
+  {
+    "case_id": "PP-03-3",
+    "family_id": "PP-03",
+    "category": "no_explicit_intervals",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 5km로 달릴게. 일정한 리듬으로 부담 없이 달릴래",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": []
+    }
+  },
+  {
+    "case_id": "PP-03-4",
+    "family_id": "PP-03",
+    "category": "no_explicit_intervals",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 5km로 달릴게. 속도를 따로 정하지 않고 컨디션에 맞춰 달릴게",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": []
+    }
+  },
+  {
+    "case_id": "PP-03-5",
+    "family_id": "PP-03",
+    "category": "no_explicit_intervals",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 5km로 달릴게. 특별한 페이스 변화 없이 달리고 싶어",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": []
+    }
+  },
+  {
+    "case_id": "PP-04-1",
+    "family_id": "PP-04",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 8000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "오늘은 8km로 달릴게. 처음 1km는 6:50 페이스",
+    "expected": {
+      "distance_m": 8000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 410
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-04-2",
+    "family_id": "PP-04",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 8000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 거리는 8km로 정했어. 구간별로 처음 1km는 6:50 페이스.",
+    "expected": {
+      "distance_m": 8000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 410
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-04-3",
+    "family_id": "PP-04",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 8000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "8km 코스를 만들고 싶어. 처음 1km는 6:50 페이스.",
+    "expected": {
+      "distance_m": 8000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 410
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-04-4",
+    "family_id": "PP-04",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 8000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "전체 8km야. 처음 1km는 6:50 페이스.",
+    "expected": {
+      "distance_m": 8000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 410
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-04-5",
+    "family_id": "PP-04",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 8000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "거리는 8km로 고정하고, 처음 1km는 6:50 페이스.",
+    "expected": {
+      "distance_m": 8000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 410
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-05-1",
+    "family_id": "PP-05",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "오늘은 5km로 달릴게. 2km부터 3km까지는 6:00 페이스",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 360
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-05-2",
+    "family_id": "PP-05",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 거리는 5km로 정했어. 구간별로 2km부터 3km까지는 6:00 페이스.",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 360
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-05-3",
+    "family_id": "PP-05",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "5km 코스를 만들고 싶어. 2km부터 3km까지는 6:00 페이스.",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 360
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-05-4",
+    "family_id": "PP-05",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "전체 5km야. 2km부터 3km까지는 6:00 페이스.",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 360
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-05-5",
+    "family_id": "PP-05",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "거리는 5km로 고정하고, 2km부터 3km까지는 6:00 페이스.",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 360
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-06-1",
+    "family_id": "PP-06",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 6000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "오늘은 6km로 달릴게. 3km부터 5km까지는 6:30 페이스",
+    "expected": {
+      "distance_m": 6000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 3000,
+          "end_m": 5000,
+          "pace_s": 390
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-06-2",
+    "family_id": "PP-06",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 6000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 거리는 6km로 정했어. 구간별로 3km부터 5km까지는 6:30 페이스.",
+    "expected": {
+      "distance_m": 6000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 3000,
+          "end_m": 5000,
+          "pace_s": 390
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-06-3",
+    "family_id": "PP-06",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 6000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "6km 코스를 만들고 싶어. 3km부터 5km까지는 6:30 페이스.",
+    "expected": {
+      "distance_m": 6000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 3000,
+          "end_m": 5000,
+          "pace_s": 390
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-06-4",
+    "family_id": "PP-06",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 6000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "전체 6km야. 3km부터 5km까지는 6:30 페이스.",
+    "expected": {
+      "distance_m": 6000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 3000,
+          "end_m": 5000,
+          "pace_s": 390
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-06-5",
+    "family_id": "PP-06",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 6000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "거리는 6km로 고정하고, 3km부터 5km까지는 6:30 페이스.",
+    "expected": {
+      "distance_m": 6000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 3000,
+          "end_m": 5000,
+          "pace_s": 390
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-07-1",
+    "family_id": "PP-07",
+    "category": "no_explicit_intervals",
+    "language": "ko",
+    "selected_distance_m": 10000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 10km로 달릴게. 오늘은 편하게 달리고 싶어",
+    "expected": {
+      "distance_m": 10000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": []
+    }
+  },
+  {
+    "case_id": "PP-07-2",
+    "family_id": "PP-07",
+    "category": "no_explicit_intervals",
+    "language": "ko",
+    "selected_distance_m": 10000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 10km로 달릴게. 구간을 나누지 말고 자연스럽게 뛰고 싶어",
+    "expected": {
+      "distance_m": 10000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": []
+    }
+  },
+  {
+    "case_id": "PP-07-3",
+    "family_id": "PP-07",
+    "category": "no_explicit_intervals",
+    "language": "ko",
+    "selected_distance_m": 10000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 10km로 달릴게. 일정한 리듬으로 부담 없이 달릴래",
+    "expected": {
+      "distance_m": 10000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": []
+    }
+  },
+  {
+    "case_id": "PP-07-4",
+    "family_id": "PP-07",
+    "category": "no_explicit_intervals",
+    "language": "ko",
+    "selected_distance_m": 10000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 10km로 달릴게. 속도를 따로 정하지 않고 컨디션에 맞춰 달릴게",
+    "expected": {
+      "distance_m": 10000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": []
+    }
+  },
+  {
+    "case_id": "PP-07-5",
+    "family_id": "PP-07",
+    "category": "no_explicit_intervals",
+    "language": "ko",
+    "selected_distance_m": 10000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 10km로 달릴게. 특별한 페이스 변화 없이 달리고 싶어",
+    "expected": {
+      "distance_m": 10000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": []
+    }
+  },
+  {
+    "case_id": "PP-08-1",
+    "family_id": "PP-08",
+    "category": "no_explicit_intervals",
+    "language": "ko",
+    "selected_distance_m": 4000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 4km로 달릴게. 오늘은 편하게 달리고 싶어",
+    "expected": {
+      "distance_m": 4000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": []
+    }
+  },
+  {
+    "case_id": "PP-08-2",
+    "family_id": "PP-08",
+    "category": "no_explicit_intervals",
+    "language": "ko",
+    "selected_distance_m": 4000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 4km로 달릴게. 구간을 나누지 말고 자연스럽게 뛰고 싶어",
+    "expected": {
+      "distance_m": 4000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": []
+    }
+  },
+  {
+    "case_id": "PP-08-3",
+    "family_id": "PP-08",
+    "category": "no_explicit_intervals",
+    "language": "ko",
+    "selected_distance_m": 4000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 4km로 달릴게. 일정한 리듬으로 부담 없이 달릴래",
+    "expected": {
+      "distance_m": 4000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": []
+    }
+  },
+  {
+    "case_id": "PP-08-4",
+    "family_id": "PP-08",
+    "category": "no_explicit_intervals",
+    "language": "ko",
+    "selected_distance_m": 4000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 4km로 달릴게. 속도를 따로 정하지 않고 컨디션에 맞춰 달릴게",
+    "expected": {
+      "distance_m": 4000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": []
+    }
+  },
+  {
+    "case_id": "PP-08-5",
+    "family_id": "PP-08",
+    "category": "no_explicit_intervals",
+    "language": "ko",
+    "selected_distance_m": 4000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 4km로 달릴게. 특별한 페이스 변화 없이 달리고 싶어",
+    "expected": {
+      "distance_m": 4000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": []
+    }
+  },
+  {
+    "case_id": "PP-09-1",
+    "family_id": "PP-09",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 3000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "오늘은 3km로 달릴게. 2km부터 마지막까지는 5:30 페이스",
+    "expected": {
+      "distance_m": 3000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-09-2",
+    "family_id": "PP-09",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 3000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 거리는 3km로 정했어. 구간별로 2km부터 마지막까지는 5:30 페이스.",
+    "expected": {
+      "distance_m": 3000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-09-3",
+    "family_id": "PP-09",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 3000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "3km 코스를 만들고 싶어. 2km부터 마지막까지는 5:30 페이스.",
+    "expected": {
+      "distance_m": 3000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-09-4",
+    "family_id": "PP-09",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 3000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "전체 3km야. 2km부터 마지막까지는 5:30 페이스.",
+    "expected": {
+      "distance_m": 3000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-09-5",
+    "family_id": "PP-09",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 3000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "거리는 3km로 고정하고, 2km부터 마지막까지는 5:30 페이스.",
+    "expected": {
+      "distance_m": 3000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-10-1",
+    "family_id": "PP-10",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "오늘은 5km로 달릴게. 마지막 500m는 5:20 페이스",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 4500,
+          "end_m": 5000,
+          "pace_s": 320
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-10-2",
+    "family_id": "PP-10",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 거리는 5km로 정했어. 구간별로 마지막 500m는 5:20 페이스.",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 4500,
+          "end_m": 5000,
+          "pace_s": 320
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-10-3",
+    "family_id": "PP-10",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "5km 코스를 만들고 싶어. 마지막 500m는 5:20 페이스.",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 4500,
+          "end_m": 5000,
+          "pace_s": 320
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-10-4",
+    "family_id": "PP-10",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "전체 5km야. 마지막 500m는 5:20 페이스.",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 4500,
+          "end_m": 5000,
+          "pace_s": 320
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-10-5",
+    "family_id": "PP-10",
+    "category": "single_section",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "거리는 5km로 고정하고, 마지막 500m는 5:20 페이스.",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 4500,
+          "end_m": 5000,
+          "pace_s": 320
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-11-1",
+    "family_id": "PP-11",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 3000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "오늘은 3km로 달릴게. 처음 1km는 6:30, 마지막 1km는 5:30 페이스",
+    "expected": {
+      "distance_m": 3000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-11-2",
+    "family_id": "PP-11",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 3000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 거리는 3km로 정했어. 구간별로 처음 1km는 6:30, 마지막 1km는 5:30 페이스.",
+    "expected": {
+      "distance_m": 3000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-11-3",
+    "family_id": "PP-11",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 3000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "3km 코스를 만들고 싶어. 처음 1km는 6:30, 마지막 1km는 5:30 페이스.",
+    "expected": {
+      "distance_m": 3000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-11-4",
+    "family_id": "PP-11",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 3000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "전체 3km야. 처음 1km는 6:30, 마지막 1km는 5:30 페이스.",
+    "expected": {
+      "distance_m": 3000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-11-5",
+    "family_id": "PP-11",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 3000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "거리는 3km로 고정하고, 처음 1km는 6:30, 마지막 1km는 5:30 페이스.",
+    "expected": {
+      "distance_m": 3000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-12-1",
+    "family_id": "PP-12",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "오늘은 5km로 달릴게. 처음 1km는 7:00, 1km부터 3km까지는 6:00 페이스",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 1000,
+          "end_m": 3000,
+          "pace_s": 360
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-12-2",
+    "family_id": "PP-12",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 거리는 5km로 정했어. 구간별로 처음 1km는 7:00, 1km부터 3km까지는 6:00 페이스.",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 1000,
+          "end_m": 3000,
+          "pace_s": 360
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-12-3",
+    "family_id": "PP-12",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "5km 코스를 만들고 싶어. 처음 1km는 7:00, 1km부터 3km까지는 6:00 페이스.",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 1000,
+          "end_m": 3000,
+          "pace_s": 360
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-12-4",
+    "family_id": "PP-12",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "전체 5km야. 처음 1km는 7:00, 1km부터 3km까지는 6:00 페이스.",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 1000,
+          "end_m": 3000,
+          "pace_s": 360
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-12-5",
+    "family_id": "PP-12",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "거리는 5km로 고정하고, 처음 1km는 7:00, 1km부터 3km까지는 6:00 페이스.",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 1000,
+          "end_m": 3000,
+          "pace_s": 360
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-13-1",
+    "family_id": "PP-13",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 4000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "오늘은 4km로 달릴게. 워밍업 첫 1km 7:00, 마지막 1km 5:30 페이스",
+    "expected": {
+      "distance_m": 4000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 3000,
+          "end_m": 4000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-13-2",
+    "family_id": "PP-13",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 4000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 거리는 4km로 정했어. 구간별로 워밍업 첫 1km 7:00, 마지막 1km 5:30 페이스.",
+    "expected": {
+      "distance_m": 4000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 3000,
+          "end_m": 4000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-13-3",
+    "family_id": "PP-13",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 4000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "4km 코스를 만들고 싶어. 워밍업 첫 1km 7:00, 마지막 1km 5:30 페이스.",
+    "expected": {
+      "distance_m": 4000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 3000,
+          "end_m": 4000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-13-4",
+    "family_id": "PP-13",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 4000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "전체 4km야. 워밍업 첫 1km 7:00, 마지막 1km 5:30 페이스.",
+    "expected": {
+      "distance_m": 4000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 3000,
+          "end_m": 4000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-13-5",
+    "family_id": "PP-13",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 4000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "거리는 4km로 고정하고, 워밍업 첫 1km 7:00, 마지막 1km 5:30 페이스.",
+    "expected": {
+      "distance_m": 4000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 3000,
+          "end_m": 4000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-14-1",
+    "family_id": "PP-14",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 6000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "오늘은 6km로 달릴게. 처음 2km 6:30, 다음 2km 6:00, 마지막 2km 5:30 페이스",
+    "expected": {
+      "distance_m": 6000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 2000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 2000,
+          "end_m": 4000,
+          "pace_s": 360
+        },
+        {
+          "start_m": 4000,
+          "end_m": 6000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-14-2",
+    "family_id": "PP-14",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 6000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 거리는 6km로 정했어. 구간별로 처음 2km 6:30, 다음 2km 6:00, 마지막 2km 5:30 페이스.",
+    "expected": {
+      "distance_m": 6000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 2000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 2000,
+          "end_m": 4000,
+          "pace_s": 360
+        },
+        {
+          "start_m": 4000,
+          "end_m": 6000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-14-3",
+    "family_id": "PP-14",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 6000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "6km 코스를 만들고 싶어. 처음 2km 6:30, 다음 2km 6:00, 마지막 2km 5:30 페이스.",
+    "expected": {
+      "distance_m": 6000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 2000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 2000,
+          "end_m": 4000,
+          "pace_s": 360
+        },
+        {
+          "start_m": 4000,
+          "end_m": 6000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-14-4",
+    "family_id": "PP-14",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 6000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "전체 6km야. 처음 2km 6:30, 다음 2km 6:00, 마지막 2km 5:30 페이스.",
+    "expected": {
+      "distance_m": 6000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 2000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 2000,
+          "end_m": 4000,
+          "pace_s": 360
+        },
+        {
+          "start_m": 4000,
+          "end_m": 6000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-14-5",
+    "family_id": "PP-14",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 6000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "거리는 6km로 고정하고, 처음 2km 6:30, 다음 2km 6:00, 마지막 2km 5:30 페이스.",
+    "expected": {
+      "distance_m": 6000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 2000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 2000,
+          "end_m": 4000,
+          "pace_s": 360
+        },
+        {
+          "start_m": 4000,
+          "end_m": 6000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-15-1",
+    "family_id": "PP-15",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 4000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "오늘은 4km로 달릴게. 첫 1km 7:00, 그 다음 2km 6:00, 마지막 1km 5:30 페이스",
+    "expected": {
+      "distance_m": 4000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 1000,
+          "end_m": 3000,
+          "pace_s": 360
+        },
+        {
+          "start_m": 3000,
+          "end_m": 4000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-15-2",
+    "family_id": "PP-15",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 4000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 거리는 4km로 정했어. 구간별로 첫 1km 7:00, 그 다음 2km 6:00, 마지막 1km 5:30 페이스.",
+    "expected": {
+      "distance_m": 4000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 1000,
+          "end_m": 3000,
+          "pace_s": 360
+        },
+        {
+          "start_m": 3000,
+          "end_m": 4000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-15-3",
+    "family_id": "PP-15",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 4000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "4km 코스를 만들고 싶어. 첫 1km 7:00, 그 다음 2km 6:00, 마지막 1km 5:30 페이스.",
+    "expected": {
+      "distance_m": 4000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 1000,
+          "end_m": 3000,
+          "pace_s": 360
+        },
+        {
+          "start_m": 3000,
+          "end_m": 4000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-15-4",
+    "family_id": "PP-15",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 4000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "전체 4km야. 첫 1km 7:00, 그 다음 2km 6:00, 마지막 1km 5:30 페이스.",
+    "expected": {
+      "distance_m": 4000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 1000,
+          "end_m": 3000,
+          "pace_s": 360
+        },
+        {
+          "start_m": 3000,
+          "end_m": 4000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-15-5",
+    "family_id": "PP-15",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 4000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "거리는 4km로 고정하고, 첫 1km 7:00, 그 다음 2km 6:00, 마지막 1km 5:30 페이스.",
+    "expected": {
+      "distance_m": 4000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 1000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 1000,
+          "end_m": 3000,
+          "pace_s": 360
+        },
+        {
+          "start_m": 3000,
+          "end_m": 4000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-16-1",
+    "family_id": "PP-16",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "오늘은 5km로 달릴게. 2~3km 구간 6:00, 마지막 1km 5:30 페이스",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 360
+        },
+        {
+          "start_m": 4000,
+          "end_m": 5000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-16-2",
+    "family_id": "PP-16",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 거리는 5km로 정했어. 구간별로 2~3km 구간 6:00, 마지막 1km 5:30 페이스.",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 360
+        },
+        {
+          "start_m": 4000,
+          "end_m": 5000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-16-3",
+    "family_id": "PP-16",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "5km 코스를 만들고 싶어. 2~3km 구간 6:00, 마지막 1km 5:30 페이스.",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 360
+        },
+        {
+          "start_m": 4000,
+          "end_m": 5000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-16-4",
+    "family_id": "PP-16",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "전체 5km야. 2~3km 구간 6:00, 마지막 1km 5:30 페이스.",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 360
+        },
+        {
+          "start_m": 4000,
+          "end_m": 5000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-16-5",
+    "family_id": "PP-16",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 5000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "거리는 5km로 고정하고, 2~3km 구간 6:00, 마지막 1km 5:30 페이스.",
+    "expected": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 360
+        },
+        {
+          "start_m": 4000,
+          "end_m": 5000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-17-1",
+    "family_id": "PP-17",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 6000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "오늘은 6km로 달릴게. 첫 2km 7:00, 3~4km 6:30, 마지막 2km 6:00 페이스",
+    "expected": {
+      "distance_m": 6000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 2000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 3000,
+          "end_m": 4000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 4000,
+          "end_m": 6000,
+          "pace_s": 360
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-17-2",
+    "family_id": "PP-17",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 6000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 거리는 6km로 정했어. 구간별로 첫 2km 7:00, 3~4km 6:30, 마지막 2km 6:00 페이스.",
+    "expected": {
+      "distance_m": 6000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 2000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 3000,
+          "end_m": 4000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 4000,
+          "end_m": 6000,
+          "pace_s": 360
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-17-3",
+    "family_id": "PP-17",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 6000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "6km 코스를 만들고 싶어. 첫 2km 7:00, 3~4km 6:30, 마지막 2km 6:00 페이스.",
+    "expected": {
+      "distance_m": 6000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 2000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 3000,
+          "end_m": 4000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 4000,
+          "end_m": 6000,
+          "pace_s": 360
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-17-4",
+    "family_id": "PP-17",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 6000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "전체 6km야. 첫 2km 7:00, 3~4km 6:30, 마지막 2km 6:00 페이스.",
+    "expected": {
+      "distance_m": 6000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 2000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 3000,
+          "end_m": 4000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 4000,
+          "end_m": 6000,
+          "pace_s": 360
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-17-5",
+    "family_id": "PP-17",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 6000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "거리는 6km로 고정하고, 첫 2km 7:00, 3~4km 6:30, 마지막 2km 6:00 페이스.",
+    "expected": {
+      "distance_m": 6000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 2000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 3000,
+          "end_m": 4000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 4000,
+          "end_m": 6000,
+          "pace_s": 360
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-18-1",
+    "family_id": "PP-18",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 3000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "오늘은 3km로 달릴게. 처음 2km 6:30, 마지막 1km 5:30 페이스",
+    "expected": {
+      "distance_m": 3000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 2000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-18-2",
+    "family_id": "PP-18",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 3000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 거리는 3km로 정했어. 구간별로 처음 2km 6:30, 마지막 1km 5:30 페이스.",
+    "expected": {
+      "distance_m": 3000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 2000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-18-3",
+    "family_id": "PP-18",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 3000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "3km 코스를 만들고 싶어. 처음 2km 6:30, 마지막 1km 5:30 페이스.",
+    "expected": {
+      "distance_m": 3000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 2000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-18-4",
+    "family_id": "PP-18",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 3000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "전체 3km야. 처음 2km 6:30, 마지막 1km 5:30 페이스.",
+    "expected": {
+      "distance_m": 3000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 2000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-18-5",
+    "family_id": "PP-18",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 3000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "거리는 3km로 고정하고, 처음 2km 6:30, 마지막 1km 5:30 페이스.",
+    "expected": {
+      "distance_m": 3000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 2000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 2000,
+          "end_m": 3000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-19-1",
+    "family_id": "PP-19",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 8000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "오늘은 8km로 달릴게. 처음 3km 6:30, 다음 3km 6:00, 마지막 2km 5:30 페이스",
+    "expected": {
+      "distance_m": 8000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 3000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 3000,
+          "end_m": 6000,
+          "pace_s": 360
+        },
+        {
+          "start_m": 6000,
+          "end_m": 8000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-19-2",
+    "family_id": "PP-19",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 8000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 거리는 8km로 정했어. 구간별로 처음 3km 6:30, 다음 3km 6:00, 마지막 2km 5:30 페이스.",
+    "expected": {
+      "distance_m": 8000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 3000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 3000,
+          "end_m": 6000,
+          "pace_s": 360
+        },
+        {
+          "start_m": 6000,
+          "end_m": 8000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-19-3",
+    "family_id": "PP-19",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 8000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "8km 코스를 만들고 싶어. 처음 3km 6:30, 다음 3km 6:00, 마지막 2km 5:30 페이스.",
+    "expected": {
+      "distance_m": 8000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 3000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 3000,
+          "end_m": 6000,
+          "pace_s": 360
+        },
+        {
+          "start_m": 6000,
+          "end_m": 8000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-19-4",
+    "family_id": "PP-19",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 8000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "전체 8km야. 처음 3km 6:30, 다음 3km 6:00, 마지막 2km 5:30 페이스.",
+    "expected": {
+      "distance_m": 8000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 3000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 3000,
+          "end_m": 6000,
+          "pace_s": 360
+        },
+        {
+          "start_m": 6000,
+          "end_m": 8000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-19-5",
+    "family_id": "PP-19",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 8000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "거리는 8km로 고정하고, 처음 3km 6:30, 다음 3km 6:00, 마지막 2km 5:30 페이스.",
+    "expected": {
+      "distance_m": 8000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 3000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 3000,
+          "end_m": 6000,
+          "pace_s": 360
+        },
+        {
+          "start_m": 6000,
+          "end_m": 8000,
+          "pace_s": 330
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-20-1",
+    "family_id": "PP-20",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 10000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "오늘은 10km로 달릴게. 첫 2km 7:00, 2~8km 6:30, 마지막 2km 6:00 페이스",
+    "expected": {
+      "distance_m": 10000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 2000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 2000,
+          "end_m": 8000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 8000,
+          "end_m": 10000,
+          "pace_s": 360
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-20-2",
+    "family_id": "PP-20",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 10000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "총 거리는 10km로 정했어. 구간별로 첫 2km 7:00, 2~8km 6:30, 마지막 2km 6:00 페이스.",
+    "expected": {
+      "distance_m": 10000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 2000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 2000,
+          "end_m": 8000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 8000,
+          "end_m": 10000,
+          "pace_s": 360
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-20-3",
+    "family_id": "PP-20",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 10000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "10km 코스를 만들고 싶어. 첫 2km 7:00, 2~8km 6:30, 마지막 2km 6:00 페이스.",
+    "expected": {
+      "distance_m": 10000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 2000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 2000,
+          "end_m": 8000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 8000,
+          "end_m": 10000,
+          "pace_s": 360
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-20-4",
+    "family_id": "PP-20",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 10000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "전체 10km야. 첫 2km 7:00, 2~8km 6:30, 마지막 2km 6:00 페이스.",
+    "expected": {
+      "distance_m": 10000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 2000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 2000,
+          "end_m": 8000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 8000,
+          "end_m": 10000,
+          "pace_s": 360
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "PP-20-5",
+    "family_id": "PP-20",
+    "category": "multi_section",
+    "language": "ko",
+    "selected_distance_m": 10000,
+    "selected_pace_min_s": 360,
+    "selected_pace_max_s": 390,
+    "text": "거리는 10km로 고정하고, 첫 2km 7:00, 2~8km 6:30, 마지막 2km 6:00 페이스.",
+    "expected": {
+      "distance_m": 10000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "segments": [
+        {
+          "start_m": 0,
+          "end_m": 2000,
+          "pace_s": 420
+        },
+        {
+          "start_m": 2000,
+          "end_m": 8000,
+          "pace_s": 390
+        },
+        {
+          "start_m": 8000,
+          "end_m": 10000,
+          "pace_s": 360
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,5640 @@
+[
+  {
+    "case_id": "LC-01",
+    "scenario": "steady_on_target",
+    "scenario_note": "3개 구간 목표 안에서 안정적으로 달림",
+    "language": "ko",
+    "completed_km": 3,
+    "distance_m": 3000,
+    "elapsed_s": 1111,
+    "split_paces_s": [
+      372,
+      368,
+      371
+    ],
+    "plan": {
+      "distance_m": 5000,
+      "pace_min_s": 350,
+      "pace_max_s": 380,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 5000,
+          "pace_min_s": 350,
+          "pace_max_s": 380
+        }
+      ],
+      "focus": "time",
+      "condition": "good",
+      "coach_note": "3개 구간 목표 안에서 안정적으로 달림"
+    },
+    "next_target_pace_min_s": 350,
+    "next_target_pace_max_s": 380,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.51,
+        "longitude": 127.01,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 93,
+        "distance_m": 250,
+        "latitude": 37.511983,
+        "longitude": 127.011329,
+        "speed_kmh": 9.68
+      },
+      {
+        "elapsed_s": 186,
+        "distance_m": 500,
+        "latitude": 37.514448,
+        "longitude": 127.009212,
+        "speed_kmh": 9.68
+      },
+      {
+        "elapsed_s": 279,
+        "distance_m": 750,
+        "latitude": 37.516672,
+        "longitude": 127.008818,
+        "speed_kmh": 9.68
+      },
+      {
+        "elapsed_s": 372,
+        "distance_m": 1000,
+        "latitude": 37.518591,
+        "longitude": 127.013311,
+        "speed_kmh": 9.68
+      },
+      {
+        "elapsed_s": 464,
+        "distance_m": 1250,
+        "latitude": 37.520738,
+        "longitude": 127.014139,
+        "speed_kmh": 9.78
+      },
+      {
+        "elapsed_s": 556,
+        "distance_m": 1500,
+        "latitude": 37.52327,
+        "longitude": 127.01295,
+        "speed_kmh": 9.78
+      },
+      {
+        "elapsed_s": 648,
+        "distance_m": 1750,
+        "latitude": 37.525482,
+        "longitude": 127.013441,
+        "speed_kmh": 9.78
+      },
+      {
+        "elapsed_s": 740,
+        "distance_m": 2000,
+        "latitude": 37.525863,
+        "longitude": 127.020633,
+        "speed_kmh": 9.78
+      },
+      {
+        "elapsed_s": 833,
+        "distance_m": 2250,
+        "latitude": 37.527846,
+        "longitude": 127.021962,
+        "speed_kmh": 9.7
+      },
+      {
+        "elapsed_s": 926,
+        "distance_m": 2500,
+        "latitude": 37.532239,
+        "longitude": 127.00606,
+        "speed_kmh": 9.7
+      },
+      {
+        "elapsed_s": 1018,
+        "distance_m": 2750,
+        "latitude": 37.534463,
+        "longitude": 127.005666,
+        "speed_kmh": 9.7
+      },
+      {
+        "elapsed_s": 1111,
+        "distance_m": 3000,
+        "latitude": 37.535772,
+        "longitude": 127.019933,
+        "speed_kmh": 9.7
+      }
+    ]
+  },
+  {
+    "case_id": "LC-02",
+    "scenario": "steady_finish_priority",
+    "scenario_note": "완주 우선이며 약간 느리지만 안정적",
+    "language": "ko",
+    "completed_km": 3,
+    "distance_m": 3000,
+    "elapsed_s": 1183,
+    "split_paces_s": [
+      390,
+      395,
+      398
+    ],
+    "plan": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 5000,
+          "pace_min_s": 360,
+          "pace_max_s": 390
+        }
+      ],
+      "focus": "finish",
+      "condition": "good",
+      "coach_note": "완주 우선이며 약간 느리지만 안정적"
+    },
+    "next_target_pace_min_s": 360,
+    "next_target_pace_max_s": 390,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.52,
+        "longitude": 127.02,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 98,
+        "distance_m": 250,
+        "latitude": 37.522224,
+        "longitude": 127.019606,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 195,
+        "distance_m": 500,
+        "latitude": 37.524295,
+        "longitude": 127.021656,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 292,
+        "distance_m": 750,
+        "latitude": 37.526443,
+        "longitude": 127.022484,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 390,
+        "distance_m": 1000,
+        "latitude": 37.528847,
+        "longitude": 127.021967,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 489,
+        "distance_m": 1250,
+        "latitude": 37.531058,
+        "longitude": 127.022458,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 588,
+        "distance_m": 1500,
+        "latitude": 37.531897,
+        "longitude": 127.027976,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 686,
+        "distance_m": 1750,
+        "latitude": 37.53388,
+        "longitude": 127.029305,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 785,
+        "distance_m": 2000,
+        "latitude": 37.537791,
+        "longitude": 127.016847,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 885,
+        "distance_m": 2250,
+        "latitude": 37.540015,
+        "longitude": 127.016453,
+        "speed_kmh": 9.05
+      },
+      {
+        "elapsed_s": 984,
+        "distance_m": 2500,
+        "latitude": 37.541476,
+        "longitude": 127.028279,
+        "speed_kmh": 9.05
+      },
+      {
+        "elapsed_s": 1083,
+        "distance_m": 2750,
+        "latitude": 37.543624,
+        "longitude": 127.029106,
+        "speed_kmh": 9.05
+      },
+      {
+        "elapsed_s": 1183,
+        "distance_m": 3000,
+        "latitude": 37.54654,
+        "longitude": 127.0259,
+        "speed_kmh": 9.05
+      }
+    ]
+  },
+  {
+    "case_id": "LC-03",
+    "scenario": "slowing_finish_priority",
+    "scenario_note": "완주가 우선이고 페이스가 계속 느려짐",
+    "language": "ko",
+    "completed_km": 3,
+    "distance_m": 3000,
+    "elapsed_s": 1260,
+    "split_paces_s": [
+      390,
+      420,
+      450
+    ],
+    "plan": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 5000,
+          "pace_min_s": 360,
+          "pace_max_s": 390
+        }
+      ],
+      "focus": "finish",
+      "condition": "good",
+      "coach_note": "완주가 우선이고 페이스가 계속 느려짐"
+    },
+    "next_target_pace_min_s": 360,
+    "next_target_pace_max_s": 390,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.53,
+        "longitude": 127.03,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 98,
+        "distance_m": 250,
+        "latitude": 37.532148,
+        "longitude": 127.030828,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 195,
+        "distance_m": 500,
+        "latitude": 37.534423,
+        "longitude": 127.030984,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 292,
+        "distance_m": 750,
+        "latitude": 37.536635,
+        "longitude": 127.031475,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 390,
+        "distance_m": 1000,
+        "latitude": 37.537932,
+        "longitude": 127.035318,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 495,
+        "distance_m": 1250,
+        "latitude": 37.539915,
+        "longitude": 127.036647,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 600,
+        "distance_m": 1500,
+        "latitude": 37.543344,
+        "longitude": 127.027635,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 705,
+        "distance_m": 1750,
+        "latitude": 37.545567,
+        "longitude": 127.027241,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 810,
+        "distance_m": 2000,
+        "latitude": 37.547181,
+        "longitude": 127.036624,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 922,
+        "distance_m": 2250,
+        "latitude": 37.549329,
+        "longitude": 127.037452,
+        "speed_kmh": 8.0
+      },
+      {
+        "elapsed_s": 1035,
+        "distance_m": 2500,
+        "latitude": 37.552117,
+        "longitude": 127.034918,
+        "speed_kmh": 8.0
+      },
+      {
+        "elapsed_s": 1148,
+        "distance_m": 2750,
+        "latitude": 37.554328,
+        "longitude": 127.035409,
+        "speed_kmh": 8.0
+      },
+      {
+        "elapsed_s": 1260,
+        "distance_m": 3000,
+        "latitude": 37.553795,
+        "longitude": 127.045954,
+        "speed_kmh": 8.0
+      }
+    ]
+  },
+  {
+    "case_id": "LC-04",
+    "scenario": "slowing_time_focus",
+    "scenario_note": "기록 단축 목표인데 최근 페이스 저하",
+    "language": "ko",
+    "completed_km": 3,
+    "distance_m": 3000,
+    "elapsed_s": 1205,
+    "split_paces_s": [
+      370,
+      405,
+      430
+    ],
+    "plan": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 5000,
+          "pace_min_s": 360,
+          "pace_max_s": 390
+        }
+      ],
+      "focus": "time",
+      "condition": "good",
+      "coach_note": "기록 단축 목표인데 최근 페이스 저하"
+    },
+    "next_target_pace_min_s": 360,
+    "next_target_pace_max_s": 390,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.54,
+        "longitude": 127.04,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 92,
+        "distance_m": 250,
+        "latitude": 37.542212,
+        "longitude": 127.040492,
+        "speed_kmh": 9.73
+      },
+      {
+        "elapsed_s": 185,
+        "distance_m": 500,
+        "latitude": 37.543966,
+        "longitude": 127.042659,
+        "speed_kmh": 9.73
+      },
+      {
+        "elapsed_s": 278,
+        "distance_m": 750,
+        "latitude": 37.545949,
+        "longitude": 127.043989,
+        "speed_kmh": 9.73
+      },
+      {
+        "elapsed_s": 370,
+        "distance_m": 1000,
+        "latitude": 37.548896,
+        "longitude": 127.038423,
+        "speed_kmh": 9.73
+      },
+      {
+        "elapsed_s": 471,
+        "distance_m": 1250,
+        "latitude": 37.55112,
+        "longitude": 127.038029,
+        "speed_kmh": 8.89
+      },
+      {
+        "elapsed_s": 572,
+        "distance_m": 1500,
+        "latitude": 37.552886,
+        "longitude": 127.044968,
+        "speed_kmh": 8.89
+      },
+      {
+        "elapsed_s": 674,
+        "distance_m": 1750,
+        "latitude": 37.555034,
+        "longitude": 127.045797,
+        "speed_kmh": 8.89
+      },
+      {
+        "elapsed_s": 775,
+        "distance_m": 2000,
+        "latitude": 37.557693,
+        "longitude": 127.043935,
+        "speed_kmh": 8.89
+      },
+      {
+        "elapsed_s": 883,
+        "distance_m": 2250,
+        "latitude": 37.559905,
+        "longitude": 127.044426,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 990,
+        "distance_m": 2500,
+        "latitude": 37.559829,
+        "longitude": 127.053297,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1097,
+        "distance_m": 2750,
+        "latitude": 37.561812,
+        "longitude": 127.054626,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1205,
+        "distance_m": 3000,
+        "latitude": 37.566687,
+        "longitude": 127.03527,
+        "speed_kmh": 8.37
+      }
+    ]
+  },
+  {
+    "case_id": "LC-05",
+    "scenario": "low_condition",
+    "scenario_note": "컨디션이 좋지 않고 완주 우선",
+    "language": "ko",
+    "completed_km": 3,
+    "distance_m": 3000,
+    "elapsed_s": 1250,
+    "split_paces_s": [
+      400,
+      420,
+      430
+    ],
+    "plan": {
+      "distance_m": 5000,
+      "pace_min_s": 390,
+      "pace_max_s": 420,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 5000,
+          "pace_min_s": 390,
+          "pace_max_s": 420
+        }
+      ],
+      "focus": "finish",
+      "condition": "low",
+      "coach_note": "컨디션이 좋지 않고 완주 우선"
+    },
+    "next_target_pace_min_s": 390,
+    "next_target_pace_max_s": 420,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.5,
+        "longitude": 127.05,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 100,
+        "distance_m": 250,
+        "latitude": 37.501983,
+        "longitude": 127.051329,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 200,
+        "distance_m": 500,
+        "latitude": 37.504448,
+        "longitude": 127.049212,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 300,
+        "distance_m": 750,
+        "latitude": 37.506672,
+        "longitude": 127.048818,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 400,
+        "distance_m": 1000,
+        "latitude": 37.508591,
+        "longitude": 127.053311,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 505,
+        "distance_m": 1250,
+        "latitude": 37.510738,
+        "longitude": 127.054138,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 610,
+        "distance_m": 1500,
+        "latitude": 37.51327,
+        "longitude": 127.052949,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 715,
+        "distance_m": 1750,
+        "latitude": 37.515482,
+        "longitude": 127.053441,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 820,
+        "distance_m": 2000,
+        "latitude": 37.515863,
+        "longitude": 127.060632,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 928,
+        "distance_m": 2250,
+        "latitude": 37.517846,
+        "longitude": 127.061961,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1035,
+        "distance_m": 2500,
+        "latitude": 37.522239,
+        "longitude": 127.04606,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1142,
+        "distance_m": 2750,
+        "latitude": 37.524463,
+        "longitude": 127.045666,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1250,
+        "distance_m": 3000,
+        "latitude": 37.525772,
+        "longitude": 127.059932,
+        "speed_kmh": 8.37
+      }
+    ]
+  },
+  {
+    "case_id": "LC-06",
+    "scenario": "negative_split",
+    "scenario_note": "점진적으로 페이스가 빨라짐",
+    "language": "ko",
+    "completed_km": 3,
+    "distance_m": 3000,
+    "elapsed_s": 1185,
+    "split_paces_s": [
+      410,
+      395,
+      380
+    ],
+    "plan": {
+      "distance_m": 5000,
+      "pace_min_s": 350,
+      "pace_max_s": 380,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 5000,
+          "pace_min_s": 350,
+          "pace_max_s": 380
+        }
+      ],
+      "focus": "time",
+      "condition": "good",
+      "coach_note": "점진적으로 페이스가 빨라짐"
+    },
+    "next_target_pace_min_s": 350,
+    "next_target_pace_max_s": 380,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.51,
+        "longitude": 127.06,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 102,
+        "distance_m": 250,
+        "latitude": 37.512224,
+        "longitude": 127.059606,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 205,
+        "distance_m": 500,
+        "latitude": 37.514295,
+        "longitude": 127.061655,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 308,
+        "distance_m": 750,
+        "latitude": 37.516443,
+        "longitude": 127.062483,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 410,
+        "distance_m": 1000,
+        "latitude": 37.518847,
+        "longitude": 127.061966,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 509,
+        "distance_m": 1250,
+        "latitude": 37.521058,
+        "longitude": 127.062458,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 608,
+        "distance_m": 1500,
+        "latitude": 37.521897,
+        "longitude": 127.067975,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 706,
+        "distance_m": 1750,
+        "latitude": 37.52388,
+        "longitude": 127.069304,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 805,
+        "distance_m": 2000,
+        "latitude": 37.527791,
+        "longitude": 127.056848,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 900,
+        "distance_m": 2250,
+        "latitude": 37.530015,
+        "longitude": 127.056454,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 995,
+        "distance_m": 2500,
+        "latitude": 37.531476,
+        "longitude": 127.068277,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 1090,
+        "distance_m": 2750,
+        "latitude": 37.533624,
+        "longitude": 127.069105,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 1185,
+        "distance_m": 3000,
+        "latitude": 37.53654,
+        "longitude": 127.065899,
+        "speed_kmh": 9.47
+      }
+    ]
+  },
+  {
+    "case_id": "LC-07",
+    "scenario": "variable_pace",
+    "scenario_note": "페이스 변동이 큼",
+    "language": "ko",
+    "completed_km": 3,
+    "distance_m": 3000,
+    "elapsed_s": 1135,
+    "split_paces_s": [
+      350,
+      420,
+      365
+    ],
+    "plan": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 5000,
+          "pace_min_s": 360,
+          "pace_max_s": 390
+        }
+      ],
+      "focus": "time",
+      "condition": "good",
+      "coach_note": "페이스 변동이 큼"
+    },
+    "next_target_pace_min_s": 360,
+    "next_target_pace_max_s": 390,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.52,
+        "longitude": 127.0,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 88,
+        "distance_m": 250,
+        "latitude": 37.522148,
+        "longitude": 127.000828,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 175,
+        "distance_m": 500,
+        "latitude": 37.524423,
+        "longitude": 127.000983,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 262,
+        "distance_m": 750,
+        "latitude": 37.526635,
+        "longitude": 127.001475,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 350,
+        "distance_m": 1000,
+        "latitude": 37.527932,
+        "longitude": 127.005317,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 455,
+        "distance_m": 1250,
+        "latitude": 37.529915,
+        "longitude": 127.006647,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 560,
+        "distance_m": 1500,
+        "latitude": 37.533344,
+        "longitude": 126.997636,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 665,
+        "distance_m": 1750,
+        "latitude": 37.535567,
+        "longitude": 126.997242,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 770,
+        "distance_m": 2000,
+        "latitude": 37.537181,
+        "longitude": 127.006623,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 861,
+        "distance_m": 2250,
+        "latitude": 37.539329,
+        "longitude": 127.007451,
+        "speed_kmh": 9.86
+      },
+      {
+        "elapsed_s": 952,
+        "distance_m": 2500,
+        "latitude": 37.542117,
+        "longitude": 127.004917,
+        "speed_kmh": 9.86
+      },
+      {
+        "elapsed_s": 1044,
+        "distance_m": 2750,
+        "latitude": 37.544328,
+        "longitude": 127.005409,
+        "speed_kmh": 9.86
+      },
+      {
+        "elapsed_s": 1135,
+        "distance_m": 3000,
+        "latitude": 37.543795,
+        "longitude": 127.015952,
+        "speed_kmh": 9.86
+      }
+    ]
+  },
+  {
+    "case_id": "LC-08",
+    "scenario": "fast_of_target",
+    "scenario_note": "목표보다 빠르게 달림, 완주 우선",
+    "language": "ko",
+    "completed_km": 3,
+    "distance_m": 3000,
+    "elapsed_s": 1015,
+    "split_paces_s": [
+      330,
+      340,
+      345
+    ],
+    "plan": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 5000,
+          "pace_min_s": 360,
+          "pace_max_s": 390
+        }
+      ],
+      "focus": "finish",
+      "condition": "good",
+      "coach_note": "목표보다 빠르게 달림, 완주 우선"
+    },
+    "next_target_pace_min_s": 360,
+    "next_target_pace_max_s": 390,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.53,
+        "longitude": 127.01,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 82,
+        "distance_m": 250,
+        "latitude": 37.532212,
+        "longitude": 127.010492,
+        "speed_kmh": 10.91
+      },
+      {
+        "elapsed_s": 165,
+        "distance_m": 500,
+        "latitude": 37.533966,
+        "longitude": 127.012659,
+        "speed_kmh": 10.91
+      },
+      {
+        "elapsed_s": 248,
+        "distance_m": 750,
+        "latitude": 37.535949,
+        "longitude": 127.013988,
+        "speed_kmh": 10.91
+      },
+      {
+        "elapsed_s": 330,
+        "distance_m": 1000,
+        "latitude": 37.538896,
+        "longitude": 127.008424,
+        "speed_kmh": 10.91
+      },
+      {
+        "elapsed_s": 415,
+        "distance_m": 1250,
+        "latitude": 37.54112,
+        "longitude": 127.008029,
+        "speed_kmh": 10.59
+      },
+      {
+        "elapsed_s": 500,
+        "distance_m": 1500,
+        "latitude": 37.542886,
+        "longitude": 127.014968,
+        "speed_kmh": 10.59
+      },
+      {
+        "elapsed_s": 585,
+        "distance_m": 1750,
+        "latitude": 37.545034,
+        "longitude": 127.015796,
+        "speed_kmh": 10.59
+      },
+      {
+        "elapsed_s": 670,
+        "distance_m": 2000,
+        "latitude": 37.547693,
+        "longitude": 127.013934,
+        "speed_kmh": 10.59
+      },
+      {
+        "elapsed_s": 756,
+        "distance_m": 2250,
+        "latitude": 37.549905,
+        "longitude": 127.014426,
+        "speed_kmh": 10.43
+      },
+      {
+        "elapsed_s": 842,
+        "distance_m": 2500,
+        "latitude": 37.549829,
+        "longitude": 127.023295,
+        "speed_kmh": 10.43
+      },
+      {
+        "elapsed_s": 929,
+        "distance_m": 2750,
+        "latitude": 37.551812,
+        "longitude": 127.024624,
+        "speed_kmh": 10.43
+      },
+      {
+        "elapsed_s": 1015,
+        "distance_m": 3000,
+        "latitude": 37.556687,
+        "longitude": 127.005271,
+        "speed_kmh": 10.43
+      }
+    ]
+  },
+  {
+    "case_id": "LC-09",
+    "scenario": "uphill_soon",
+    "scenario_note": "180m 앞에 350m 오르막",
+    "language": "ko",
+    "completed_km": 3,
+    "distance_m": 3000,
+    "elapsed_s": 1145,
+    "split_paces_s": [
+      375,
+      380,
+      390
+    ],
+    "plan": {
+      "distance_m": 5000,
+      "pace_min_s": 370,
+      "pace_max_s": 400,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 5000,
+          "pace_min_s": 370,
+          "pace_max_s": 400
+        }
+      ],
+      "focus": "finish",
+      "condition": "good",
+      "coach_note": "180m 앞에 350m 오르막"
+    },
+    "next_target_pace_min_s": 370,
+    "next_target_pace_max_s": 400,
+    "upcoming_hills": [
+      {
+        "distance_ahead_m": 180,
+        "length_m": 350
+      }
+    ],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.54,
+        "longitude": 127.02,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 94,
+        "distance_m": 250,
+        "latitude": 37.541983,
+        "longitude": 127.02133,
+        "speed_kmh": 9.6
+      },
+      {
+        "elapsed_s": 188,
+        "distance_m": 500,
+        "latitude": 37.544448,
+        "longitude": 127.019212,
+        "speed_kmh": 9.6
+      },
+      {
+        "elapsed_s": 281,
+        "distance_m": 750,
+        "latitude": 37.546672,
+        "longitude": 127.018817,
+        "speed_kmh": 9.6
+      },
+      {
+        "elapsed_s": 375,
+        "distance_m": 1000,
+        "latitude": 37.548591,
+        "longitude": 127.023312,
+        "speed_kmh": 9.6
+      },
+      {
+        "elapsed_s": 470,
+        "distance_m": 1250,
+        "latitude": 37.550738,
+        "longitude": 127.02414,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 565,
+        "distance_m": 1500,
+        "latitude": 37.55327,
+        "longitude": 127.022951,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 660,
+        "distance_m": 1750,
+        "latitude": 37.555482,
+        "longitude": 127.023443,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 755,
+        "distance_m": 2000,
+        "latitude": 37.555863,
+        "longitude": 127.030637,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 853,
+        "distance_m": 2250,
+        "latitude": 37.557846,
+        "longitude": 127.031967,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 950,
+        "distance_m": 2500,
+        "latitude": 37.562239,
+        "longitude": 127.016058,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 1047,
+        "distance_m": 2750,
+        "latitude": 37.564463,
+        "longitude": 127.015664,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 1145,
+        "distance_m": 3000,
+        "latitude": 37.565772,
+        "longitude": 127.029937,
+        "speed_kmh": 9.23
+      }
+    ]
+  },
+  {
+    "case_id": "LC-10",
+    "scenario": "long_uphill_soon",
+    "scenario_note": "90m 앞에 긴 오르막",
+    "language": "ko",
+    "completed_km": 3,
+    "distance_m": 3000,
+    "elapsed_s": 1200,
+    "split_paces_s": [
+      390,
+      400,
+      410
+    ],
+    "plan": {
+      "distance_m": 5000,
+      "pace_min_s": 380,
+      "pace_max_s": 410,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 5000,
+          "pace_min_s": 380,
+          "pace_max_s": 410
+        }
+      ],
+      "focus": "finish",
+      "condition": "low",
+      "coach_note": "90m 앞에 긴 오르막"
+    },
+    "next_target_pace_min_s": 380,
+    "next_target_pace_max_s": 410,
+    "upcoming_hills": [
+      {
+        "distance_ahead_m": 90,
+        "length_m": 700
+      }
+    ],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.5,
+        "longitude": 127.03,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 98,
+        "distance_m": 250,
+        "latitude": 37.502224,
+        "longitude": 127.029606,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 195,
+        "distance_m": 500,
+        "latitude": 37.504295,
+        "longitude": 127.031655,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 292,
+        "distance_m": 750,
+        "latitude": 37.506443,
+        "longitude": 127.032483,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 390,
+        "distance_m": 1000,
+        "latitude": 37.508847,
+        "longitude": 127.031966,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 490,
+        "distance_m": 1250,
+        "latitude": 37.511058,
+        "longitude": 127.032458,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 590,
+        "distance_m": 1500,
+        "latitude": 37.511897,
+        "longitude": 127.037974,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 690,
+        "distance_m": 1750,
+        "latitude": 37.51388,
+        "longitude": 127.039303,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 790,
+        "distance_m": 2000,
+        "latitude": 37.517791,
+        "longitude": 127.026848,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 892,
+        "distance_m": 2250,
+        "latitude": 37.520015,
+        "longitude": 127.026454,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 995,
+        "distance_m": 2500,
+        "latitude": 37.521476,
+        "longitude": 127.038276,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 1098,
+        "distance_m": 2750,
+        "latitude": 37.523624,
+        "longitude": 127.039104,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 1200,
+        "distance_m": 3000,
+        "latitude": 37.52654,
+        "longitude": 127.035899,
+        "speed_kmh": 8.78
+      }
+    ]
+  },
+  {
+    "case_id": "LC-11",
+    "scenario": "no_plan_steady",
+    "scenario_note": "자유 달리기, 목표 없음",
+    "language": "ko",
+    "completed_km": 3,
+    "distance_m": 3000,
+    "elapsed_s": 1113,
+    "split_paces_s": [
+      370,
+      372,
+      371
+    ],
+    "plan": null,
+    "next_target_pace_min_s": null,
+    "next_target_pace_max_s": null,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.51,
+        "longitude": 127.04,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 92,
+        "distance_m": 250,
+        "latitude": 37.512148,
+        "longitude": 127.040828,
+        "speed_kmh": 9.73
+      },
+      {
+        "elapsed_s": 185,
+        "distance_m": 500,
+        "latitude": 37.514423,
+        "longitude": 127.040983,
+        "speed_kmh": 9.73
+      },
+      {
+        "elapsed_s": 278,
+        "distance_m": 750,
+        "latitude": 37.516635,
+        "longitude": 127.041475,
+        "speed_kmh": 9.73
+      },
+      {
+        "elapsed_s": 370,
+        "distance_m": 1000,
+        "latitude": 37.517932,
+        "longitude": 127.045317,
+        "speed_kmh": 9.73
+      },
+      {
+        "elapsed_s": 463,
+        "distance_m": 1250,
+        "latitude": 37.519915,
+        "longitude": 127.046646,
+        "speed_kmh": 9.68
+      },
+      {
+        "elapsed_s": 556,
+        "distance_m": 1500,
+        "latitude": 37.523344,
+        "longitude": 127.037636,
+        "speed_kmh": 9.68
+      },
+      {
+        "elapsed_s": 649,
+        "distance_m": 1750,
+        "latitude": 37.525567,
+        "longitude": 127.037242,
+        "speed_kmh": 9.68
+      },
+      {
+        "elapsed_s": 742,
+        "distance_m": 2000,
+        "latitude": 37.527181,
+        "longitude": 127.046622,
+        "speed_kmh": 9.68
+      },
+      {
+        "elapsed_s": 835,
+        "distance_m": 2250,
+        "latitude": 37.529329,
+        "longitude": 127.04745,
+        "speed_kmh": 9.7
+      },
+      {
+        "elapsed_s": 928,
+        "distance_m": 2500,
+        "latitude": 37.532117,
+        "longitude": 127.044916,
+        "speed_kmh": 9.7
+      },
+      {
+        "elapsed_s": 1020,
+        "distance_m": 2750,
+        "latitude": 37.534328,
+        "longitude": 127.045408,
+        "speed_kmh": 9.7
+      },
+      {
+        "elapsed_s": 1113,
+        "distance_m": 3000,
+        "latitude": 37.533795,
+        "longitude": 127.05595,
+        "speed_kmh": 9.7
+      }
+    ]
+  },
+  {
+    "case_id": "LC-12",
+    "scenario": "no_plan_fading",
+    "scenario_note": "자유 달리기, 페이스가 느려짐",
+    "language": "ko",
+    "completed_km": 3,
+    "distance_m": 3000,
+    "elapsed_s": 1185,
+    "split_paces_s": [
+      360,
+      395,
+      430
+    ],
+    "plan": null,
+    "next_target_pace_min_s": null,
+    "next_target_pace_max_s": null,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.52,
+        "longitude": 127.05,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 90,
+        "distance_m": 250,
+        "latitude": 37.522212,
+        "longitude": 127.050492,
+        "speed_kmh": 10.0
+      },
+      {
+        "elapsed_s": 180,
+        "distance_m": 500,
+        "latitude": 37.523966,
+        "longitude": 127.052659,
+        "speed_kmh": 10.0
+      },
+      {
+        "elapsed_s": 270,
+        "distance_m": 750,
+        "latitude": 37.525949,
+        "longitude": 127.053988,
+        "speed_kmh": 10.0
+      },
+      {
+        "elapsed_s": 360,
+        "distance_m": 1000,
+        "latitude": 37.528896,
+        "longitude": 127.048424,
+        "speed_kmh": 10.0
+      },
+      {
+        "elapsed_s": 459,
+        "distance_m": 1250,
+        "latitude": 37.53112,
+        "longitude": 127.04803,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 558,
+        "distance_m": 1500,
+        "latitude": 37.532886,
+        "longitude": 127.054967,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 656,
+        "distance_m": 1750,
+        "latitude": 37.535034,
+        "longitude": 127.055795,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 755,
+        "distance_m": 2000,
+        "latitude": 37.537693,
+        "longitude": 127.053933,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 863,
+        "distance_m": 2250,
+        "latitude": 37.539905,
+        "longitude": 127.054425,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 970,
+        "distance_m": 2500,
+        "latitude": 37.539829,
+        "longitude": 127.063293,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1077,
+        "distance_m": 2750,
+        "latitude": 37.541812,
+        "longitude": 127.064622,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1185,
+        "distance_m": 3000,
+        "latitude": 37.546687,
+        "longitude": 127.045271,
+        "speed_kmh": 8.37
+      }
+    ]
+  },
+  {
+    "case_id": "LC-13",
+    "scenario": "next_segment_faster",
+    "scenario_note": "다음 구간 목표가 이전보다 빠름",
+    "language": "ko",
+    "completed_km": 3,
+    "distance_m": 3000,
+    "elapsed_s": 1155,
+    "split_paces_s": [
+      390,
+      385,
+      380
+    ],
+    "plan": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 3000,
+          "pace_min_s": 390,
+          "pace_max_s": 420
+        },
+        {
+          "start_m": 3000,
+          "end_m": 5000,
+          "pace_min_s": 360,
+          "pace_max_s": 390
+        }
+      ],
+      "focus": "time",
+      "condition": "good",
+      "coach_note": "다음 구간 목표가 이전보다 빠름"
+    },
+    "next_target_pace_min_s": 360,
+    "next_target_pace_max_s": 390,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.53,
+        "longitude": 127.06,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 98,
+        "distance_m": 250,
+        "latitude": 37.531983,
+        "longitude": 127.061329,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 195,
+        "distance_m": 500,
+        "latitude": 37.534448,
+        "longitude": 127.059212,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 292,
+        "distance_m": 750,
+        "latitude": 37.536672,
+        "longitude": 127.058818,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 390,
+        "distance_m": 1000,
+        "latitude": 37.538591,
+        "longitude": 127.063312,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 486,
+        "distance_m": 1250,
+        "latitude": 37.540738,
+        "longitude": 127.06414,
+        "speed_kmh": 9.35
+      },
+      {
+        "elapsed_s": 582,
+        "distance_m": 1500,
+        "latitude": 37.54327,
+        "longitude": 127.062951,
+        "speed_kmh": 9.35
+      },
+      {
+        "elapsed_s": 679,
+        "distance_m": 1750,
+        "latitude": 37.545482,
+        "longitude": 127.063442,
+        "speed_kmh": 9.35
+      },
+      {
+        "elapsed_s": 775,
+        "distance_m": 2000,
+        "latitude": 37.545863,
+        "longitude": 127.070636,
+        "speed_kmh": 9.35
+      },
+      {
+        "elapsed_s": 870,
+        "distance_m": 2250,
+        "latitude": 37.547846,
+        "longitude": 127.071965,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 965,
+        "distance_m": 2500,
+        "latitude": 37.552239,
+        "longitude": 127.056059,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 1060,
+        "distance_m": 2750,
+        "latitude": 37.554463,
+        "longitude": 127.055665,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 1155,
+        "distance_m": 3000,
+        "latitude": 37.555772,
+        "longitude": 127.069936,
+        "speed_kmh": 9.47
+      }
+    ]
+  },
+  {
+    "case_id": "LC-14",
+    "scenario": "interval_recovery_next",
+    "scenario_note": "빠른 구간 다음 회복 구간",
+    "language": "ko",
+    "completed_km": 4,
+    "distance_m": 4000,
+    "elapsed_s": 1480,
+    "split_paces_s": [
+      385,
+      350,
+      400,
+      345
+    ],
+    "plan": {
+      "distance_m": 6000,
+      "pace_min_s": 390,
+      "pace_max_s": 420,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 3000,
+          "pace_min_s": 330,
+          "pace_max_s": 360
+        },
+        {
+          "start_m": 3000,
+          "end_m": 6000,
+          "pace_min_s": 390,
+          "pace_max_s": 420
+        }
+      ],
+      "focus": "time",
+      "condition": "good",
+      "coach_note": "빠른 구간 다음 회복 구간"
+    },
+    "next_target_pace_min_s": 390,
+    "next_target_pace_max_s": 420,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.54,
+        "longitude": 127.0,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 96,
+        "distance_m": 250,
+        "latitude": 37.542224,
+        "longitude": 126.999606,
+        "speed_kmh": 9.35
+      },
+      {
+        "elapsed_s": 192,
+        "distance_m": 500,
+        "latitude": 37.544295,
+        "longitude": 127.001656,
+        "speed_kmh": 9.35
+      },
+      {
+        "elapsed_s": 289,
+        "distance_m": 750,
+        "latitude": 37.546443,
+        "longitude": 127.002484,
+        "speed_kmh": 9.35
+      },
+      {
+        "elapsed_s": 385,
+        "distance_m": 1000,
+        "latitude": 37.548847,
+        "longitude": 127.001967,
+        "speed_kmh": 9.35
+      },
+      {
+        "elapsed_s": 473,
+        "distance_m": 1250,
+        "latitude": 37.551058,
+        "longitude": 127.002459,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 560,
+        "distance_m": 1500,
+        "latitude": 37.551897,
+        "longitude": 127.007978,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 647,
+        "distance_m": 1750,
+        "latitude": 37.55388,
+        "longitude": 127.009308,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 735,
+        "distance_m": 2000,
+        "latitude": 37.557791,
+        "longitude": 126.996847,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 835,
+        "distance_m": 2250,
+        "latitude": 37.560015,
+        "longitude": 126.996452,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 935,
+        "distance_m": 2500,
+        "latitude": 37.561476,
+        "longitude": 127.008281,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 1035,
+        "distance_m": 2750,
+        "latitude": 37.563624,
+        "longitude": 127.009109,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 1135,
+        "distance_m": 3000,
+        "latitude": 37.56654,
+        "longitude": 127.005902,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 1221,
+        "distance_m": 3250,
+        "latitude": 37.568752,
+        "longitude": 127.006394,
+        "speed_kmh": 10.43
+      },
+      {
+        "elapsed_s": 1307,
+        "distance_m": 3500,
+        "latitude": 37.567761,
+        "longitude": 127.018615,
+        "speed_kmh": 10.43
+      },
+      {
+        "elapsed_s": 1394,
+        "distance_m": 3750,
+        "latitude": 37.569744,
+        "longitude": 127.019945,
+        "speed_kmh": 10.43
+      },
+      {
+        "elapsed_s": 1480,
+        "distance_m": 4000,
+        "latitude": 37.575583,
+        "longitude": 126.993693,
+        "speed_kmh": 10.43
+      }
+    ]
+  },
+  {
+    "case_id": "LC-15",
+    "scenario": "very_slow_with_distance_left",
+    "scenario_note": "느리지만 남은 거리가 많고 완주 우선",
+    "language": "ko",
+    "completed_km": 3,
+    "distance_m": 3000,
+    "elapsed_s": 1320,
+    "split_paces_s": [
+      430,
+      440,
+      450
+    ],
+    "plan": {
+      "distance_m": 5000,
+      "pace_min_s": 420,
+      "pace_max_s": 450,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 5000,
+          "pace_min_s": 420,
+          "pace_max_s": 450
+        }
+      ],
+      "focus": "finish",
+      "condition": "low",
+      "coach_note": "느리지만 남은 거리가 많고 완주 우선"
+    },
+    "next_target_pace_min_s": 420,
+    "next_target_pace_max_s": 450,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.5,
+        "longitude": 127.01,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 108,
+        "distance_m": 250,
+        "latitude": 37.502148,
+        "longitude": 127.010828,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 215,
+        "distance_m": 500,
+        "latitude": 37.504423,
+        "longitude": 127.010983,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 322,
+        "distance_m": 750,
+        "latitude": 37.506635,
+        "longitude": 127.011475,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 430,
+        "distance_m": 1000,
+        "latitude": 37.507932,
+        "longitude": 127.015316,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 540,
+        "distance_m": 1250,
+        "latitude": 37.509915,
+        "longitude": 127.016645,
+        "speed_kmh": 8.18
+      },
+      {
+        "elapsed_s": 650,
+        "distance_m": 1500,
+        "latitude": 37.513344,
+        "longitude": 127.007636,
+        "speed_kmh": 8.18
+      },
+      {
+        "elapsed_s": 760,
+        "distance_m": 1750,
+        "latitude": 37.515567,
+        "longitude": 127.007242,
+        "speed_kmh": 8.18
+      },
+      {
+        "elapsed_s": 870,
+        "distance_m": 2000,
+        "latitude": 37.517181,
+        "longitude": 127.016621,
+        "speed_kmh": 8.18
+      },
+      {
+        "elapsed_s": 982,
+        "distance_m": 2250,
+        "latitude": 37.519329,
+        "longitude": 127.017449,
+        "speed_kmh": 8.0
+      },
+      {
+        "elapsed_s": 1095,
+        "distance_m": 2500,
+        "latitude": 37.522117,
+        "longitude": 127.014916,
+        "speed_kmh": 8.0
+      },
+      {
+        "elapsed_s": 1208,
+        "distance_m": 2750,
+        "latitude": 37.524328,
+        "longitude": 127.015407,
+        "speed_kmh": 8.0
+      },
+      {
+        "elapsed_s": 1320,
+        "distance_m": 3000,
+        "latitude": 37.523795,
+        "longitude": 127.025947,
+        "speed_kmh": 8.0
+      }
+    ]
+  },
+  {
+    "case_id": "LC-16",
+    "scenario": "consistent_easy_effort",
+    "scenario_note": "편안하고 일관된 페이스",
+    "language": "ko",
+    "completed_km": 4,
+    "distance_m": 4000,
+    "elapsed_s": 1678,
+    "split_paces_s": [
+      420,
+      418,
+      421,
+      419
+    ],
+    "plan": {
+      "distance_m": 6000,
+      "pace_min_s": 410,
+      "pace_max_s": 440,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 6000,
+          "pace_min_s": 410,
+          "pace_max_s": 440
+        }
+      ],
+      "focus": "finish",
+      "condition": "good",
+      "coach_note": "편안하고 일관된 페이스"
+    },
+    "next_target_pace_min_s": 410,
+    "next_target_pace_max_s": 440,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.51,
+        "longitude": 127.02,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 105,
+        "distance_m": 250,
+        "latitude": 37.512212,
+        "longitude": 127.020492,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 210,
+        "distance_m": 500,
+        "latitude": 37.513966,
+        "longitude": 127.022658,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 315,
+        "distance_m": 750,
+        "latitude": 37.515949,
+        "longitude": 127.023987,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 420,
+        "distance_m": 1000,
+        "latitude": 37.518896,
+        "longitude": 127.018424,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 524,
+        "distance_m": 1250,
+        "latitude": 37.52112,
+        "longitude": 127.01803,
+        "speed_kmh": 8.61
+      },
+      {
+        "elapsed_s": 629,
+        "distance_m": 1500,
+        "latitude": 37.522886,
+        "longitude": 127.024966,
+        "speed_kmh": 8.61
+      },
+      {
+        "elapsed_s": 734,
+        "distance_m": 1750,
+        "latitude": 37.525034,
+        "longitude": 127.025794,
+        "speed_kmh": 8.61
+      },
+      {
+        "elapsed_s": 838,
+        "distance_m": 2000,
+        "latitude": 37.527693,
+        "longitude": 127.023933,
+        "speed_kmh": 8.61
+      },
+      {
+        "elapsed_s": 943,
+        "distance_m": 2250,
+        "latitude": 37.529905,
+        "longitude": 127.024425,
+        "speed_kmh": 8.55
+      },
+      {
+        "elapsed_s": 1048,
+        "distance_m": 2500,
+        "latitude": 37.529829,
+        "longitude": 127.033291,
+        "speed_kmh": 8.55
+      },
+      {
+        "elapsed_s": 1154,
+        "distance_m": 2750,
+        "latitude": 37.531812,
+        "longitude": 127.03462,
+        "speed_kmh": 8.55
+      },
+      {
+        "elapsed_s": 1259,
+        "distance_m": 3000,
+        "latitude": 37.536687,
+        "longitude": 127.015272,
+        "speed_kmh": 8.55
+      },
+      {
+        "elapsed_s": 1364,
+        "distance_m": 3250,
+        "latitude": 37.538911,
+        "longitude": 127.014878,
+        "speed_kmh": 8.59
+      },
+      {
+        "elapsed_s": 1469,
+        "distance_m": 3500,
+        "latitude": 37.540067,
+        "longitude": 127.031588,
+        "speed_kmh": 8.59
+      },
+      {
+        "elapsed_s": 1573,
+        "distance_m": 3750,
+        "latitude": 37.542215,
+        "longitude": 127.032416,
+        "speed_kmh": 8.59
+      },
+      {
+        "elapsed_s": 1678,
+        "distance_m": 4000,
+        "latitude": 37.545387,
+        "longitude": 127.027866,
+        "speed_kmh": 8.59
+      }
+    ]
+  },
+  {
+    "case_id": "LC-17",
+    "scenario": "hill_and_fading",
+    "scenario_note": "페이스 저하와 오르막 예정",
+    "language": "ko",
+    "completed_km": 3,
+    "distance_m": 3000,
+    "elapsed_s": 1215,
+    "split_paces_s": [
+      380,
+      405,
+      430
+    ],
+    "plan": {
+      "distance_m": 5000,
+      "pace_min_s": 390,
+      "pace_max_s": 420,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 5000,
+          "pace_min_s": 390,
+          "pace_max_s": 420
+        }
+      ],
+      "focus": "finish",
+      "condition": "good",
+      "coach_note": "페이스 저하와 오르막 예정"
+    },
+    "next_target_pace_min_s": 390,
+    "next_target_pace_max_s": 420,
+    "upcoming_hills": [
+      {
+        "distance_ahead_m": 250,
+        "length_m": 500
+      }
+    ],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.52,
+        "longitude": 127.03,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 95,
+        "distance_m": 250,
+        "latitude": 37.521983,
+        "longitude": 127.031329,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 190,
+        "distance_m": 500,
+        "latitude": 37.524448,
+        "longitude": 127.029212,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 285,
+        "distance_m": 750,
+        "latitude": 37.526672,
+        "longitude": 127.028818,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 380,
+        "distance_m": 1000,
+        "latitude": 37.528591,
+        "longitude": 127.033311,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 481,
+        "distance_m": 1250,
+        "latitude": 37.530738,
+        "longitude": 127.034139,
+        "speed_kmh": 8.89
+      },
+      {
+        "elapsed_s": 582,
+        "distance_m": 1500,
+        "latitude": 37.53327,
+        "longitude": 127.03295,
+        "speed_kmh": 8.89
+      },
+      {
+        "elapsed_s": 684,
+        "distance_m": 1750,
+        "latitude": 37.535482,
+        "longitude": 127.033442,
+        "speed_kmh": 8.89
+      },
+      {
+        "elapsed_s": 785,
+        "distance_m": 2000,
+        "latitude": 37.535863,
+        "longitude": 127.040634,
+        "speed_kmh": 8.89
+      },
+      {
+        "elapsed_s": 893,
+        "distance_m": 2250,
+        "latitude": 37.537846,
+        "longitude": 127.041964,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1000,
+        "distance_m": 2500,
+        "latitude": 37.542239,
+        "longitude": 127.026059,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1107,
+        "distance_m": 2750,
+        "latitude": 37.544463,
+        "longitude": 127.025665,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1215,
+        "distance_m": 3000,
+        "latitude": 37.545772,
+        "longitude": 127.039934,
+        "speed_kmh": 8.37
+      }
+    ]
+  },
+  {
+    "case_id": "LC-18",
+    "scenario": "last_split_fast_time_focus",
+    "scenario_note": "마지막 구간에서 목표 범위 안으로 빨라짐",
+    "language": "ko",
+    "completed_km": 3,
+    "distance_m": 3000,
+    "elapsed_s": 1120,
+    "split_paces_s": [
+      390,
+      380,
+      350
+    ],
+    "plan": {
+      "distance_m": 5000,
+      "pace_min_s": 350,
+      "pace_max_s": 380,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 5000,
+          "pace_min_s": 350,
+          "pace_max_s": 380
+        }
+      ],
+      "focus": "time",
+      "condition": "good",
+      "coach_note": "마지막 구간에서 목표 범위 안으로 빨라짐"
+    },
+    "next_target_pace_min_s": 350,
+    "next_target_pace_max_s": 380,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.53,
+        "longitude": 127.04,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 98,
+        "distance_m": 250,
+        "latitude": 37.532224,
+        "longitude": 127.039606,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 195,
+        "distance_m": 500,
+        "latitude": 37.534295,
+        "longitude": 127.041656,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 292,
+        "distance_m": 750,
+        "latitude": 37.536443,
+        "longitude": 127.042484,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 390,
+        "distance_m": 1000,
+        "latitude": 37.538847,
+        "longitude": 127.041967,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 485,
+        "distance_m": 1250,
+        "latitude": 37.541058,
+        "longitude": 127.042459,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 580,
+        "distance_m": 1500,
+        "latitude": 37.541897,
+        "longitude": 127.047977,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 675,
+        "distance_m": 1750,
+        "latitude": 37.54388,
+        "longitude": 127.049306,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 770,
+        "distance_m": 2000,
+        "latitude": 37.547791,
+        "longitude": 127.036847,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 858,
+        "distance_m": 2250,
+        "latitude": 37.550015,
+        "longitude": 127.036453,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 945,
+        "distance_m": 2500,
+        "latitude": 37.551476,
+        "longitude": 127.04828,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 1032,
+        "distance_m": 2750,
+        "latitude": 37.553624,
+        "longitude": 127.049108,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 1120,
+        "distance_m": 3000,
+        "latitude": 37.55654,
+        "longitude": 127.045901,
+        "speed_kmh": 10.29
+      }
+    ]
+  },
+  {
+    "case_id": "LC-19",
+    "scenario": "four_km_fade_with_hill",
+    "scenario_note": "페이스가 점차 느려지고 300m 앞에 오르막",
+    "language": "ko",
+    "completed_km": 4,
+    "distance_m": 4000,
+    "elapsed_s": 1635,
+    "split_paces_s": [
+      370,
+      395,
+      425,
+      445
+    ],
+    "plan": {
+      "distance_m": 6000,
+      "pace_min_s": 390,
+      "pace_max_s": 420,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 6000,
+          "pace_min_s": 390,
+          "pace_max_s": 420
+        }
+      ],
+      "focus": "finish",
+      "condition": "good",
+      "coach_note": "페이스가 점차 느려지고 300m 앞에 오르막"
+    },
+    "next_target_pace_min_s": 390,
+    "next_target_pace_max_s": 420,
+    "upcoming_hills": [
+      {
+        "distance_ahead_m": 300,
+        "length_m": 450
+      }
+    ],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.54,
+        "longitude": 127.05,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 92,
+        "distance_m": 250,
+        "latitude": 37.542148,
+        "longitude": 127.050828,
+        "speed_kmh": 9.73
+      },
+      {
+        "elapsed_s": 185,
+        "distance_m": 500,
+        "latitude": 37.544423,
+        "longitude": 127.050984,
+        "speed_kmh": 9.73
+      },
+      {
+        "elapsed_s": 278,
+        "distance_m": 750,
+        "latitude": 37.546635,
+        "longitude": 127.051475,
+        "speed_kmh": 9.73
+      },
+      {
+        "elapsed_s": 370,
+        "distance_m": 1000,
+        "latitude": 37.547932,
+        "longitude": 127.055319,
+        "speed_kmh": 9.73
+      },
+      {
+        "elapsed_s": 469,
+        "distance_m": 1250,
+        "latitude": 37.549915,
+        "longitude": 127.056648,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 568,
+        "distance_m": 1500,
+        "latitude": 37.553344,
+        "longitude": 127.047635,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 666,
+        "distance_m": 1750,
+        "latitude": 37.555567,
+        "longitude": 127.047241,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 765,
+        "distance_m": 2000,
+        "latitude": 37.557181,
+        "longitude": 127.056625,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 871,
+        "distance_m": 2250,
+        "latitude": 37.559329,
+        "longitude": 127.057453,
+        "speed_kmh": 8.47
+      },
+      {
+        "elapsed_s": 977,
+        "distance_m": 2500,
+        "latitude": 37.562117,
+        "longitude": 127.054918,
+        "speed_kmh": 8.47
+      },
+      {
+        "elapsed_s": 1084,
+        "distance_m": 2750,
+        "latitude": 37.564328,
+        "longitude": 127.05541,
+        "speed_kmh": 8.47
+      },
+      {
+        "elapsed_s": 1190,
+        "distance_m": 3000,
+        "latitude": 37.563795,
+        "longitude": 127.065956,
+        "speed_kmh": 8.47
+      },
+      {
+        "elapsed_s": 1301,
+        "distance_m": 3250,
+        "latitude": 37.565778,
+        "longitude": 127.067286,
+        "speed_kmh": 8.09
+      },
+      {
+        "elapsed_s": 1412,
+        "distance_m": 3500,
+        "latitude": 37.571135,
+        "longitude": 127.044482,
+        "speed_kmh": 8.09
+      },
+      {
+        "elapsed_s": 1524,
+        "distance_m": 3750,
+        "latitude": 37.573359,
+        "longitude": 127.044087,
+        "speed_kmh": 8.09
+      },
+      {
+        "elapsed_s": 1635,
+        "distance_m": 4000,
+        "latitude": 37.574362,
+        "longitude": 127.063249,
+        "speed_kmh": 8.09
+      }
+    ]
+  },
+  {
+    "case_id": "LC-20",
+    "scenario": "steady_below_target_finish",
+    "scenario_note": "목표보다 느리지만 일정하게 완주 우선",
+    "language": "ko",
+    "completed_km": 4,
+    "distance_m": 4000,
+    "elapsed_s": 1630,
+    "split_paces_s": [
+      405,
+      408,
+      410,
+      407
+    ],
+    "plan": {
+      "distance_m": 6000,
+      "pace_min_s": 370,
+      "pace_max_s": 400,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 6000,
+          "pace_min_s": 370,
+          "pace_max_s": 400
+        }
+      ],
+      "focus": "finish",
+      "condition": "good",
+      "coach_note": "목표보다 느리지만 일정하게 완주 우선"
+    },
+    "next_target_pace_min_s": 370,
+    "next_target_pace_max_s": 400,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.5,
+        "longitude": 127.06,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 101,
+        "distance_m": 250,
+        "latitude": 37.502212,
+        "longitude": 127.060492,
+        "speed_kmh": 8.89
+      },
+      {
+        "elapsed_s": 202,
+        "distance_m": 500,
+        "latitude": 37.503966,
+        "longitude": 127.062658,
+        "speed_kmh": 8.89
+      },
+      {
+        "elapsed_s": 304,
+        "distance_m": 750,
+        "latitude": 37.505949,
+        "longitude": 127.063987,
+        "speed_kmh": 8.89
+      },
+      {
+        "elapsed_s": 405,
+        "distance_m": 1000,
+        "latitude": 37.508896,
+        "longitude": 127.058424,
+        "speed_kmh": 8.89
+      },
+      {
+        "elapsed_s": 507,
+        "distance_m": 1250,
+        "latitude": 37.51112,
+        "longitude": 127.05803,
+        "speed_kmh": 8.82
+      },
+      {
+        "elapsed_s": 609,
+        "distance_m": 1500,
+        "latitude": 37.512886,
+        "longitude": 127.064966,
+        "speed_kmh": 8.82
+      },
+      {
+        "elapsed_s": 711,
+        "distance_m": 1750,
+        "latitude": 37.515034,
+        "longitude": 127.065793,
+        "speed_kmh": 8.82
+      },
+      {
+        "elapsed_s": 813,
+        "distance_m": 2000,
+        "latitude": 37.517693,
+        "longitude": 127.063932,
+        "speed_kmh": 8.82
+      },
+      {
+        "elapsed_s": 915,
+        "distance_m": 2250,
+        "latitude": 37.519905,
+        "longitude": 127.064424,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 1018,
+        "distance_m": 2500,
+        "latitude": 37.519829,
+        "longitude": 127.07329,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 1121,
+        "distance_m": 2750,
+        "latitude": 37.521812,
+        "longitude": 127.074618,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 1223,
+        "distance_m": 3000,
+        "latitude": 37.526687,
+        "longitude": 127.055272,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 1325,
+        "distance_m": 3250,
+        "latitude": 37.528911,
+        "longitude": 127.054878,
+        "speed_kmh": 8.85
+      },
+      {
+        "elapsed_s": 1427,
+        "distance_m": 3500,
+        "latitude": 37.530067,
+        "longitude": 127.071587,
+        "speed_kmh": 8.85
+      },
+      {
+        "elapsed_s": 1528,
+        "distance_m": 3750,
+        "latitude": 37.532215,
+        "longitude": 127.072414,
+        "speed_kmh": 8.85
+      },
+      {
+        "elapsed_s": 1630,
+        "distance_m": 4000,
+        "latitude": 37.535387,
+        "longitude": 127.067865,
+        "speed_kmh": 8.85
+      }
+    ]
+  },
+  {
+    "case_id": "LC-21",
+    "scenario": "steady_below_target_time",
+    "scenario_note": "목표보다 느리고 기록 단축이 우선",
+    "language": "ko",
+    "completed_km": 4,
+    "distance_m": 4000,
+    "elapsed_s": 1630,
+    "split_paces_s": [
+      405,
+      408,
+      410,
+      407
+    ],
+    "plan": {
+      "distance_m": 6000,
+      "pace_min_s": 370,
+      "pace_max_s": 400,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 6000,
+          "pace_min_s": 370,
+          "pace_max_s": 400
+        }
+      ],
+      "focus": "time",
+      "condition": "good",
+      "coach_note": "목표보다 느리고 기록 단축이 우선"
+    },
+    "next_target_pace_min_s": 370,
+    "next_target_pace_max_s": 400,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.51,
+        "longitude": 127.0,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 101,
+        "distance_m": 250,
+        "latitude": 37.511983,
+        "longitude": 127.001329,
+        "speed_kmh": 8.89
+      },
+      {
+        "elapsed_s": 202,
+        "distance_m": 500,
+        "latitude": 37.514448,
+        "longitude": 126.999212,
+        "speed_kmh": 8.89
+      },
+      {
+        "elapsed_s": 304,
+        "distance_m": 750,
+        "latitude": 37.516672,
+        "longitude": 126.998818,
+        "speed_kmh": 8.89
+      },
+      {
+        "elapsed_s": 405,
+        "distance_m": 1000,
+        "latitude": 37.518591,
+        "longitude": 127.003311,
+        "speed_kmh": 8.89
+      },
+      {
+        "elapsed_s": 507,
+        "distance_m": 1250,
+        "latitude": 37.520738,
+        "longitude": 127.004139,
+        "speed_kmh": 8.82
+      },
+      {
+        "elapsed_s": 609,
+        "distance_m": 1500,
+        "latitude": 37.52327,
+        "longitude": 127.00295,
+        "speed_kmh": 8.82
+      },
+      {
+        "elapsed_s": 711,
+        "distance_m": 1750,
+        "latitude": 37.525482,
+        "longitude": 127.003441,
+        "speed_kmh": 8.82
+      },
+      {
+        "elapsed_s": 813,
+        "distance_m": 2000,
+        "latitude": 37.525863,
+        "longitude": 127.010633,
+        "speed_kmh": 8.82
+      },
+      {
+        "elapsed_s": 915,
+        "distance_m": 2250,
+        "latitude": 37.527846,
+        "longitude": 127.011962,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 1018,
+        "distance_m": 2500,
+        "latitude": 37.532239,
+        "longitude": 126.99606,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 1121,
+        "distance_m": 2750,
+        "latitude": 37.534463,
+        "longitude": 126.995666,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 1223,
+        "distance_m": 3000,
+        "latitude": 37.535772,
+        "longitude": 127.009933,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 1325,
+        "distance_m": 3250,
+        "latitude": 37.537919,
+        "longitude": 127.010761,
+        "speed_kmh": 8.85
+      },
+      {
+        "elapsed_s": 1427,
+        "distance_m": 3500,
+        "latitude": 37.540963,
+        "longitude": 127.006883,
+        "speed_kmh": 8.85
+      },
+      {
+        "elapsed_s": 1528,
+        "distance_m": 3750,
+        "latitude": 37.543175,
+        "longitude": 127.007374,
+        "speed_kmh": 8.85
+      },
+      {
+        "elapsed_s": 1630,
+        "distance_m": 4000,
+        "latitude": 37.541726,
+        "longitude": 127.021266,
+        "speed_kmh": 8.85
+      }
+    ]
+  },
+  {
+    "case_id": "LC-22",
+    "scenario": "short_remaining_distance",
+    "scenario_note": "완주까지 1km 남은 시점에서 페이스가 하락",
+    "language": "ko",
+    "completed_km": 4,
+    "distance_m": 4000,
+    "elapsed_s": 1625,
+    "split_paces_s": [
+      380,
+      395,
+      420,
+      430
+    ],
+    "plan": {
+      "distance_m": 5000,
+      "pace_min_s": 390,
+      "pace_max_s": 420,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 5000,
+          "pace_min_s": 390,
+          "pace_max_s": 420
+        }
+      ],
+      "focus": "finish",
+      "condition": "good",
+      "coach_note": "완주까지 1km 남은 시점에서 페이스가 하락"
+    },
+    "next_target_pace_min_s": 390,
+    "next_target_pace_max_s": 420,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.52,
+        "longitude": 127.01,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 95,
+        "distance_m": 250,
+        "latitude": 37.522224,
+        "longitude": 127.009606,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 190,
+        "distance_m": 500,
+        "latitude": 37.524295,
+        "longitude": 127.011656,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 285,
+        "distance_m": 750,
+        "latitude": 37.526443,
+        "longitude": 127.012484,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 380,
+        "distance_m": 1000,
+        "latitude": 37.528847,
+        "longitude": 127.011967,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 479,
+        "distance_m": 1250,
+        "latitude": 37.531058,
+        "longitude": 127.012458,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 578,
+        "distance_m": 1500,
+        "latitude": 37.531897,
+        "longitude": 127.017976,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 676,
+        "distance_m": 1750,
+        "latitude": 37.53388,
+        "longitude": 127.019305,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 775,
+        "distance_m": 2000,
+        "latitude": 37.537791,
+        "longitude": 127.006847,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 880,
+        "distance_m": 2250,
+        "latitude": 37.540015,
+        "longitude": 127.006453,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 985,
+        "distance_m": 2500,
+        "latitude": 37.541476,
+        "longitude": 127.018279,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 1090,
+        "distance_m": 2750,
+        "latitude": 37.543624,
+        "longitude": 127.019106,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 1195,
+        "distance_m": 3000,
+        "latitude": 37.54654,
+        "longitude": 127.0159,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 1303,
+        "distance_m": 3250,
+        "latitude": 37.548752,
+        "longitude": 127.016392,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1410,
+        "distance_m": 3500,
+        "latitude": 37.547761,
+        "longitude": 127.02861,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1517,
+        "distance_m": 3750,
+        "latitude": 37.549744,
+        "longitude": 127.02994,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1625,
+        "distance_m": 4000,
+        "latitude": 37.555583,
+        "longitude": 127.003695,
+        "speed_kmh": 8.37
+      }
+    ]
+  },
+  {
+    "case_id": "LC-23",
+    "scenario": "long_remaining_distance",
+    "scenario_note": "완주까지 7km 남은 초반에 페이스가 하락",
+    "language": "ko",
+    "completed_km": 3,
+    "distance_m": 3000,
+    "elapsed_s": 1195,
+    "split_paces_s": [
+      380,
+      395,
+      420
+    ],
+    "plan": {
+      "distance_m": 10000,
+      "pace_min_s": 390,
+      "pace_max_s": 420,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 10000,
+          "pace_min_s": 390,
+          "pace_max_s": 420
+        }
+      ],
+      "focus": "finish",
+      "condition": "good",
+      "coach_note": "완주까지 7km 남은 초반에 페이스가 하락"
+    },
+    "next_target_pace_min_s": 390,
+    "next_target_pace_max_s": 420,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.53,
+        "longitude": 127.02,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 95,
+        "distance_m": 250,
+        "latitude": 37.532148,
+        "longitude": 127.020828,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 190,
+        "distance_m": 500,
+        "latitude": 37.534423,
+        "longitude": 127.020984,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 285,
+        "distance_m": 750,
+        "latitude": 37.536635,
+        "longitude": 127.021475,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 380,
+        "distance_m": 1000,
+        "latitude": 37.537932,
+        "longitude": 127.025318,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 479,
+        "distance_m": 1250,
+        "latitude": 37.539915,
+        "longitude": 127.026647,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 578,
+        "distance_m": 1500,
+        "latitude": 37.543344,
+        "longitude": 127.017635,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 676,
+        "distance_m": 1750,
+        "latitude": 37.545567,
+        "longitude": 127.017241,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 775,
+        "distance_m": 2000,
+        "latitude": 37.547181,
+        "longitude": 127.026624,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 880,
+        "distance_m": 2250,
+        "latitude": 37.549329,
+        "longitude": 127.027452,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 985,
+        "distance_m": 2500,
+        "latitude": 37.552117,
+        "longitude": 127.024918,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 1090,
+        "distance_m": 2750,
+        "latitude": 37.554328,
+        "longitude": 127.025409,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 1195,
+        "distance_m": 3000,
+        "latitude": 37.553795,
+        "longitude": 127.035954,
+        "speed_kmh": 8.57
+      }
+    ]
+  },
+  {
+    "case_id": "LC-24",
+    "scenario": "no_plan_hill_approaching",
+    "scenario_note": "자유 달리기이며 120m 앞에 긴 오르막",
+    "language": "ko",
+    "completed_km": 3,
+    "distance_m": 3000,
+    "elapsed_s": 1185,
+    "split_paces_s": [
+      390,
+      395,
+      400
+    ],
+    "plan": null,
+    "next_target_pace_min_s": null,
+    "next_target_pace_max_s": null,
+    "upcoming_hills": [
+      {
+        "distance_ahead_m": 120,
+        "length_m": 600
+      }
+    ],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.54,
+        "longitude": 127.03,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 98,
+        "distance_m": 250,
+        "latitude": 37.542212,
+        "longitude": 127.030492,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 195,
+        "distance_m": 500,
+        "latitude": 37.543966,
+        "longitude": 127.032659,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 292,
+        "distance_m": 750,
+        "latitude": 37.545949,
+        "longitude": 127.033989,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 390,
+        "distance_m": 1000,
+        "latitude": 37.548896,
+        "longitude": 127.028423,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 489,
+        "distance_m": 1250,
+        "latitude": 37.55112,
+        "longitude": 127.028029,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 588,
+        "distance_m": 1500,
+        "latitude": 37.552886,
+        "longitude": 127.034968,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 686,
+        "distance_m": 1750,
+        "latitude": 37.555034,
+        "longitude": 127.035797,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 785,
+        "distance_m": 2000,
+        "latitude": 37.557693,
+        "longitude": 127.033935,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 885,
+        "distance_m": 2250,
+        "latitude": 37.559905,
+        "longitude": 127.034426,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 985,
+        "distance_m": 2500,
+        "latitude": 37.559829,
+        "longitude": 127.043297,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 1085,
+        "distance_m": 2750,
+        "latitude": 37.561812,
+        "longitude": 127.044626,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 1185,
+        "distance_m": 3000,
+        "latitude": 37.566687,
+        "longitude": 127.02527,
+        "speed_kmh": 9.0
+      }
+    ]
+  },
+  {
+    "case_id": "LC-25",
+    "scenario": "low_condition_fast_pace",
+    "scenario_note": "컨디션이 낮은데 목표보다 빠르게 달림",
+    "language": "ko",
+    "completed_km": 3,
+    "distance_m": 3000,
+    "elapsed_s": 1045,
+    "split_paces_s": [
+      340,
+      350,
+      355
+    ],
+    "plan": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 5000,
+          "pace_min_s": 360,
+          "pace_max_s": 390
+        }
+      ],
+      "focus": "finish",
+      "condition": "low",
+      "coach_note": "컨디션이 낮은데 목표보다 빠르게 달림"
+    },
+    "next_target_pace_min_s": 360,
+    "next_target_pace_max_s": 390,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.5,
+        "longitude": 127.04,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 85,
+        "distance_m": 250,
+        "latitude": 37.501983,
+        "longitude": 127.041329,
+        "speed_kmh": 10.59
+      },
+      {
+        "elapsed_s": 170,
+        "distance_m": 500,
+        "latitude": 37.504448,
+        "longitude": 127.039212,
+        "speed_kmh": 10.59
+      },
+      {
+        "elapsed_s": 255,
+        "distance_m": 750,
+        "latitude": 37.506672,
+        "longitude": 127.038818,
+        "speed_kmh": 10.59
+      },
+      {
+        "elapsed_s": 340,
+        "distance_m": 1000,
+        "latitude": 37.508591,
+        "longitude": 127.043311,
+        "speed_kmh": 10.59
+      },
+      {
+        "elapsed_s": 428,
+        "distance_m": 1250,
+        "latitude": 37.510738,
+        "longitude": 127.044138,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 515,
+        "distance_m": 1500,
+        "latitude": 37.51327,
+        "longitude": 127.042949,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 602,
+        "distance_m": 1750,
+        "latitude": 37.515482,
+        "longitude": 127.043441,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 690,
+        "distance_m": 2000,
+        "latitude": 37.515863,
+        "longitude": 127.050632,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 779,
+        "distance_m": 2250,
+        "latitude": 37.517846,
+        "longitude": 127.051961,
+        "speed_kmh": 10.14
+      },
+      {
+        "elapsed_s": 868,
+        "distance_m": 2500,
+        "latitude": 37.522239,
+        "longitude": 127.03606,
+        "speed_kmh": 10.14
+      },
+      {
+        "elapsed_s": 956,
+        "distance_m": 2750,
+        "latitude": 37.524463,
+        "longitude": 127.035666,
+        "speed_kmh": 10.14
+      },
+      {
+        "elapsed_s": 1045,
+        "distance_m": 3000,
+        "latitude": 37.525772,
+        "longitude": 127.049932,
+        "speed_kmh": 10.14
+      }
+    ]
+  },
+  {
+    "case_id": "LC-26",
+    "scenario": "low_condition_hill_and_fade",
+    "scenario_note": "컨디션 저하와 페이스 하락, 가까운 긴 오르막",
+    "language": "ko",
+    "completed_km": 4,
+    "distance_m": 4000,
+    "elapsed_s": 1735,
+    "split_paces_s": [
+      400,
+      425,
+      450,
+      460
+    ],
+    "plan": {
+      "distance_m": 6000,
+      "pace_min_s": 420,
+      "pace_max_s": 450,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 6000,
+          "pace_min_s": 420,
+          "pace_max_s": 450
+        }
+      ],
+      "focus": "finish",
+      "condition": "low",
+      "coach_note": "컨디션 저하와 페이스 하락, 가까운 긴 오르막"
+    },
+    "next_target_pace_min_s": 420,
+    "next_target_pace_max_s": 450,
+    "upcoming_hills": [
+      {
+        "distance_ahead_m": 80,
+        "length_m": 800
+      }
+    ],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.51,
+        "longitude": 127.05,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 100,
+        "distance_m": 250,
+        "latitude": 37.512224,
+        "longitude": 127.049606,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 200,
+        "distance_m": 500,
+        "latitude": 37.514295,
+        "longitude": 127.051655,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 300,
+        "distance_m": 750,
+        "latitude": 37.516443,
+        "longitude": 127.052483,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 400,
+        "distance_m": 1000,
+        "latitude": 37.518847,
+        "longitude": 127.051966,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 506,
+        "distance_m": 1250,
+        "latitude": 37.521058,
+        "longitude": 127.052458,
+        "speed_kmh": 8.47
+      },
+      {
+        "elapsed_s": 612,
+        "distance_m": 1500,
+        "latitude": 37.521897,
+        "longitude": 127.057975,
+        "speed_kmh": 8.47
+      },
+      {
+        "elapsed_s": 719,
+        "distance_m": 1750,
+        "latitude": 37.52388,
+        "longitude": 127.059304,
+        "speed_kmh": 8.47
+      },
+      {
+        "elapsed_s": 825,
+        "distance_m": 2000,
+        "latitude": 37.527791,
+        "longitude": 127.046848,
+        "speed_kmh": 8.47
+      },
+      {
+        "elapsed_s": 937,
+        "distance_m": 2250,
+        "latitude": 37.530015,
+        "longitude": 127.046454,
+        "speed_kmh": 8.0
+      },
+      {
+        "elapsed_s": 1050,
+        "distance_m": 2500,
+        "latitude": 37.531476,
+        "longitude": 127.058277,
+        "speed_kmh": 8.0
+      },
+      {
+        "elapsed_s": 1163,
+        "distance_m": 2750,
+        "latitude": 37.533624,
+        "longitude": 127.059105,
+        "speed_kmh": 8.0
+      },
+      {
+        "elapsed_s": 1275,
+        "distance_m": 3000,
+        "latitude": 37.53654,
+        "longitude": 127.055899,
+        "speed_kmh": 8.0
+      },
+      {
+        "elapsed_s": 1390,
+        "distance_m": 3250,
+        "latitude": 37.538752,
+        "longitude": 127.056391,
+        "speed_kmh": 7.83
+      },
+      {
+        "elapsed_s": 1505,
+        "distance_m": 3500,
+        "latitude": 37.537761,
+        "longitude": 127.068608,
+        "speed_kmh": 7.83
+      },
+      {
+        "elapsed_s": 1620,
+        "distance_m": 3750,
+        "latitude": 37.539744,
+        "longitude": 127.069937,
+        "speed_kmh": 7.83
+      },
+      {
+        "elapsed_s": 1735,
+        "distance_m": 4000,
+        "latitude": 37.545583,
+        "longitude": 127.043696,
+        "speed_kmh": 7.83
+      }
+    ]
+  },
+  {
+    "case_id": "LC-27",
+    "scenario": "pace_surge_then_drop",
+    "scenario_note": "중간에 급격한 페이스 변화가 있음",
+    "language": "ko",
+    "completed_km": 4,
+    "distance_m": 4000,
+    "elapsed_s": 1510,
+    "split_paces_s": [
+      360,
+      330,
+      430,
+      390
+    ],
+    "plan": {
+      "distance_m": 6000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 6000,
+          "pace_min_s": 360,
+          "pace_max_s": 390
+        }
+      ],
+      "focus": "time",
+      "condition": "good",
+      "coach_note": "중간에 급격한 페이스 변화가 있음"
+    },
+    "next_target_pace_min_s": 360,
+    "next_target_pace_max_s": 390,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.52,
+        "longitude": 127.06,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 90,
+        "distance_m": 250,
+        "latitude": 37.522148,
+        "longitude": 127.060828,
+        "speed_kmh": 10.0
+      },
+      {
+        "elapsed_s": 180,
+        "distance_m": 500,
+        "latitude": 37.524423,
+        "longitude": 127.060983,
+        "speed_kmh": 10.0
+      },
+      {
+        "elapsed_s": 270,
+        "distance_m": 750,
+        "latitude": 37.526635,
+        "longitude": 127.061475,
+        "speed_kmh": 10.0
+      },
+      {
+        "elapsed_s": 360,
+        "distance_m": 1000,
+        "latitude": 37.527932,
+        "longitude": 127.065317,
+        "speed_kmh": 10.0
+      },
+      {
+        "elapsed_s": 442,
+        "distance_m": 1250,
+        "latitude": 37.529915,
+        "longitude": 127.066647,
+        "speed_kmh": 10.91
+      },
+      {
+        "elapsed_s": 525,
+        "distance_m": 1500,
+        "latitude": 37.533344,
+        "longitude": 127.057636,
+        "speed_kmh": 10.91
+      },
+      {
+        "elapsed_s": 608,
+        "distance_m": 1750,
+        "latitude": 37.535567,
+        "longitude": 127.057242,
+        "speed_kmh": 10.91
+      },
+      {
+        "elapsed_s": 690,
+        "distance_m": 2000,
+        "latitude": 37.537181,
+        "longitude": 127.066623,
+        "speed_kmh": 10.91
+      },
+      {
+        "elapsed_s": 798,
+        "distance_m": 2250,
+        "latitude": 37.539329,
+        "longitude": 127.067451,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 905,
+        "distance_m": 2500,
+        "latitude": 37.542117,
+        "longitude": 127.064917,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1012,
+        "distance_m": 2750,
+        "latitude": 37.544328,
+        "longitude": 127.065409,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1120,
+        "distance_m": 3000,
+        "latitude": 37.543795,
+        "longitude": 127.075952,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1218,
+        "distance_m": 3250,
+        "latitude": 37.545778,
+        "longitude": 127.077281,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 1315,
+        "distance_m": 3500,
+        "latitude": 37.551135,
+        "longitude": 127.054483,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 1412,
+        "distance_m": 3750,
+        "latitude": 37.553359,
+        "longitude": 127.054089,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 1510,
+        "distance_m": 4000,
+        "latitude": 37.554362,
+        "longitude": 127.073246,
+        "speed_kmh": 9.23
+      }
+    ]
+  },
+  {
+    "case_id": "LC-28",
+    "scenario": "progressive_negative_split_finish",
+    "scenario_note": "완주 우선으로 점진적으로 빨라짐",
+    "language": "ko",
+    "completed_km": 4,
+    "distance_m": 4000,
+    "elapsed_s": 1630,
+    "split_paces_s": [
+      430,
+      415,
+      400,
+      385
+    ],
+    "plan": {
+      "distance_m": 6000,
+      "pace_min_s": 380,
+      "pace_max_s": 410,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 6000,
+          "pace_min_s": 380,
+          "pace_max_s": 410
+        }
+      ],
+      "focus": "finish",
+      "condition": "good",
+      "coach_note": "완주 우선으로 점진적으로 빨라짐"
+    },
+    "next_target_pace_min_s": 380,
+    "next_target_pace_max_s": 410,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.53,
+        "longitude": 127.0,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 108,
+        "distance_m": 250,
+        "latitude": 37.532212,
+        "longitude": 127.000492,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 215,
+        "distance_m": 500,
+        "latitude": 37.533966,
+        "longitude": 127.002659,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 322,
+        "distance_m": 750,
+        "latitude": 37.535949,
+        "longitude": 127.003988,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 430,
+        "distance_m": 1000,
+        "latitude": 37.538896,
+        "longitude": 126.998424,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 534,
+        "distance_m": 1250,
+        "latitude": 37.54112,
+        "longitude": 126.998029,
+        "speed_kmh": 8.67
+      },
+      {
+        "elapsed_s": 638,
+        "distance_m": 1500,
+        "latitude": 37.542886,
+        "longitude": 127.004968,
+        "speed_kmh": 8.67
+      },
+      {
+        "elapsed_s": 741,
+        "distance_m": 1750,
+        "latitude": 37.545034,
+        "longitude": 127.005796,
+        "speed_kmh": 8.67
+      },
+      {
+        "elapsed_s": 845,
+        "distance_m": 2000,
+        "latitude": 37.547693,
+        "longitude": 127.003934,
+        "speed_kmh": 8.67
+      },
+      {
+        "elapsed_s": 945,
+        "distance_m": 2250,
+        "latitude": 37.549905,
+        "longitude": 127.004426,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 1045,
+        "distance_m": 2500,
+        "latitude": 37.549829,
+        "longitude": 127.013295,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 1145,
+        "distance_m": 2750,
+        "latitude": 37.551812,
+        "longitude": 127.014624,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 1245,
+        "distance_m": 3000,
+        "latitude": 37.556687,
+        "longitude": 126.995271,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 1341,
+        "distance_m": 3250,
+        "latitude": 37.558911,
+        "longitude": 126.994876,
+        "speed_kmh": 9.35
+      },
+      {
+        "elapsed_s": 1437,
+        "distance_m": 3500,
+        "latitude": 37.560067,
+        "longitude": 127.011591,
+        "speed_kmh": 9.35
+      },
+      {
+        "elapsed_s": 1534,
+        "distance_m": 3750,
+        "latitude": 37.562215,
+        "longitude": 127.012419,
+        "speed_kmh": 9.35
+      },
+      {
+        "elapsed_s": 1630,
+        "distance_m": 4000,
+        "latitude": 37.565387,
+        "longitude": 127.007868,
+        "speed_kmh": 9.35
+      }
+    ]
+  },
+  {
+    "case_id": "LC-29",
+    "scenario": "progressive_negative_split_time",
+    "scenario_note": "기록 우선으로 점진적으로 빨라짐",
+    "language": "ko",
+    "completed_km": 4,
+    "distance_m": 4000,
+    "elapsed_s": 1630,
+    "split_paces_s": [
+      430,
+      415,
+      400,
+      385
+    ],
+    "plan": {
+      "distance_m": 6000,
+      "pace_min_s": 370,
+      "pace_max_s": 400,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 6000,
+          "pace_min_s": 370,
+          "pace_max_s": 400
+        }
+      ],
+      "focus": "time",
+      "condition": "good",
+      "coach_note": "기록 우선으로 점진적으로 빨라짐"
+    },
+    "next_target_pace_min_s": 370,
+    "next_target_pace_max_s": 400,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.54,
+        "longitude": 127.01,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 108,
+        "distance_m": 250,
+        "latitude": 37.541983,
+        "longitude": 127.01133,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 215,
+        "distance_m": 500,
+        "latitude": 37.544448,
+        "longitude": 127.009212,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 322,
+        "distance_m": 750,
+        "latitude": 37.546672,
+        "longitude": 127.008817,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 430,
+        "distance_m": 1000,
+        "latitude": 37.548591,
+        "longitude": 127.013312,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 534,
+        "distance_m": 1250,
+        "latitude": 37.550738,
+        "longitude": 127.01414,
+        "speed_kmh": 8.67
+      },
+      {
+        "elapsed_s": 638,
+        "distance_m": 1500,
+        "latitude": 37.55327,
+        "longitude": 127.012951,
+        "speed_kmh": 8.67
+      },
+      {
+        "elapsed_s": 741,
+        "distance_m": 1750,
+        "latitude": 37.555482,
+        "longitude": 127.013443,
+        "speed_kmh": 8.67
+      },
+      {
+        "elapsed_s": 845,
+        "distance_m": 2000,
+        "latitude": 37.555863,
+        "longitude": 127.020637,
+        "speed_kmh": 8.67
+      },
+      {
+        "elapsed_s": 945,
+        "distance_m": 2250,
+        "latitude": 37.557846,
+        "longitude": 127.021967,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 1045,
+        "distance_m": 2500,
+        "latitude": 37.562239,
+        "longitude": 127.006058,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 1145,
+        "distance_m": 2750,
+        "latitude": 37.564463,
+        "longitude": 127.005664,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 1245,
+        "distance_m": 3000,
+        "latitude": 37.565772,
+        "longitude": 127.019937,
+        "speed_kmh": 9.0
+      },
+      {
+        "elapsed_s": 1341,
+        "distance_m": 3250,
+        "latitude": 37.567919,
+        "longitude": 127.020765,
+        "speed_kmh": 9.35
+      },
+      {
+        "elapsed_s": 1437,
+        "distance_m": 3500,
+        "latitude": 37.570963,
+        "longitude": 127.016885,
+        "speed_kmh": 9.35
+      },
+      {
+        "elapsed_s": 1534,
+        "distance_m": 3750,
+        "latitude": 37.573175,
+        "longitude": 127.017377,
+        "speed_kmh": 9.35
+      },
+      {
+        "elapsed_s": 1630,
+        "distance_m": 4000,
+        "latitude": 37.571726,
+        "longitude": 127.031275,
+        "speed_kmh": 9.35
+      }
+    ]
+  },
+  {
+    "case_id": "LC-30",
+    "scenario": "target_changes_to_recovery",
+    "scenario_note": "다음 구간 목표가 빠른 구간에서 회복 페이스로 바뀜",
+    "language": "ko",
+    "completed_km": 3,
+    "distance_m": 3000,
+    "elapsed_s": 1065,
+    "split_paces_s": [
+      360,
+      355,
+      350
+    ],
+    "plan": {
+      "distance_m": 5000,
+      "pace_min_s": 410,
+      "pace_max_s": 440,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 3000,
+          "pace_min_s": 350,
+          "pace_max_s": 380
+        },
+        {
+          "start_m": 3000,
+          "end_m": 5000,
+          "pace_min_s": 410,
+          "pace_max_s": 440
+        }
+      ],
+      "focus": "time",
+      "condition": "good",
+      "coach_note": "다음 구간 목표가 빠른 구간에서 회복 페이스로 바뀜"
+    },
+    "next_target_pace_min_s": 410,
+    "next_target_pace_max_s": 440,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.5,
+        "longitude": 127.02,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 90,
+        "distance_m": 250,
+        "latitude": 37.502224,
+        "longitude": 127.019606,
+        "speed_kmh": 10.0
+      },
+      {
+        "elapsed_s": 180,
+        "distance_m": 500,
+        "latitude": 37.504295,
+        "longitude": 127.021655,
+        "speed_kmh": 10.0
+      },
+      {
+        "elapsed_s": 270,
+        "distance_m": 750,
+        "latitude": 37.506443,
+        "longitude": 127.022483,
+        "speed_kmh": 10.0
+      },
+      {
+        "elapsed_s": 360,
+        "distance_m": 1000,
+        "latitude": 37.508847,
+        "longitude": 127.021966,
+        "speed_kmh": 10.0
+      },
+      {
+        "elapsed_s": 449,
+        "distance_m": 1250,
+        "latitude": 37.511058,
+        "longitude": 127.022458,
+        "speed_kmh": 10.14
+      },
+      {
+        "elapsed_s": 538,
+        "distance_m": 1500,
+        "latitude": 37.511897,
+        "longitude": 127.027974,
+        "speed_kmh": 10.14
+      },
+      {
+        "elapsed_s": 626,
+        "distance_m": 1750,
+        "latitude": 37.51388,
+        "longitude": 127.029303,
+        "speed_kmh": 10.14
+      },
+      {
+        "elapsed_s": 715,
+        "distance_m": 2000,
+        "latitude": 37.517791,
+        "longitude": 127.016848,
+        "speed_kmh": 10.14
+      },
+      {
+        "elapsed_s": 803,
+        "distance_m": 2250,
+        "latitude": 37.520015,
+        "longitude": 127.016454,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 890,
+        "distance_m": 2500,
+        "latitude": 37.521476,
+        "longitude": 127.028276,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 977,
+        "distance_m": 2750,
+        "latitude": 37.523624,
+        "longitude": 127.029104,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 1065,
+        "distance_m": 3000,
+        "latitude": 37.52654,
+        "longitude": 127.025899,
+        "speed_kmh": 10.29
+      }
+    ]
+  },
+  {
+    "case_id": "LC-31",
+    "scenario": "target_changes_to_faster",
+    "scenario_note": "다음 구간 목표가 느린 구간에서 빠른 구간으로 바뀜",
+    "language": "ko",
+    "completed_km": 3,
+    "distance_m": 3000,
+    "elapsed_s": 1245,
+    "split_paces_s": [
+      420,
+      415,
+      410
+    ],
+    "plan": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 3000,
+          "pace_min_s": 410,
+          "pace_max_s": 440
+        },
+        {
+          "start_m": 3000,
+          "end_m": 5000,
+          "pace_min_s": 360,
+          "pace_max_s": 390
+        }
+      ],
+      "focus": "time",
+      "condition": "good",
+      "coach_note": "다음 구간 목표가 느린 구간에서 빠른 구간으로 바뀜"
+    },
+    "next_target_pace_min_s": 360,
+    "next_target_pace_max_s": 390,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.51,
+        "longitude": 127.03,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 105,
+        "distance_m": 250,
+        "latitude": 37.512148,
+        "longitude": 127.030828,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 210,
+        "distance_m": 500,
+        "latitude": 37.514423,
+        "longitude": 127.030983,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 315,
+        "distance_m": 750,
+        "latitude": 37.516635,
+        "longitude": 127.031475,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 420,
+        "distance_m": 1000,
+        "latitude": 37.517932,
+        "longitude": 127.035317,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 524,
+        "distance_m": 1250,
+        "latitude": 37.519915,
+        "longitude": 127.036646,
+        "speed_kmh": 8.67
+      },
+      {
+        "elapsed_s": 628,
+        "distance_m": 1500,
+        "latitude": 37.523344,
+        "longitude": 127.027636,
+        "speed_kmh": 8.67
+      },
+      {
+        "elapsed_s": 731,
+        "distance_m": 1750,
+        "latitude": 37.525567,
+        "longitude": 127.027242,
+        "speed_kmh": 8.67
+      },
+      {
+        "elapsed_s": 835,
+        "distance_m": 2000,
+        "latitude": 37.527181,
+        "longitude": 127.036622,
+        "speed_kmh": 8.67
+      },
+      {
+        "elapsed_s": 937,
+        "distance_m": 2250,
+        "latitude": 37.529329,
+        "longitude": 127.03745,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 1040,
+        "distance_m": 2500,
+        "latitude": 37.532117,
+        "longitude": 127.034916,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 1143,
+        "distance_m": 2750,
+        "latitude": 37.534328,
+        "longitude": 127.035408,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 1245,
+        "distance_m": 3000,
+        "latitude": 37.533795,
+        "longitude": 127.04595,
+        "speed_kmh": 8.78
+      }
+    ]
+  },
+  {
+    "case_id": "LC-32",
+    "scenario": "hill_ahead_after_fast_splits",
+    "scenario_note": "목표보다 빠르게 달렸고 오르막이 가까움",
+    "language": "ko",
+    "completed_km": 3,
+    "distance_m": 3000,
+    "elapsed_s": 1050,
+    "split_paces_s": [
+      345,
+      350,
+      355
+    ],
+    "plan": {
+      "distance_m": 5000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 5000,
+          "pace_min_s": 360,
+          "pace_max_s": 390
+        }
+      ],
+      "focus": "finish",
+      "condition": "good",
+      "coach_note": "목표보다 빠르게 달렸고 오르막이 가까움"
+    },
+    "next_target_pace_min_s": 360,
+    "next_target_pace_max_s": 390,
+    "upcoming_hills": [
+      {
+        "distance_ahead_m": 150,
+        "length_m": 500
+      }
+    ],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.52,
+        "longitude": 127.04,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 86,
+        "distance_m": 250,
+        "latitude": 37.522212,
+        "longitude": 127.040492,
+        "speed_kmh": 10.43
+      },
+      {
+        "elapsed_s": 172,
+        "distance_m": 500,
+        "latitude": 37.523966,
+        "longitude": 127.042659,
+        "speed_kmh": 10.43
+      },
+      {
+        "elapsed_s": 259,
+        "distance_m": 750,
+        "latitude": 37.525949,
+        "longitude": 127.043988,
+        "speed_kmh": 10.43
+      },
+      {
+        "elapsed_s": 345,
+        "distance_m": 1000,
+        "latitude": 37.528896,
+        "longitude": 127.038424,
+        "speed_kmh": 10.43
+      },
+      {
+        "elapsed_s": 433,
+        "distance_m": 1250,
+        "latitude": 37.53112,
+        "longitude": 127.03803,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 520,
+        "distance_m": 1500,
+        "latitude": 37.532886,
+        "longitude": 127.044967,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 607,
+        "distance_m": 1750,
+        "latitude": 37.535034,
+        "longitude": 127.045795,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 695,
+        "distance_m": 2000,
+        "latitude": 37.537693,
+        "longitude": 127.043933,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 784,
+        "distance_m": 2250,
+        "latitude": 37.539905,
+        "longitude": 127.044425,
+        "speed_kmh": 10.14
+      },
+      {
+        "elapsed_s": 873,
+        "distance_m": 2500,
+        "latitude": 37.539829,
+        "longitude": 127.053293,
+        "speed_kmh": 10.14
+      },
+      {
+        "elapsed_s": 961,
+        "distance_m": 2750,
+        "latitude": 37.541812,
+        "longitude": 127.054622,
+        "speed_kmh": 10.14
+      },
+      {
+        "elapsed_s": 1050,
+        "distance_m": 3000,
+        "latitude": 37.546687,
+        "longitude": 127.035271,
+        "speed_kmh": 10.14
+      }
+    ]
+  },
+  {
+    "case_id": "LC-33",
+    "scenario": "hill_ahead_after_slow_splits",
+    "scenario_note": "목표보다 느린 흐름과 오르막 예정",
+    "language": "ko",
+    "completed_km": 3,
+    "distance_m": 3000,
+    "elapsed_s": 1320,
+    "split_paces_s": [
+      430,
+      440,
+      450
+    ],
+    "plan": {
+      "distance_m": 5000,
+      "pace_min_s": 390,
+      "pace_max_s": 420,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 5000,
+          "pace_min_s": 390,
+          "pace_max_s": 420
+        }
+      ],
+      "focus": "finish",
+      "condition": "good",
+      "coach_note": "목표보다 느린 흐름과 오르막 예정"
+    },
+    "next_target_pace_min_s": 390,
+    "next_target_pace_max_s": 420,
+    "upcoming_hills": [
+      {
+        "distance_ahead_m": 200,
+        "length_m": 400
+      }
+    ],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.53,
+        "longitude": 127.05,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 108,
+        "distance_m": 250,
+        "latitude": 37.531983,
+        "longitude": 127.051329,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 215,
+        "distance_m": 500,
+        "latitude": 37.534448,
+        "longitude": 127.049212,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 322,
+        "distance_m": 750,
+        "latitude": 37.536672,
+        "longitude": 127.048818,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 430,
+        "distance_m": 1000,
+        "latitude": 37.538591,
+        "longitude": 127.053312,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 540,
+        "distance_m": 1250,
+        "latitude": 37.540738,
+        "longitude": 127.05414,
+        "speed_kmh": 8.18
+      },
+      {
+        "elapsed_s": 650,
+        "distance_m": 1500,
+        "latitude": 37.54327,
+        "longitude": 127.052951,
+        "speed_kmh": 8.18
+      },
+      {
+        "elapsed_s": 760,
+        "distance_m": 1750,
+        "latitude": 37.545482,
+        "longitude": 127.053442,
+        "speed_kmh": 8.18
+      },
+      {
+        "elapsed_s": 870,
+        "distance_m": 2000,
+        "latitude": 37.545863,
+        "longitude": 127.060636,
+        "speed_kmh": 8.18
+      },
+      {
+        "elapsed_s": 982,
+        "distance_m": 2250,
+        "latitude": 37.547846,
+        "longitude": 127.061965,
+        "speed_kmh": 8.0
+      },
+      {
+        "elapsed_s": 1095,
+        "distance_m": 2500,
+        "latitude": 37.552239,
+        "longitude": 127.046059,
+        "speed_kmh": 8.0
+      },
+      {
+        "elapsed_s": 1208,
+        "distance_m": 2750,
+        "latitude": 37.554463,
+        "longitude": 127.045665,
+        "speed_kmh": 8.0
+      },
+      {
+        "elapsed_s": 1320,
+        "distance_m": 3000,
+        "latitude": 37.555772,
+        "longitude": 127.059936,
+        "speed_kmh": 8.0
+      }
+    ]
+  },
+  {
+    "case_id": "LC-34",
+    "scenario": "no_plan_variable_pace",
+    "scenario_note": "자유 달리기 중 페이스가 크게 변함",
+    "language": "ko",
+    "completed_km": 4,
+    "distance_m": 4000,
+    "elapsed_s": 1565,
+    "split_paces_s": [
+      350,
+      420,
+      365,
+      430
+    ],
+    "plan": null,
+    "next_target_pace_min_s": null,
+    "next_target_pace_max_s": null,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.54,
+        "longitude": 127.06,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 88,
+        "distance_m": 250,
+        "latitude": 37.542224,
+        "longitude": 127.059606,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 175,
+        "distance_m": 500,
+        "latitude": 37.544295,
+        "longitude": 127.061656,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 262,
+        "distance_m": 750,
+        "latitude": 37.546443,
+        "longitude": 127.062484,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 350,
+        "distance_m": 1000,
+        "latitude": 37.548847,
+        "longitude": 127.061967,
+        "speed_kmh": 10.29
+      },
+      {
+        "elapsed_s": 455,
+        "distance_m": 1250,
+        "latitude": 37.551058,
+        "longitude": 127.062459,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 560,
+        "distance_m": 1500,
+        "latitude": 37.551897,
+        "longitude": 127.067978,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 665,
+        "distance_m": 1750,
+        "latitude": 37.55388,
+        "longitude": 127.069308,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 770,
+        "distance_m": 2000,
+        "latitude": 37.557791,
+        "longitude": 127.056847,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 861,
+        "distance_m": 2250,
+        "latitude": 37.560015,
+        "longitude": 127.056452,
+        "speed_kmh": 9.86
+      },
+      {
+        "elapsed_s": 952,
+        "distance_m": 2500,
+        "latitude": 37.561476,
+        "longitude": 127.068281,
+        "speed_kmh": 9.86
+      },
+      {
+        "elapsed_s": 1044,
+        "distance_m": 2750,
+        "latitude": 37.563624,
+        "longitude": 127.069109,
+        "speed_kmh": 9.86
+      },
+      {
+        "elapsed_s": 1135,
+        "distance_m": 3000,
+        "latitude": 37.56654,
+        "longitude": 127.065902,
+        "speed_kmh": 9.86
+      },
+      {
+        "elapsed_s": 1243,
+        "distance_m": 3250,
+        "latitude": 37.568752,
+        "longitude": 127.066394,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1350,
+        "distance_m": 3500,
+        "latitude": 37.567761,
+        "longitude": 127.078615,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1457,
+        "distance_m": 3750,
+        "latitude": 37.569744,
+        "longitude": 127.079945,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1565,
+        "distance_m": 4000,
+        "latitude": 37.575583,
+        "longitude": 127.053693,
+        "speed_kmh": 8.37
+      }
+    ]
+  },
+  {
+    "case_id": "LC-35",
+    "scenario": "no_plan_low_condition",
+    "scenario_note": "자유 달리기이며 컨디션이 낮음",
+    "language": "ko",
+    "completed_km": 3,
+    "distance_m": 3000,
+    "elapsed_s": 1260,
+    "split_paces_s": [
+      410,
+      420,
+      430
+    ],
+    "plan": null,
+    "next_target_pace_min_s": null,
+    "next_target_pace_max_s": null,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.5,
+        "longitude": 127.0,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 102,
+        "distance_m": 250,
+        "latitude": 37.502148,
+        "longitude": 127.000828,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 205,
+        "distance_m": 500,
+        "latitude": 37.504423,
+        "longitude": 127.000983,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 308,
+        "distance_m": 750,
+        "latitude": 37.506635,
+        "longitude": 127.001475,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 410,
+        "distance_m": 1000,
+        "latitude": 37.507932,
+        "longitude": 127.005316,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 515,
+        "distance_m": 1250,
+        "latitude": 37.509915,
+        "longitude": 127.006645,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 620,
+        "distance_m": 1500,
+        "latitude": 37.513344,
+        "longitude": 126.997636,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 725,
+        "distance_m": 1750,
+        "latitude": 37.515567,
+        "longitude": 126.997242,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 830,
+        "distance_m": 2000,
+        "latitude": 37.517181,
+        "longitude": 127.006621,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 938,
+        "distance_m": 2250,
+        "latitude": 37.519329,
+        "longitude": 127.007449,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1045,
+        "distance_m": 2500,
+        "latitude": 37.522117,
+        "longitude": 127.004916,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1152,
+        "distance_m": 2750,
+        "latitude": 37.524328,
+        "longitude": 127.005407,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1260,
+        "distance_m": 3000,
+        "latitude": 37.523795,
+        "longitude": 127.015947,
+        "speed_kmh": 8.37
+      }
+    ]
+  },
+  {
+    "case_id": "LC-36",
+    "scenario": "six_km_consistent_target",
+    "scenario_note": "6개 구간 동안 안정적으로 목표 안에 있음",
+    "language": "ko",
+    "completed_km": 6,
+    "distance_m": 6000,
+    "elapsed_s": 2248,
+    "split_paces_s": [
+      375,
+      372,
+      378,
+      374,
+      376,
+      373
+    ],
+    "plan": {
+      "distance_m": 8000,
+      "pace_min_s": 360,
+      "pace_max_s": 390,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 8000,
+          "pace_min_s": 360,
+          "pace_max_s": 390
+        }
+      ],
+      "focus": "time",
+      "condition": "good",
+      "coach_note": "6개 구간 동안 안정적으로 목표 안에 있음"
+    },
+    "next_target_pace_min_s": 360,
+    "next_target_pace_max_s": 390,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.51,
+        "longitude": 127.01,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 94,
+        "distance_m": 250,
+        "latitude": 37.512212,
+        "longitude": 127.010492,
+        "speed_kmh": 9.6
+      },
+      {
+        "elapsed_s": 188,
+        "distance_m": 500,
+        "latitude": 37.513966,
+        "longitude": 127.012658,
+        "speed_kmh": 9.6
+      },
+      {
+        "elapsed_s": 281,
+        "distance_m": 750,
+        "latitude": 37.515949,
+        "longitude": 127.013987,
+        "speed_kmh": 9.6
+      },
+      {
+        "elapsed_s": 375,
+        "distance_m": 1000,
+        "latitude": 37.518896,
+        "longitude": 127.008424,
+        "speed_kmh": 9.6
+      },
+      {
+        "elapsed_s": 468,
+        "distance_m": 1250,
+        "latitude": 37.52112,
+        "longitude": 127.00803,
+        "speed_kmh": 9.68
+      },
+      {
+        "elapsed_s": 561,
+        "distance_m": 1500,
+        "latitude": 37.522886,
+        "longitude": 127.014966,
+        "speed_kmh": 9.68
+      },
+      {
+        "elapsed_s": 654,
+        "distance_m": 1750,
+        "latitude": 37.525034,
+        "longitude": 127.015794,
+        "speed_kmh": 9.68
+      },
+      {
+        "elapsed_s": 747,
+        "distance_m": 2000,
+        "latitude": 37.527693,
+        "longitude": 127.013933,
+        "speed_kmh": 9.68
+      },
+      {
+        "elapsed_s": 841,
+        "distance_m": 2250,
+        "latitude": 37.529905,
+        "longitude": 127.014425,
+        "speed_kmh": 9.52
+      },
+      {
+        "elapsed_s": 936,
+        "distance_m": 2500,
+        "latitude": 37.529829,
+        "longitude": 127.023291,
+        "speed_kmh": 9.52
+      },
+      {
+        "elapsed_s": 1031,
+        "distance_m": 2750,
+        "latitude": 37.531812,
+        "longitude": 127.02462,
+        "speed_kmh": 9.52
+      },
+      {
+        "elapsed_s": 1125,
+        "distance_m": 3000,
+        "latitude": 37.536687,
+        "longitude": 127.005272,
+        "speed_kmh": 9.52
+      },
+      {
+        "elapsed_s": 1219,
+        "distance_m": 3250,
+        "latitude": 37.538911,
+        "longitude": 127.004878,
+        "speed_kmh": 9.63
+      },
+      {
+        "elapsed_s": 1312,
+        "distance_m": 3500,
+        "latitude": 37.540067,
+        "longitude": 127.021588,
+        "speed_kmh": 9.63
+      },
+      {
+        "elapsed_s": 1405,
+        "distance_m": 3750,
+        "latitude": 37.542215,
+        "longitude": 127.022416,
+        "speed_kmh": 9.63
+      },
+      {
+        "elapsed_s": 1499,
+        "distance_m": 4000,
+        "latitude": 37.545387,
+        "longitude": 127.017866,
+        "speed_kmh": 9.63
+      },
+      {
+        "elapsed_s": 1593,
+        "distance_m": 4250,
+        "latitude": 37.547598,
+        "longitude": 127.018358,
+        "speed_kmh": 9.57
+      },
+      {
+        "elapsed_s": 1687,
+        "distance_m": 4500,
+        "latitude": 37.545692,
+        "longitude": 127.033924,
+        "speed_kmh": 9.57
+      },
+      {
+        "elapsed_s": 1781,
+        "distance_m": 4750,
+        "latitude": 37.547675,
+        "longitude": 127.035253,
+        "speed_kmh": 9.57
+      },
+      {
+        "elapsed_s": 1875,
+        "distance_m": 5000,
+        "latitude": 37.554478,
+        "longitude": 127.00212,
+        "speed_kmh": 9.57
+      },
+      {
+        "elapsed_s": 1968,
+        "distance_m": 5250,
+        "latitude": 37.556702,
+        "longitude": 127.001726,
+        "speed_kmh": 9.65
+      },
+      {
+        "elapsed_s": 2061,
+        "distance_m": 5500,
+        "latitude": 37.557248,
+        "longitude": 127.02821,
+        "speed_kmh": 9.65
+      },
+      {
+        "elapsed_s": 2155,
+        "distance_m": 5750,
+        "latitude": 37.559396,
+        "longitude": 127.029038,
+        "speed_kmh": 9.65
+      },
+      {
+        "elapsed_s": 2248,
+        "distance_m": 6000,
+        "latitude": 37.56308,
+        "longitude": 127.021799,
+        "speed_kmh": 9.65
+      }
+    ]
+  },
+  {
+    "case_id": "LC-37",
+    "scenario": "six_km_fading_finish",
+    "scenario_note": "긴 구간 동안 페이스가 점차 느려짐",
+    "language": "ko",
+    "completed_km": 6,
+    "distance_m": 6000,
+    "elapsed_s": 2435,
+    "split_paces_s": [
+      370,
+      380,
+      395,
+      410,
+      430,
+      450
+    ],
+    "plan": {
+      "distance_m": 8000,
+      "pace_min_s": 390,
+      "pace_max_s": 420,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 8000,
+          "pace_min_s": 390,
+          "pace_max_s": 420
+        }
+      ],
+      "focus": "finish",
+      "condition": "good",
+      "coach_note": "긴 구간 동안 페이스가 점차 느려짐"
+    },
+    "next_target_pace_min_s": 390,
+    "next_target_pace_max_s": 420,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.52,
+        "longitude": 127.02,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 92,
+        "distance_m": 250,
+        "latitude": 37.521983,
+        "longitude": 127.021329,
+        "speed_kmh": 9.73
+      },
+      {
+        "elapsed_s": 185,
+        "distance_m": 500,
+        "latitude": 37.524448,
+        "longitude": 127.019212,
+        "speed_kmh": 9.73
+      },
+      {
+        "elapsed_s": 278,
+        "distance_m": 750,
+        "latitude": 37.526672,
+        "longitude": 127.018818,
+        "speed_kmh": 9.73
+      },
+      {
+        "elapsed_s": 370,
+        "distance_m": 1000,
+        "latitude": 37.528591,
+        "longitude": 127.023311,
+        "speed_kmh": 9.73
+      },
+      {
+        "elapsed_s": 465,
+        "distance_m": 1250,
+        "latitude": 37.530738,
+        "longitude": 127.024139,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 560,
+        "distance_m": 1500,
+        "latitude": 37.53327,
+        "longitude": 127.02295,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 655,
+        "distance_m": 1750,
+        "latitude": 37.535482,
+        "longitude": 127.023442,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 750,
+        "distance_m": 2000,
+        "latitude": 37.535863,
+        "longitude": 127.030634,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 849,
+        "distance_m": 2250,
+        "latitude": 37.537846,
+        "longitude": 127.031964,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 948,
+        "distance_m": 2500,
+        "latitude": 37.542239,
+        "longitude": 127.016059,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 1046,
+        "distance_m": 2750,
+        "latitude": 37.544463,
+        "longitude": 127.015665,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 1145,
+        "distance_m": 3000,
+        "latitude": 37.545772,
+        "longitude": 127.029934,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 1247,
+        "distance_m": 3250,
+        "latitude": 37.547919,
+        "longitude": 127.030762,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 1350,
+        "distance_m": 3500,
+        "latitude": 37.550963,
+        "longitude": 127.026884,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 1453,
+        "distance_m": 3750,
+        "latitude": 37.553175,
+        "longitude": 127.027375,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 1555,
+        "distance_m": 4000,
+        "latitude": 37.551726,
+        "longitude": 127.041269,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 1663,
+        "distance_m": 4250,
+        "latitude": 37.553709,
+        "longitude": 127.042598,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1770,
+        "distance_m": 4500,
+        "latitude": 37.560031,
+        "longitude": 127.012907,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1877,
+        "distance_m": 4750,
+        "latitude": 37.562255,
+        "longitude": 127.012513,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1985,
+        "distance_m": 5000,
+        "latitude": 37.562953,
+        "longitude": 127.036557,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 2097,
+        "distance_m": 5250,
+        "latitude": 37.565101,
+        "longitude": 127.037385,
+        "speed_kmh": 8.0
+      },
+      {
+        "elapsed_s": 2210,
+        "distance_m": 5500,
+        "latitude": 37.568657,
+        "longitude": 127.030817,
+        "speed_kmh": 8.0
+      },
+      {
+        "elapsed_s": 2323,
+        "distance_m": 5750,
+        "latitude": 37.570868,
+        "longitude": 127.031309,
+        "speed_kmh": 8.0
+      },
+      {
+        "elapsed_s": 2435,
+        "distance_m": 6000,
+        "latitude": 37.56759,
+        "longitude": 127.051903,
+        "speed_kmh": 8.0
+      }
+    ]
+  },
+  {
+    "case_id": "LC-38",
+    "scenario": "six_km_fading_time",
+    "scenario_note": "기록 우선이지만 장거리 페이스가 저하됨",
+    "language": "ko",
+    "completed_km": 6,
+    "distance_m": 6000,
+    "elapsed_s": 2435,
+    "split_paces_s": [
+      370,
+      380,
+      395,
+      410,
+      430,
+      450
+    ],
+    "plan": {
+      "distance_m": 8000,
+      "pace_min_s": 390,
+      "pace_max_s": 420,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 8000,
+          "pace_min_s": 390,
+          "pace_max_s": 420
+        }
+      ],
+      "focus": "time",
+      "condition": "good",
+      "coach_note": "기록 우선이지만 장거리 페이스가 저하됨"
+    },
+    "next_target_pace_min_s": 390,
+    "next_target_pace_max_s": 420,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.53,
+        "longitude": 127.03,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 92,
+        "distance_m": 250,
+        "latitude": 37.532224,
+        "longitude": 127.029606,
+        "speed_kmh": 9.73
+      },
+      {
+        "elapsed_s": 185,
+        "distance_m": 500,
+        "latitude": 37.534295,
+        "longitude": 127.031656,
+        "speed_kmh": 9.73
+      },
+      {
+        "elapsed_s": 278,
+        "distance_m": 750,
+        "latitude": 37.536443,
+        "longitude": 127.032484,
+        "speed_kmh": 9.73
+      },
+      {
+        "elapsed_s": 370,
+        "distance_m": 1000,
+        "latitude": 37.538847,
+        "longitude": 127.031967,
+        "speed_kmh": 9.73
+      },
+      {
+        "elapsed_s": 465,
+        "distance_m": 1250,
+        "latitude": 37.541058,
+        "longitude": 127.032459,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 560,
+        "distance_m": 1500,
+        "latitude": 37.541897,
+        "longitude": 127.037977,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 655,
+        "distance_m": 1750,
+        "latitude": 37.54388,
+        "longitude": 127.039306,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 750,
+        "distance_m": 2000,
+        "latitude": 37.547791,
+        "longitude": 127.026847,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 849,
+        "distance_m": 2250,
+        "latitude": 37.550015,
+        "longitude": 127.026453,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 948,
+        "distance_m": 2500,
+        "latitude": 37.551476,
+        "longitude": 127.03828,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 1046,
+        "distance_m": 2750,
+        "latitude": 37.553624,
+        "longitude": 127.039108,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 1145,
+        "distance_m": 3000,
+        "latitude": 37.55654,
+        "longitude": 127.035901,
+        "speed_kmh": 9.11
+      },
+      {
+        "elapsed_s": 1247,
+        "distance_m": 3250,
+        "latitude": 37.558752,
+        "longitude": 127.036393,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 1350,
+        "distance_m": 3500,
+        "latitude": 37.557761,
+        "longitude": 127.048613,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 1453,
+        "distance_m": 3750,
+        "latitude": 37.559744,
+        "longitude": 127.049942,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 1555,
+        "distance_m": 4000,
+        "latitude": 37.565583,
+        "longitude": 127.023694,
+        "speed_kmh": 8.78
+      },
+      {
+        "elapsed_s": 1663,
+        "distance_m": 4250,
+        "latitude": 37.567807,
+        "longitude": 127.0233,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1770,
+        "distance_m": 4500,
+        "latitude": 37.568658,
+        "longitude": 127.044903,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1877,
+        "distance_m": 4750,
+        "latitude": 37.570805,
+        "longitude": 127.045731,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 1985,
+        "distance_m": 5000,
+        "latitude": 37.574233,
+        "longitude": 127.039835,
+        "speed_kmh": 8.37
+      },
+      {
+        "elapsed_s": 2097,
+        "distance_m": 5250,
+        "latitude": 37.576445,
+        "longitude": 127.040327,
+        "speed_kmh": 8.0
+      },
+      {
+        "elapsed_s": 2210,
+        "distance_m": 5500,
+        "latitude": 37.573624,
+        "longitude": 127.059249,
+        "speed_kmh": 8.0
+      },
+      {
+        "elapsed_s": 2323,
+        "distance_m": 5750,
+        "latitude": 37.575607,
+        "longitude": 127.060578,
+        "speed_kmh": 8.0
+      },
+      {
+        "elapsed_s": 2435,
+        "distance_m": 6000,
+        "latitude": 37.583374,
+        "longitude": 127.020541,
+        "speed_kmh": 8.0
+      }
+    ]
+  },
+  {
+    "case_id": "LC-39",
+    "scenario": "two_km_early_coaching",
+    "scenario_note": "초반 2km 진행 시점의 코칭",
+    "language": "ko",
+    "completed_km": 2,
+    "distance_m": 2000,
+    "elapsed_s": 770,
+    "split_paces_s": [
+      380,
+      390
+    ],
+    "plan": {
+      "distance_m": 4000,
+      "pace_min_s": 370,
+      "pace_max_s": 400,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 4000,
+          "pace_min_s": 370,
+          "pace_max_s": 400
+        }
+      ],
+      "focus": "finish",
+      "condition": "good",
+      "coach_note": "초반 2km 진행 시점의 코칭"
+    },
+    "next_target_pace_min_s": 370,
+    "next_target_pace_max_s": 400,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.54,
+        "longitude": 127.04,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 95,
+        "distance_m": 250,
+        "latitude": 37.542148,
+        "longitude": 127.040828,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 190,
+        "distance_m": 500,
+        "latitude": 37.544423,
+        "longitude": 127.040984,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 285,
+        "distance_m": 750,
+        "latitude": 37.546635,
+        "longitude": 127.041475,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 380,
+        "distance_m": 1000,
+        "latitude": 37.547932,
+        "longitude": 127.045319,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 478,
+        "distance_m": 1250,
+        "latitude": 37.549915,
+        "longitude": 127.046648,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 575,
+        "distance_m": 1500,
+        "latitude": 37.553344,
+        "longitude": 127.037635,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 672,
+        "distance_m": 1750,
+        "latitude": 37.555567,
+        "longitude": 127.037241,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 770,
+        "distance_m": 2000,
+        "latitude": 37.557181,
+        "longitude": 127.046625,
+        "speed_kmh": 9.23
+      }
+    ]
+  },
+  {
+    "case_id": "LC-40",
+    "scenario": "late_run_low_condition",
+    "scenario_note": "후반부 컨디션 저하와 페이스 하락",
+    "language": "ko",
+    "completed_km": 5,
+    "distance_m": 5000,
+    "elapsed_s": 2035,
+    "split_paces_s": [
+      380,
+      390,
+      405,
+      420,
+      440
+    ],
+    "plan": {
+      "distance_m": 7000,
+      "pace_min_s": 390,
+      "pace_max_s": 420,
+      "pace_segments": [
+        {
+          "start_m": 0,
+          "end_m": 7000,
+          "pace_min_s": 390,
+          "pace_max_s": 420
+        }
+      ],
+      "focus": "finish",
+      "condition": "low",
+      "coach_note": "후반부 컨디션 저하와 페이스 하락"
+    },
+    "next_target_pace_min_s": 390,
+    "next_target_pace_max_s": 420,
+    "upcoming_hills": [],
+    "gps_timeline": [
+      {
+        "elapsed_s": 0,
+        "distance_m": 0,
+        "latitude": 37.5,
+        "longitude": 127.05,
+        "speed_kmh": null
+      },
+      {
+        "elapsed_s": 95,
+        "distance_m": 250,
+        "latitude": 37.502212,
+        "longitude": 127.050492,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 190,
+        "distance_m": 500,
+        "latitude": 37.503966,
+        "longitude": 127.052658,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 285,
+        "distance_m": 750,
+        "latitude": 37.505949,
+        "longitude": 127.053987,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 380,
+        "distance_m": 1000,
+        "latitude": 37.508896,
+        "longitude": 127.048424,
+        "speed_kmh": 9.47
+      },
+      {
+        "elapsed_s": 478,
+        "distance_m": 1250,
+        "latitude": 37.51112,
+        "longitude": 127.04803,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 575,
+        "distance_m": 1500,
+        "latitude": 37.512886,
+        "longitude": 127.054966,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 672,
+        "distance_m": 1750,
+        "latitude": 37.515034,
+        "longitude": 127.055793,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 770,
+        "distance_m": 2000,
+        "latitude": 37.517693,
+        "longitude": 127.053932,
+        "speed_kmh": 9.23
+      },
+      {
+        "elapsed_s": 871,
+        "distance_m": 2250,
+        "latitude": 37.519905,
+        "longitude": 127.054424,
+        "speed_kmh": 8.89
+      },
+      {
+        "elapsed_s": 972,
+        "distance_m": 2500,
+        "latitude": 37.519829,
+        "longitude": 127.06329,
+        "speed_kmh": 8.89
+      },
+      {
+        "elapsed_s": 1074,
+        "distance_m": 2750,
+        "latitude": 37.521812,
+        "longitude": 127.064618,
+        "speed_kmh": 8.89
+      },
+      {
+        "elapsed_s": 1175,
+        "distance_m": 3000,
+        "latitude": 37.526687,
+        "longitude": 127.045272,
+        "speed_kmh": 8.89
+      },
+      {
+        "elapsed_s": 1280,
+        "distance_m": 3250,
+        "latitude": 37.528911,
+        "longitude": 127.044878,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 1385,
+        "distance_m": 3500,
+        "latitude": 37.530067,
+        "longitude": 127.061587,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 1490,
+        "distance_m": 3750,
+        "latitude": 37.532215,
+        "longitude": 127.062414,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 1595,
+        "distance_m": 4000,
+        "latitude": 37.535387,
+        "longitude": 127.057865,
+        "speed_kmh": 8.57
+      },
+      {
+        "elapsed_s": 1705,
+        "distance_m": 4250,
+        "latitude": 37.537598,
+        "longitude": 127.058356,
+        "speed_kmh": 8.18
+      },
+      {
+        "elapsed_s": 1815,
+        "distance_m": 4500,
+        "latitude": 37.535692,
+        "longitude": 127.073921,
+        "speed_kmh": 8.18
+      },
+      {
+        "elapsed_s": 1925,
+        "distance_m": 4750,
+        "latitude": 37.537675,
+        "longitude": 127.07525,
+        "speed_kmh": 8.18
+      },
+      {
+        "elapsed_s": 2035,
+        "distance_m": 5000,
+        "latitude": 37.544478,
+        "longitude": 127.042121,
+        "speed_kmh": 8.18
+      }
+    ]
+  }
+]

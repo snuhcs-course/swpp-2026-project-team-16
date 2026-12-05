@@ -152,6 +152,13 @@ data class BlockState(
 )
 
 @Serializable
+data class AnonymousBlock(
+    val id: Int,
+    @SerialName("source_title") val sourceTitle: String = "",
+    @SerialName("blocked_at") val blockedAt: String = "",
+)
+
+@Serializable
 data class BlockedUser(
     val username: String,
     @SerialName("display_name") val displayName: String = "",

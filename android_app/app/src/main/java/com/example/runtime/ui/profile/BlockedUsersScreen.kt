@@ -39,6 +39,7 @@ fun BlockedUsersScreen(
     onBack: () -> Unit,
     onOpenUser: (String) -> Unit,
     onUnblocked: (String) -> Unit,
+    onAnonymousUnblocked: () -> Unit = {},
 ) {
     LaunchedEffect(Unit) { viewModel.load() }
     BackHandler(onBack = onBack)
@@ -75,13 +76,16 @@ fun BlockedUsersScreen(
                     modifier = Modifier.align(Alignment.Center),
                 )
                 users == null -> Unit
-                users.isEmpty() -> Text(
+                users.isEmpty() && viewModel.anonymousBlocks.isEmpty() -> Text(
                     stringResource(R.string.blocked_users_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.align(Alignment.Center),
                 )
                 else -> LazyColumn(contentPadding = PaddingValues(vertical = Spacing.s)) {
+                    if (users.isNotEmpty()) {
+                        item(key = "named_header") { SectionHeader(stringResource(R.string.blocked_named_section)) }
+                    }
                     items(users, key = { it.username }) { user ->
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -113,8 +117,48 @@ fun BlockedUsersScreen(
                             ) { Text(stringResource(R.string.action_unblock)) }
                         }
                     }
+                    if (viewModel.anonymousBlocks.isNotEmpty()) {
+                        item(key = "anonymous_header") { SectionHeader(stringResource(R.string.blocked_anonymous_section)) }
+                    }
+                    items(viewModel.anonymousBlocks, key = { "anonymous_${it.id}" }) { block ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = Spacing.m, vertical = Spacing.s),
+                        ) {
+                            ProfileAvatar(bytes = null, initial = "?", size = 40.dp)
+                            Spacer(Modifier.width(Spacing.m))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(stringResource(R.string.blocked_anonymous_item), style = MaterialTheme.typography.titleSmall)
+                                if (block.sourceTitle.isNotBlank()) {
+                                    Text(
+                                        stringResource(R.string.blocked_anonymous_source, block.sourceTitle),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                            OutlinedButton(
+                                onClick = { viewModel.unblockAnonymous(block.id, onAnonymousUnblocked) },
+                                enabled = block.id !in viewModel.unblockingAnonymous,
+                            ) { Text(stringResource(R.string.action_unblock)) }
+                        }
+                    }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun SectionHeader(title: String) {
+    Text(
+        title,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = Spacing.m, end = Spacing.m, top = Spacing.m, bottom = Spacing.xs),
+    )
 }
