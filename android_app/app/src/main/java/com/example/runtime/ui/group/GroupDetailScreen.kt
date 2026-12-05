@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.runtime.R
+import com.example.runtime.ui.profile.BlockMenuButton
 import com.example.runtime.data.remote.GroupRanking
 import com.example.runtime.data.remote.RunningGroup
 import com.example.runtime.ui.auth.PasswordField
@@ -45,6 +46,7 @@ fun GroupDetailScreen(
     onOpenChat: () -> Unit,
     onLogInToJoin: () -> Unit,
     onOpenUser: (String) -> Unit = {},
+    onBlockUser: (String) -> Unit = {},
 ) {
     var showFullMap by remember { mutableStateOf(false) }
     var showLeaveDialog by remember { mutableStateOf(false) }
@@ -100,6 +102,8 @@ fun GroupDetailScreen(
                     IconButton(onClick = { showDeleteDialog = true }, enabled = !isWorking) {
                         Icon(painterResource(R.drawable.ic_delete), contentDescription = stringResource(R.string.action_delete_group))
                     }
+                } else {
+                    BlockMenuButton(stringResource(R.string.action_block_host)) { onBlockUser(group.host) }
                 }
             }
         }

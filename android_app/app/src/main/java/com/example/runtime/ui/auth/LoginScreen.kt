@@ -8,6 +8,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import com.example.runtime.R
 import com.example.runtime.ui.theme.Spacing
 
@@ -20,7 +21,7 @@ fun LoginScreen(
     onForgotPassword: () -> Unit,
     onNotNow: () -> Unit,
 ) {
-    var name by rememberSaveable { mutableStateOf("") }
+    var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     val uiState = authViewModel.uiState
 
@@ -32,7 +33,12 @@ fun LoginScreen(
     BackHandler(onBack = ::leave)
 
     AuthLayout(title = stringResource(R.string.title_log_in)) {
-        AuthTextField(value = name, onValueChange = { name = it }, label = stringResource(R.string.label_name))
+        AuthTextField(
+            value = email,
+            onValueChange = { email = it },
+            label = stringResource(R.string.label_email),
+            keyboardType = KeyboardType.Email
+        )
         Spacer(modifier = Modifier.height(Spacing.m))
         PasswordField(value = password, onValueChange = { password = it }, label = stringResource(R.string.label_password))
         TextButton(
@@ -50,7 +56,7 @@ fun LoginScreen(
             text = stringResource(R.string.action_log_in),
             isLoading = uiState.isLoading,
             error = uiState.error,
-            onClick = { authViewModel.login(name, password, onLoginSuccess) }
+            onClick = { authViewModel.login(email, password, onLoginSuccess) }
         )
         OrDivider()
         GoogleSignInButton(

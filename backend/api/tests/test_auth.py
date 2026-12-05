@@ -21,18 +21,32 @@ class RegisterTests(APITestCase):
         cache.clear()
 
     def register(self, **overrides):
-        body = {"username": "runner", "email": "r@test.com", "password": "password123", **overrides}
+        body = {"email": "r@test.com", "password": "password123", **overrides}
         return self.client.post(REGISTER_URL, body, format="json")
 
-    def test_register_trims_fields(self):
-        response = self.register(username=" runner ", email=" r@test.com ")
+    def test_register_trims_the_email_and_generates_a_username(self):
+        response = self.register(email=" r@test.com ")
 
         self.assertEqual(response.status_code, 201)
-        self.assertEqual((response.data["data"]["username"], response.data["data"]["email"]), ("runner", "r@test.com"))
+        self.assertEqual(response.data["data"]["email"], "r@test.com")
+        self.assertRegex(response.data["data"]["username"], r"^runner\d{6}$")
+        self.assertTrue(get_user_model().objects.filter(username=response.data["data"]["username"]).exists())
+
+    def test_generated_usernames_skip_taken_names(self):
+        get_user_model().objects.create_user(username="runner000001", email="x@test.com", password="password123")
+        with mock.patch("api.views.auth.secrets.randbelow", side_effect=[1, 2]):
+            response = self.register()
+
+        self.assertEqual(response.data["data"]["username"], "runner000002")
+
+    def test_a_sent_username_is_ignored(self):
+        response = self.register(username="chosen")
+
+        self.assertNotEqual(response.data["data"]["username"], "chosen")
 
     def test_invalid_input_is_rejected(self):
         cases = [
-            ({"username": "  "}, "All fields are required"),
+            ({"email": "  "}, "All fields are required"),
             ({"password": 12345678}, "All fields are required"),
             ({"email": "not-an-email"}, "Enter a valid email address"),
             ({"password": "short"}, "Password must be at least 8 characters"),
@@ -45,7 +59,7 @@ class RegisterTests(APITestCase):
     def test_duplicate_email_is_rejected(self):
         self.register()
 
-        response = self.register(username="other", email="R@Test.com")
+        response = self.register(email="R@Test.com")
 
         self.assertEqual((response.status_code, response.data["message"]), (400, "Email already exists"))
 
@@ -157,7 +171,7 @@ class LoginTests(APITestCase):
     def test_valid_credentials_return_token(self):
         response = self.client.post(
             LOGIN_URL,
-            {"username": "runner", "password": "password123"},
+            {"email": " R@Test.com ", "password": "password123"},
             format="json",
         )
 
@@ -168,29 +182,41 @@ class LoginTests(APITestCase):
     def test_missing_credentials_are_rejected(self):
         response = self.client.post(
             LOGIN_URL,
-            {"username": "runner"},
+            {"email": "r@test.com"},
             format="json",
         )
 
-        self.assertEqual(response.status_code, 400)
+        self.assertEqual((response.status_code, response.data["message"]), (400, "Email and password are required"))
 
     def test_wrong_password_is_rejected(self):
         response = self.client.post(
             LOGIN_URL,
-            {"username": "runner", "password": "wrong-password"},
+            {"email": "r@test.com", "password": "wrong-password"},
             format="json",
         )
 
-        self.assertEqual(response.status_code, 401)
+        self.assertEqual((response.status_code, response.data["message"]), (401, "Invalid email or password"))
 
-    def test_unknown_username_is_rejected(self):
+    def test_unknown_email_is_rejected(self):
         response = self.client.post(
             LOGIN_URL,
-            {"username": "unknown", "password": "password123"},
+            {"email": "unknown@test.com", "password": "password123"},
             format="json",
         )
 
         self.assertEqual(response.status_code, 401)
+
+    def test_shared_email_logs_in_the_account_whose_password_matches(self):
+        other = get_user_model().objects.create_user(username="twin", email="R@test.com", password="other-password")
+
+        response = self.client.post(LOGIN_URL, {"email": "r@test.com", "password": "other-password"}, format="json")
+
+        self.assertEqual(response.data["data"]["username"], other.username)
+
+    def test_older_apps_can_still_send_a_username(self):
+        response = self.client.post(LOGIN_URL, {"username": "runner", "password": "password123"}, format="json")
+
+        self.assertEqual(response.status_code, 200)
 
 
 class AuthThrottleTests(APITestCase):
@@ -200,7 +226,7 @@ class AuthThrottleTests(APITestCase):
         get_user_model().objects.create_user(username="runner", email="r@test.com", password="password123")
 
     def log_in(self, password="wrong-password", **extra):
-        return self.client.post(LOGIN_URL, {"username": "runner", "password": password}, format="json", **extra)
+        return self.client.post(LOGIN_URL, {"email": "r@test.com", "password": password}, format="json", **extra)
 
     def test_login_is_limited_per_ip(self):
         for _ in range(10):
@@ -228,14 +254,14 @@ class AuthThrottleTests(APITestCase):
 
     def test_register_is_limited_per_ip(self):
         for number in range(20):
-            body = {"username": f"runner{number}", "email": f"r{number}@test.com", "password": "password123"}
+            body = {"email": f"r{number}@test.com", "password": "password123"}
             self.assertEqual(self.client.post(REGISTER_URL, body, format="json").status_code, 201)
 
-        body = {"username": "late", "email": "late@test.com", "password": "password123"}
+        body = {"email": "late@test.com", "password": "password123"}
         response = self.client.post(REGISTER_URL, body, format="json")
 
         self.assertEqual(response.status_code, 429)
-        self.assertFalse(get_user_model().objects.filter(username="late").exists())
+        self.assertFalse(get_user_model().objects.filter(email="late@test.com").exists())
 
 
 class ProfileTests(APITestCase):

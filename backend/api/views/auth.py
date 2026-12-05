@@ -1,4 +1,5 @@
 import re
+import secrets
 
 from django.contrib.auth import get_user_model
 from django.conf import settings
@@ -29,6 +30,7 @@ MAX_USERNAME_LENGTH = 150
 DEFAULT_GOOGLE_USERNAME = "runner"
 USERNAME_INVALID_CHARS = re.compile(r"[^\w.@+-]")
 GOOGLE_SIGN_UP_ATTEMPTS = 3
+GENERATED_USERNAME_DIGITS = 6
 
 
 class ClientIpRateThrottle(SimpleRateThrottle):
@@ -42,6 +44,14 @@ class LoginThrottle(ClientIpRateThrottle):
 
 class RegisterThrottle(ClientIpRateThrottle):
     scope = "register"
+
+
+class NameCheckThrottle(ClientIpRateThrottle):
+    scope = "name_check"
+
+
+class PasswordChangeThrottle(ClientIpRateThrottle):
+    scope = "password_change"
 
 
 def _username_taken(name):
@@ -81,24 +91,42 @@ def _create_google_user(email, name):
     return user
 
 
+def _generated_username():
+    while True:
+        name = f"{DEFAULT_GOOGLE_USERNAME}{secrets.randbelow(10 ** GENERATED_USERNAME_DIGITS):0{GENERATED_USERNAME_DIGITS}d}"
+        if not _username_taken(name):
+            return name
+
+
+@api_view(["GET"])
+@throttle_classes([NameCheckThrottle])
+def name_availability(request):
+    nickname = (request.query_params.get("nickname") or "").strip()
+    if not nickname or len(nickname) > MAX_DISPLAY_NAME_LENGTH:
+        return Response(
+            {"status": "error", "message": f"Name must be 1 to {MAX_DISPLAY_NAME_LENGTH} characters."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    taken = nickname_taken(nickname, request.user if request.user.is_authenticated else None)
+    return Response({"status": "success", "data": {"available": not taken}}, status=status.HTTP_200_OK)
+
+
 @api_view(["POST"])
 @throttle_classes([RegisterThrottle])
 def register_user(request):
 
-    username = request.data.get("username")
     email = request.data.get("email")
     password = request.data.get("password")
     display_name = request.data.get("display_name") or ""
 
 
-    if not all(isinstance(value, str) and value.strip() for value in (username, email, password)):
+    if not all(isinstance(value, str) and value.strip() for value in (email, password)):
         return Response(
             {'status': 'error', "message": "All fields are required"},
             status=status.HTTP_400_BAD_REQUEST
         )
 
 
-    username = username.strip()
     email = email.strip()
 
     try:
@@ -122,13 +150,7 @@ def register_user(request):
         )
     display_name = display_name.strip()
 
-    if User.objects.filter(username=username).exists() or Profile.objects.filter(display_name__iexact=username).exists():
-        return Response(
-            {'status': 'error', "message": "Username already exists"},
-            status=status.HTTP_400_BAD_REQUEST
-        )
-
-    if display_name and display_name.lower() != username.lower() and nickname_taken(display_name):
+    if display_name and nickname_taken(display_name):
         return Response(
             {'status': 'error', "message": NICKNAME_TAKEN},
             status=status.HTTP_400_BAD_REQUEST
@@ -142,7 +164,7 @@ def register_user(request):
 
 
     user = User.objects.create_user(
-        username=username,
+        username=_generated_username(),
         email=email,
         password=password
     )
@@ -173,30 +195,32 @@ def register_user(request):
 
 
 
+def _user_for_login(identifier, password):
+    if "@" in identifier:
+        candidates = User.objects.filter(email__iexact=identifier).order_by("id")
+    else:
+        candidates = User.objects.filter(username=identifier)
+    return next((user for user in candidates if user.check_password(password)), None)
+
+
 @api_view(["POST"])
 @throttle_classes([LoginThrottle])
 def login_user(request):
-
-    username = request.data.get("username")
+    identifier = request.data.get("email") or request.data.get("username")
     password = request.data.get("password")
 
-
-    if not username or not password:
+    if not isinstance(identifier, str) or not identifier.strip() or not password:
         return Response(
-            {'status': 'error',"message": "Username and password are required"},
+            {'status': 'error', "message": "Email and password are required"},
             status=status.HTTP_400_BAD_REQUEST
         )
 
-
-    user = User.objects.filter(username=username).first()
-
-
-    if user is None or not user.check_password(password):
+    user = _user_for_login(identifier.strip(), password)
+    if user is None:
         return Response(
-            {'status': 'error', 'message': 'Invalid username or password'},
+            {'status': 'error', 'message': 'Invalid email or password'},
             status=status.HTTP_401_UNAUTHORIZED
         )
-
 
     token, created = Token.objects.get_or_create(user=user)
     log_activity(user, "logged_in", method="password")
@@ -348,3 +372,29 @@ def my_profile(request):
         },
         status=status.HTTP_200_OK
     )
+
+@api_view(["POST"])
+@throttle_classes([PasswordChangeThrottle])
+def change_password(request):
+    user = request.user
+    if not user.is_authenticated:
+        return Response(
+            {'status': 'error', 'message': 'Authentication credentials were not provided.'},
+            status=status.HTTP_401_UNAUTHORIZED
+        )
+    new_password = request.data.get("new_password")
+    if not isinstance(new_password, str) or len(new_password) < MIN_PASSWORD_LENGTH:
+        return Response(
+            {'status': 'error', "message": f"Password must be at least {MIN_PASSWORD_LENGTH} characters"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+    if user.has_usable_password():
+        current_password = request.data.get("current_password")
+        if not isinstance(current_password, str) or not user.check_password(current_password):
+            return Response(
+                {'status': 'error', 'message': 'The password is incorrect.'},
+                status=status.HTTP_403_FORBIDDEN
+            )
+    user.set_password(new_password)
+    user.save(update_fields=["password"])
+    return Response({'status': 'success', 'data': profile_data(user)}, status=status.HTTP_200_OK)
