@@ -464,6 +464,7 @@ private fun PhotoPager(photos: List<BoardPhoto>) {
             )
         }
     }
+}
 fun postBlockRequest(post: BoardPost): BlockRequest? = when {
     post.isMine -> null
     post.anonymous -> BlockRequest.AnonymousPost(post.id)
