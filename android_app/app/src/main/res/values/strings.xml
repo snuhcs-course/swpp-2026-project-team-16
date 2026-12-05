@@ -786,6 +786,7 @@
     <string name="board_remove_photo">Remove photo</string>
     <string name="board_photo_preview">Cover</string>
     <string name="board_photo_description">Photo %1$d of %2$d</string>
+    <string name="board_close_photo">Close photo</string>
     <string name="anonymous_block_dialog_title">Block this anonymous author?</string>
     <string name="anonymous_block_dialog_message">Posts and comments this person writes anonymously will be hidden from you. You won\'t be told who they are, and their named activity, such as shared routes and group runs, is not affected. They won\'t be told.</string>
     <string name="anonymous_blocked">Blocked this anonymous author.</string>

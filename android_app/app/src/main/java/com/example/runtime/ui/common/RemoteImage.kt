@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.IntSize
 import com.example.runtime.data.remote.ApiClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -69,6 +71,7 @@ fun RemoteImage(
     modifier: Modifier = Modifier,
     maxSide: Int = PHOTO_MAX_SIDE,
     contentScale: ContentScale = ContentScale.Crop,
+    onImageSize: ((IntSize) -> Unit)? = null,
 ) {
     val key = "$url@$maxSide"
     val bitmap by produceState(RemoteImageCache.get(key), key) {
@@ -84,6 +87,7 @@ fun RemoteImage(
         }?.also { RemoteImageCache.put(key, it) }
     }
     val image = bitmap
+    LaunchedEffect(image) { image?.let { onImageSize?.invoke(IntSize(it.width, it.height)) } }
     if (image == null) {
         Box(modifier = modifier.placeholder(MaterialTheme.shapes.small))
     } else {
