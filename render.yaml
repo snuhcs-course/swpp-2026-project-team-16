@@ -7,7 +7,7 @@ services:
     branch: iteration-5-demo
     rootDir: backend
     buildCommand: ./build.sh
-    startCommand: python manage.py migrate --noinput && gunicorn backend.wsgi --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 120
+    startCommand: python manage.py migrate --noinput && python manage.py ensure_staff_account && gunicorn backend.wsgi --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 120
     healthCheckPath: /healthz
     envVars:
       - key: PYTHON_VERSION
@@ -46,6 +46,12 @@ services:
         value: /etc/secrets/firebase.json
       - key: GROUP_REMINDERS
         value: "1"
+      - key: STAFF_USERNAME
+        value: admin
+      - key: STAFF_EMAIL
+        sync: false
+      - key: STAFF_PASSWORD
+        sync: false
       - key: ANDROID_APP_CERT_SHA256
         value: 7B:E0:AB:7E:6D:47:02:E5:76:B5:8C:E8:A0:F5:D0:3D:71:12:5A:E2:A9:1E:05:DB:7A:AC:7A:FE:ED:09:20:82
       - key: STREET_GRAPH_URL

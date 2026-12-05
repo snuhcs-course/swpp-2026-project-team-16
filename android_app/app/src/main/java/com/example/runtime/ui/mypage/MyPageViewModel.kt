@@ -59,6 +59,10 @@ class MyPageViewModel(
     var hasPassword by mutableStateOf(true)
         private set
 
+    fun markPasswordSet() {
+        hasPassword = true
+    }
+
     var avatar by mutableStateOf<ByteArray?>(null)
         private set
 

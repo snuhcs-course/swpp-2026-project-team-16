@@ -23,7 +23,7 @@ import com.example.runtime.R
 import com.example.runtime.ui.common.UiText
 import com.example.runtime.ui.theme.Spacing
 
-private enum class SignUpStep { PROFILE, ACCOUNT }
+private enum class SignUpStep { ACCOUNT, PROFILE }
 
 @Composable
 fun SignUpScreen(
@@ -32,45 +32,32 @@ fun SignUpScreen(
     onLogInClick: () -> Unit,
     signUpViewModel: SignUpViewModel = viewModel(),
 ) {
-    var step by rememberSaveable { mutableStateOf(SignUpStep.PROFILE) }
-    var username by rememberSaveable { mutableStateOf("") }
-    var nickname by rememberSaveable { mutableStateOf("") }
+    var step by rememberSaveable { mutableStateOf(SignUpStep.ACCOUNT) }
     var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordConfirm by remember { mutableStateOf("") }
-    var profileError by remember { mutableStateOf<UiText?>(null) }
+    var nickname by rememberSaveable { mutableStateOf("") }
     val uiState = authViewModel.uiState
 
-    LaunchedEffect(username) { signUpViewModel.checkUsername(username) }
     LaunchedEffect(nickname) { signUpViewModel.checkNickname(nickname) }
+    LaunchedEffect(uiState.error) {
+        if (uiState.error == UiText.Resource(R.string.error_email_exists)) step = SignUpStep.ACCOUNT
+    }
 
-    val usernameStatus = signUpViewModel.usernameStatus
-    val nicknameStatus = signUpViewModel.nicknameStatus(username, nickname)
+    val nicknameStatus = signUpViewModel.nicknameStatus
 
     fun goToLogIn() {
         authViewModel.clearError()
         onLogInClick()
     }
 
-    fun continueToAccount() {
-        profileError = when {
-            username.isBlank() -> UiText.Resource(R.string.error_username_required)
-            usernameStatus == NameStatus.Taken || nicknameStatus == NameStatus.Taken -> null
-            else -> {
-                authViewModel.clearError()
-                step = SignUpStep.ACCOUNT
-                null
-            }
-        }
+    fun backToAccount() {
+        authViewModel.clearError()
+        step = SignUpStep.ACCOUNT
     }
 
     BackHandler {
-        if (step == SignUpStep.ACCOUNT) {
-            authViewModel.clearError()
-            step = SignUpStep.PROFILE
-        } else {
-            goToLogIn()
-        }
+        if (step == SignUpStep.PROFILE) backToAccount() else goToLogIn()
     }
 
     AuthLayout(title = stringResource(R.string.title_sign_up)) {
@@ -87,24 +74,6 @@ fun SignUpScreen(
         ) { current ->
             Column(modifier = Modifier.fillMaxWidth()) {
                 when (current) {
-                    SignUpStep.PROFILE -> ProfileStep(
-                        username = username,
-                        onUsernameChange = {
-                            username = it.replace("\n", "")
-                            profileError = null
-                        },
-                        usernameStatus = usernameStatus,
-                        nickname = nickname,
-                        onNicknameChange = { nickname = it.take(MAX_NICKNAME_LENGTH).replace("\n", "") },
-                        nicknameStatus = nicknameStatus,
-                        error = profileError,
-                        isLoading = uiState.isLoading,
-                        googleError = uiState.error,
-                        authViewModel = authViewModel,
-                        onNext = ::continueToAccount,
-                        onSignUpSuccess = onSignUpSuccess,
-                        onLogIn = ::goToLogIn,
-                    )
                     SignUpStep.ACCOUNT -> AccountStep(
                         email = email,
                         onEmailChange = { email = it },
@@ -114,13 +83,25 @@ fun SignUpScreen(
                         onPasswordConfirmChange = { passwordConfirm = it },
                         isLoading = uiState.isLoading,
                         error = uiState.error,
+                        authViewModel = authViewModel,
+                        onNext = {
+                            if (authViewModel.checkAccount(email, password, passwordConfirm)) step = SignUpStep.PROFILE
+                        },
+                        onSignUpSuccess = onSignUpSuccess,
+                        onLogIn = ::goToLogIn,
+                    )
+                    SignUpStep.PROFILE -> ProfileStep(
+                        nickname = nickname,
+                        onNicknameChange = { nickname = it.take(MAX_NICKNAME_LENGTH).replace("\n", "") },
+                        nicknameStatus = nicknameStatus,
+                        isLoading = uiState.isLoading,
+                        error = uiState.error,
                         onSubmit = {
-                            authViewModel.register(username, email, password, passwordConfirm, onSignUpSuccess, nickname)
+                            if (nicknameStatus != NameStatus.Taken) {
+                                authViewModel.register(email, password, passwordConfirm, onSignUpSuccess, nickname)
+                            }
                         },
-                        onBack = {
-                            authViewModel.clearError()
-                            step = SignUpStep.PROFILE
-                        },
+                        onBack = ::backToAccount,
                     )
                 }
             }
@@ -130,7 +111,7 @@ fun SignUpScreen(
 
 @Composable
 private fun StepIndicator(current: SignUpStep) {
-    val labels = listOf(R.string.signup_step_profile, R.string.signup_step_account)
+    val labels = listOf(R.string.signup_step_account, R.string.signup_step_profile)
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
         SignUpStep.entries.forEachIndexed { index, step ->
             val reached = step.ordinal <= current.ordinal
@@ -157,62 +138,6 @@ private fun StepIndicator(current: SignUpStep) {
 }
 
 @Composable
-private fun ProfileStep(
-    username: String,
-    onUsernameChange: (String) -> Unit,
-    usernameStatus: NameStatus,
-    nickname: String,
-    onNicknameChange: (String) -> Unit,
-    nicknameStatus: NameStatus,
-    error: UiText?,
-    isLoading: Boolean,
-    googleError: UiText?,
-    authViewModel: AuthViewModel,
-    onNext: () -> Unit,
-    onSignUpSuccess: () -> Unit,
-    onLogIn: () -> Unit,
-) {
-    AuthTextField(
-        value = username,
-        onValueChange = onUsernameChange,
-        label = stringResource(R.string.label_username),
-        isError = usernameStatus == NameStatus.Taken,
-        supportingText = stringResource(
-            if (usernameStatus == NameStatus.Taken) R.string.error_username_exists else R.string.username_hint
-        ),
-        trailingIcon = { NameStatusBadge(usernameStatus) }
-    )
-    Spacer(modifier = Modifier.height(Spacing.s))
-    AuthTextField(
-        value = nickname,
-        onValueChange = onNicknameChange,
-        label = stringResource(R.string.label_nickname_optional),
-        isError = nicknameStatus == NameStatus.Taken,
-        supportingText = stringResource(
-            if (nicknameStatus == NameStatus.Taken) R.string.error_nickname_taken else R.string.nickname_hint
-        ),
-        trailingIcon = { NameStatusBadge(nicknameStatus) }
-    )
-    Spacer(modifier = Modifier.height(Spacing.m))
-    PrimaryAuthButton(
-        text = stringResource(R.string.action_next),
-        isLoading = false,
-        error = error ?: googleError,
-        onClick = onNext
-    )
-    OrDivider()
-    GoogleSignInButton(
-        authViewModel = authViewModel,
-        enabled = !isLoading,
-        onSuccess = onSignUpSuccess
-    )
-    Spacer(modifier = Modifier.height(Spacing.s))
-    TextButton(onClick = onLogIn, enabled = !isLoading, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.switch_to_log_in))
-    }
-}
-
-@Composable
 private fun AccountStep(
     email: String,
     onEmailChange: (String) -> Unit,
@@ -222,8 +147,10 @@ private fun AccountStep(
     onPasswordConfirmChange: (String) -> Unit,
     isLoading: Boolean,
     error: UiText?,
-    onSubmit: () -> Unit,
-    onBack: () -> Unit,
+    authViewModel: AuthViewModel,
+    onNext: () -> Unit,
+    onSignUpSuccess: () -> Unit,
+    onLogIn: () -> Unit,
 ) {
     AuthTextField(
         value = email,
@@ -244,6 +171,45 @@ private fun AccountStep(
         value = passwordConfirm,
         onValueChange = onPasswordConfirmChange,
         label = stringResource(R.string.label_password_confirm)
+    )
+    Spacer(modifier = Modifier.height(Spacing.m))
+    PrimaryAuthButton(
+        text = stringResource(R.string.action_next),
+        isLoading = false,
+        error = error,
+        onClick = onNext
+    )
+    OrDivider()
+    GoogleSignInButton(
+        authViewModel = authViewModel,
+        enabled = !isLoading,
+        onSuccess = onSignUpSuccess
+    )
+    Spacer(modifier = Modifier.height(Spacing.s))
+    TextButton(onClick = onLogIn, enabled = !isLoading, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.switch_to_log_in))
+    }
+}
+
+@Composable
+private fun ProfileStep(
+    nickname: String,
+    onNicknameChange: (String) -> Unit,
+    nicknameStatus: NameStatus,
+    isLoading: Boolean,
+    error: UiText?,
+    onSubmit: () -> Unit,
+    onBack: () -> Unit,
+) {
+    AuthTextField(
+        value = nickname,
+        onValueChange = onNicknameChange,
+        label = stringResource(R.string.label_nickname_optional),
+        isError = nicknameStatus == NameStatus.Taken,
+        supportingText = stringResource(
+            if (nicknameStatus == NameStatus.Taken) R.string.error_nickname_taken else R.string.nickname_hint
+        ),
+        trailingIcon = { NameStatusBadge(nicknameStatus) }
     )
     Spacer(modifier = Modifier.height(Spacing.m))
     Text(

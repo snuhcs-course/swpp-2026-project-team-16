@@ -991,6 +991,7 @@ fun RunTimeApp() {
                                     "settings" -> SettingsScreen(
                                         viewModel = notificationsViewModel,
                                         hasPassword = myPageViewModel.hasPassword,
+                                        onPasswordChanged = myPageViewModel::markPasswordSet,
                                         onBack = { currentScreen = settingsReturnScreen },
                                         onLogout = {
                                             appScope.launch {

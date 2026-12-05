@@ -160,11 +160,9 @@
     <string name="error_empty_response">서버 응답이 비어 있습니다.</string>
     <string name="error_all_fields_required">모든 항목을 입력하세요.</string>
     <string name="error_auth_required">다시 로그인해 주세요.</string>
-    <string name="error_invalid_credentials">이름 또는 비밀번호가 올바르지 않습니다.</string>
+    <string name="error_invalid_credentials">이메일 또는 비밀번호가 올바르지 않아요.</string>
     <string name="error_route_not_found">경로를 찾을 수 없습니다.</string>
     <string name="error_temporary_route_not_found">임시 경로를 찾을 수 없습니다.</string>
-    <string name="error_username_exists">이미 사용 중인 아이디예요.</string>
-    <string name="error_username_password_required">이름과 비밀번호를 입력하세요.</string>
 
     <string name="route_option_recommended">추천</string>
     <string name="route_option_climb">↑ %1$dm</string>
@@ -716,7 +714,7 @@
     <string name="report_rate_hint">별점을 남기면 커뮤니티 추천순에 내 취향이 반영돼요.</string>
     <string name="report_rate_saved">별점을 저장했어요. 다음 추천에 반영돼요.</string>
     <string name="label_nickname_optional">닉네임 (선택)</string>
-    <string name="nickname_hint">다른 사람과 겹치지 않는 이름이어야 해요. 비워 두면 아이디가 보여요.</string>
+    <string name="nickname_hint">다른 사람과 겹치지 않는 이름이어야 해요. 비워 두면 자동으로 만든 이름이 보여요.</string>
     <string name="error_nickname_taken">이미 사용 중인 닉네임이에요.</string>
     <string name="guidance_free">자유롭게</string>
     <string name="guidance_route">코스 따라</string>
@@ -795,4 +793,10 @@
     <string name="signup_previous_step">이전 단계로</string>
     <string name="name_available">사용 가능</string>
     <string name="name_taken">이미 사용 중</string>
+    <string name="error_email_password_required">이메일과 비밀번호를 입력하세요.</string>
+    <string name="settings_change_password">비밀번호 변경</string>
+    <string name="settings_set_password">비밀번호 설정</string>
+    <string name="label_current_password">현재 비밀번호</string>
+    <string name="password_changed_message">비밀번호를 바꿨어요.</string>
+    <string name="password_set_message">비밀번호를 설정했어요. 이제 이메일로도 로그인할 수 있어요.</string>
 </resources>
