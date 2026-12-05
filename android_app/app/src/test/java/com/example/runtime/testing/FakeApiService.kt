@@ -1,5 +1,6 @@
 package com.example.runtime.testing
 
+import com.example.runtime.data.remote.AnonymousBlock
 import com.example.runtime.data.remote.ApiResponse
 import com.example.runtime.data.remote.ApiService
 import com.example.runtime.data.remote.RouteLinkCreated
@@ -123,6 +124,10 @@ open class FakeApiService : ApiService {
     override suspend fun block(username: String): ApiResponse<BlockState> = unexpected()
     override suspend fun unblock(username: String): ApiResponse<BlockState> = unexpected()
     override suspend fun blockedUsers(): ApiResponse<List<BlockedUser>> = unexpected()
+    override suspend fun anonymousBlocks(): ApiResponse<List<AnonymousBlock>> = unexpected()
+    override suspend fun unblockAnonymous(blockId: Int): ApiResponse<List<AnonymousBlock>> = unexpected()
+    override suspend fun blockPostAuthor(postId: Int): ApiResponse<Unit> = unexpected()
+    override suspend fun blockCommentAuthor(commentId: Int): ApiResponse<Unit> = unexpected()
     override suspend fun followers(username: String): ApiResponse<List<FollowUser>> = unexpected()
     override suspend fun following(username: String): ApiResponse<List<FollowUser>> = unexpected()
     override suspend fun sharedRoute(sharedRouteId: Int): ApiResponse<SharedRoute> = unexpected()
