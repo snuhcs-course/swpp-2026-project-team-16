@@ -769,6 +769,10 @@
     <string name="challenge_quests">평생 퀘스트</string>
     <string name="challenge_quests_done">완료 %1$d / %2$d</string>
     <string name="challenge_quest_reward">%2$s에 완료, %1$s 배지 획득</string>
+    <string name="board_add_photos">사진 추가</string>
+    <string name="board_remove_photo">사진 빼기</string>
+    <string name="board_photo_preview">대표</string>
+    <string name="board_photo_description">사진 %2$d장 중 %1$d번째</string>
     <string name="anonymous_block_dialog_title">이 익명 작성자를 차단할까요?</string>
     <string name="anonymous_block_dialog_message">이 사람이 익명으로 쓴 글과 댓글이 더 이상 보이지 않아요. 누구인지는 알려 주지 않고, 공유 코스나 같이 뛰기 같은 실명 활동에는 영향이 없어요. 상대방에게는 알리지 않아요.</string>
     <string name="anonymous_blocked">익명 작성자를 차단했어요.</string>

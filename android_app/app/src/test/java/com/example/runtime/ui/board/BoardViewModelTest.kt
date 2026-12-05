@@ -3,6 +3,7 @@ package com.example.runtime.ui.board
 import com.example.runtime.R
 import com.example.runtime.data.remote.ApiResponse
 import com.example.runtime.data.remote.BoardComment
+import com.example.runtime.data.remote.BoardPhoto
 import com.example.runtime.data.remote.BoardPost
 import com.example.runtime.data.remote.CommentRequest
 import com.example.runtime.data.remote.PostRequest
@@ -12,7 +13,9 @@ import com.example.runtime.data.repository.BoardRepository
 import com.example.runtime.testing.FakeApiService
 import com.example.runtime.testing.MainDispatcherRule
 import com.example.runtime.ui.common.UiText
+import okhttp3.MultipartBody
 import okhttp3.ResponseBody.Companion.toResponseBody
+import okio.Buffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -52,6 +55,51 @@ class BoardViewModelTest {
         assertEquals(9, savedId)
         assertEquals(listOf(9, 1, 2), viewModel.posts.map { it.id })
         assertEquals("Fixed", viewModel.posts.first().body)
+    }
+
+    @Test
+    fun submitPost_withPhotosSendsThemAsAForm() {
+        viewModel.beginDraft(null)
+        viewModel.addPhotos(listOf(byteArrayOf(1), byteArrayOf(2)))
+
+        viewModel.submitPost(null, "Sunset", "Look", anonymous = false) {}
+
+        val form = api.forms.single()
+        assertEquals(listOf("title", "body", "photos", "photos", "anonymous"), form.parts.map { it.name() })
+        assertEquals("false", form.text("anonymous"))
+        assertTrue(api.saved.isEmpty())
+        assertEquals(emptyList<PhotoDraft>(), viewModel.draftPhotos)
+    }
+
+    @Test
+    fun addPhotos_stopsAtTen() {
+        viewModel.beginDraft(null)
+
+        viewModel.addPhotos(List(12) { byteArrayOf(it.toByte()) })
+
+        assertEquals(MAX_POST_PHOTOS, viewModel.draftPhotos.size)
+    }
+
+    @Test
+    fun editingWithoutPhotoChangesStaysJson() {
+        viewModel.loadDetail(5)
+        viewModel.beginDraft(viewModel.detail)
+
+        viewModel.submitPost(5, "Title", "Changed", anonymous = true) {}
+
+        assertEquals(listOf(PostRequest("Title", "Changed")), api.saved)
+        assertTrue(api.forms.isEmpty())
+    }
+
+    @Test
+    fun removingAPhotoSendsTheKeptIds() {
+        viewModel.loadDetail(5)
+        viewModel.beginDraft(viewModel.detail)
+
+        viewModel.removePhoto(viewModel.draftPhotos.first().key)
+        viewModel.submitPost(5, "Title", "Body", anonymous = true) {}
+
+        assertEquals("22", api.forms.single().text("kept_photos"))
     }
 
     @Test
@@ -127,6 +175,7 @@ class BoardViewModelTest {
     private class BoardApi : FakeApiService() {
         val queries = mutableListOf<Pair<String, String?>>()
         val saved = mutableListOf<PostRequest>()
+        val forms = mutableListOf<MultipartBody>()
         val reactions = mutableListOf<String>()
         val comments = mutableListOf<CommentRequest>()
         val reportReasons = mutableListOf<String>()
@@ -141,7 +190,20 @@ class BoardViewModelTest {
             return ApiResponse(status = "success", data = listOf(sample(1), sample(2)))
         }
 
-        override suspend fun post(postId: Int) = ApiResponse(status = "success", data = sample(postId))
+        override suspend fun post(postId: Int) = ApiResponse(
+            status = "success",
+            data = sample(postId).copy(photos = listOf(BoardPhoto(21, "api/v1/board/photos/21/"), BoardPhoto(22, "api/v1/board/photos/22/"))),
+        )
+
+        override suspend fun createPostWithPhotos(body: MultipartBody): ApiResponse<BoardPost> {
+            forms += body
+            return ApiResponse(status = "success", data = sample(9))
+        }
+
+        override suspend fun updatePostWithPhotos(postId: Int, body: MultipartBody): ApiResponse<BoardPost> {
+            forms += body
+            return ApiResponse(status = "success", data = sample(postId))
+        }
 
         override suspend fun createPost(body: PostRequest): ApiResponse<BoardPost> {
             saved += body
@@ -204,3 +266,9 @@ class BoardViewModelTest {
         )
     }
 }
+
+private fun MultipartBody.Part.name(): String? =
+    headers?.get("Content-Disposition")?.substringAfter("name=\"")?.substringBefore("\"")
+
+private fun MultipartBody.text(name: String): String =
+    parts.first { it.name() == name }.body.let { body -> Buffer().also { body.writeTo(it) }.readUtf8() }
