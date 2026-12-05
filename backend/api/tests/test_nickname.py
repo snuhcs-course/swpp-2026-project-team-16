@@ -62,3 +62,39 @@ class NicknameTests(APITestCase):
         self.log_in(self.alice)
         same = self.client.patch(PROFILE_URL, {"display_name": "Runner Kim", "status_message": "hi"}, format="json")
         self.assertEqual(same.status_code, 200)
+
+
+AVAILABILITY_URL = "/api/v1/auth/availability/"
+
+
+class NameAvailabilityTests(APITestCase):
+    def setUp(self):
+        cache.clear()
+        User = get_user_model()
+        self.alice = User.objects.create_user(username="alice", email="a@test.com", password="password123")
+        Profile.objects.create(user=self.alice, display_name="Runner Kim")
+
+    def available(self, **params):
+        response = self.client.get(AVAILABILITY_URL, params)
+        self.assertEqual(response.status_code, 200)
+        return response.data["data"]["available"]
+
+    def test_taken_nicknames_match_nicknames_and_usernames_in_any_case(self):
+        self.assertFalse(self.available(nickname=" runner kim "))
+        self.assertFalse(self.available(nickname="ALICE"))
+        self.assertTrue(self.available(nickname="Dawn Runner"))
+
+    def test_usernames_follow_the_sign_up_rule(self):
+        self.assertFalse(self.available(username="alice"))
+        self.assertFalse(self.available(username="RUNNER KIM"))
+        self.assertTrue(self.available(username="carol"))
+
+    def test_your_own_nickname_is_available_to_you(self):
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {Token.objects.get_or_create(user=self.alice)[0].key}")
+        self.assertTrue(self.available(nickname="Runner Kim"))
+
+    def test_needs_exactly_one_non_blank_name(self):
+        self.assertEqual(self.client.get(AVAILABILITY_URL).status_code, 400)
+        self.assertEqual(self.client.get(AVAILABILITY_URL, {"username": "a", "nickname": "b"}).status_code, 400)
+        self.assertEqual(self.client.get(AVAILABILITY_URL, {"nickname": "   "}).status_code, 400)
+        self.assertEqual(self.client.get(AVAILABILITY_URL, {"nickname": "x" * 31}).status_code, 400)

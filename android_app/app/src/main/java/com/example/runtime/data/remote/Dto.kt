@@ -37,6 +37,9 @@ data class RegisterRequest(
 )
 
 @Serializable
+data class NameAvailability(val available: Boolean)
+
+@Serializable
 data class LoginRequest(
     val username: String,
     val password: String,

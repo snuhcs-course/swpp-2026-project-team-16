@@ -44,6 +44,10 @@ class RegisterThrottle(ClientIpRateThrottle):
     scope = "register"
 
 
+class NameCheckThrottle(ClientIpRateThrottle):
+    scope = "name_check"
+
+
 def _username_taken(name):
     return (
         User.objects.filter(username__iexact=name).exists()
@@ -79,6 +83,34 @@ def _create_google_user(email, name):
             )
             profile.save(update_fields=["display_name"])
     return user
+
+
+def _signup_username_taken(name):
+    return User.objects.filter(username=name).exists() or Profile.objects.filter(display_name__iexact=name).exists()
+
+
+@api_view(["GET"])
+@throttle_classes([NameCheckThrottle])
+def name_availability(request):
+    username = request.query_params.get("username")
+    nickname = request.query_params.get("nickname")
+    if (username is None) == (nickname is None):
+        return Response(
+            {"status": "error", "message": "Provide either username or nickname."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    name = (username if username is not None else nickname).strip()
+    limit = MAX_USERNAME_LENGTH if username is not None else MAX_DISPLAY_NAME_LENGTH
+    if not name or len(name) > limit:
+        return Response(
+            {"status": "error", "message": f"Name must be 1 to {limit} characters."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    if username is not None:
+        taken = _signup_username_taken(name)
+    else:
+        taken = nickname_taken(name, request.user if request.user.is_authenticated else None)
+    return Response({"status": "success", "data": {"available": not taken}}, status=status.HTTP_200_OK)
 
 
 @api_view(["POST"])
@@ -122,7 +154,7 @@ def register_user(request):
         )
     display_name = display_name.strip()
 
-    if User.objects.filter(username=username).exists() or Profile.objects.filter(display_name__iexact=username).exists():
+    if _signup_username_taken(username):
         return Response(
             {'status': 'error', "message": "Username already exists"},
             status=status.HTTP_400_BAD_REQUEST
