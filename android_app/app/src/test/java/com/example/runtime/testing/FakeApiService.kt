@@ -14,6 +14,7 @@ import com.example.runtime.data.remote.GenerateRouteRequest
 import com.example.runtime.data.remote.GeneratedRouteData
 import com.example.runtime.data.remote.GoogleLoginRequest
 import com.example.runtime.data.remote.LoginRequest
+import com.example.runtime.data.remote.NameAvailability
 import com.example.runtime.data.remote.PasswordResetConfirmRequest
 import com.example.runtime.data.remote.PasswordResetRequest
 import com.example.runtime.data.remote.Place
@@ -75,6 +76,7 @@ import com.example.runtime.data.remote.SharedRoute
 open class FakeApiService : ApiService {
     override suspend fun register(body: RegisterRequest): ApiResponse<AuthData> = unexpected()
     override suspend fun login(body: LoginRequest): ApiResponse<AuthData> = unexpected()
+    override suspend fun nameAvailability(username: String?, nickname: String?): ApiResponse<NameAvailability> = unexpected()
     override suspend fun googleLogin(body: GoogleLoginRequest): ApiResponse<AuthData> = unexpected()
     override suspend fun logout(authorization: String): ApiResponse<Unit> = unexpected()
     override suspend fun requestPasswordReset(body: PasswordResetRequest): ApiResponse<Unit> = unexpected()

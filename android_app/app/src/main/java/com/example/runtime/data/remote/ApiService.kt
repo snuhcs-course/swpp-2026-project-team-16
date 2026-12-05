@@ -26,6 +26,12 @@ interface ApiService {
     @POST("api/v1/auth/register/")
     suspend fun register(@Body body: RegisterRequest): ApiResponse<AuthData>
 
+    @GET("api/v1/auth/availability/")
+    suspend fun nameAvailability(
+        @Query("username") username: String? = null,
+        @Query("nickname") nickname: String? = null,
+    ): ApiResponse<NameAvailability>
+
     @POST("api/v1/auth/login/")
     suspend fun login(@Body body: LoginRequest): ApiResponse<AuthData>
 

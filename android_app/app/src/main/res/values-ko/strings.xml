@@ -3,14 +3,13 @@
     <string name="nav_my_page">마이페이지</string>
     <string name="splash_tagline">나에게 맞는 러닝 경로</string>
 
-    <string name="label_name">이름:</string>
-    <string name="label_email">이메일:</string>
-    <string name="label_password">비밀번호:</string>
+    <string name="label_email">이메일</string>
+    <string name="label_password">비밀번호</string>
     <string name="action_log_in">로그인</string>
     <string name="action_sign_up">회원가입</string>
     <string name="switch_to_sign_up">계정 만들기</string>
     <string name="switch_to_log_in">이미 계정이 있나요? 로그인</string>
-    <string name="label_password_confirm">비밀번호 확인:</string>
+    <string name="label_password_confirm">비밀번호 확인</string>
     <string name="show_password">비밀번호 보기</string>
     <string name="hide_password">비밀번호 숨기기</string>
     <string name="or">또는</string>
@@ -45,8 +44,8 @@
     <string name="action_send_code">코드 보내기</string>
     <string name="reset_password_code_hint">%1$s을(를) 쓰는 계정이 있으면 6자리 코드를 보냈어요. 코드는 10분 동안 쓸 수 있어요.</string>
     <string name="label_reset_code">6자리 코드:</string>
-    <string name="label_new_password">새 비밀번호:</string>
-    <string name="label_new_password_confirm">새 비밀번호 확인:</string>
+    <string name="label_new_password">새 비밀번호</string>
+    <string name="label_new_password_confirm">새 비밀번호 확인</string>
     <string name="action_change_password">비밀번호 바꾸기</string>
     <string name="action_resend_code">코드 다시 보내기</string>
     <string name="action_use_other_email">다른 이메일 쓰기</string>
@@ -164,7 +163,7 @@
     <string name="error_invalid_credentials">이름 또는 비밀번호가 올바르지 않습니다.</string>
     <string name="error_route_not_found">경로를 찾을 수 없습니다.</string>
     <string name="error_temporary_route_not_found">임시 경로를 찾을 수 없습니다.</string>
-    <string name="error_username_exists">이미 사용 중인 이름입니다.</string>
+    <string name="error_username_exists">이미 사용 중인 아이디예요.</string>
     <string name="error_username_password_required">이름과 비밀번호를 입력하세요.</string>
 
     <string name="route_option_recommended">추천</string>
@@ -786,4 +785,14 @@
     <string name="blocked_anonymous_item">익명 작성자</string>
     <string name="blocked_anonymous_source">\'%1$s\'에서 차단</string>
     <string name="login_prompt_block">로그인하면 다른 사람을 차단할 수 있어요.</string>
+    <string name="label_username">아이디</string>
+    <string name="username_hint">로그인할 때 쓰는 이름이에요.</string>
+    <string name="error_username_required">아이디를 입력해 주세요.</string>
+    <string name="password_hint">8자 이상 입력해 주세요.</string>
+    <string name="signup_step_profile">프로필</string>
+    <string name="signup_step_account">계정</string>
+    <string name="signup_step_label">%1$d. %2$s</string>
+    <string name="signup_previous_step">이전 단계로</string>
+    <string name="name_available">사용 가능</string>
+    <string name="name_taken">이미 사용 중</string>
 </resources>

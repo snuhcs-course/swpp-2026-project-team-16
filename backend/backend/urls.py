@@ -12,6 +12,7 @@ urlpatterns = [
     path("telemetry/dashboard/", telemetry.telemetry_dashboard, name="telemetry_dashboard"),
     path("activity/", activity.activity_dashboard, name="activity_dashboard"),
     path("api/v1/auth/register/", auth.register_user, name="register_user"),
+    path("api/v1/auth/availability/", auth.name_availability, name="name_availability"),
     path("api/v1/auth/login/", auth.login_user, name="login_user"),
     path("api/v1/auth/google/", auth.google_login, name="google_login"),
     path("api/v1/auth/logout/", auth.logout_user, name="logout_user"),
