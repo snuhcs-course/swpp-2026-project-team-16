@@ -17,11 +17,11 @@ class AuthRepository(
     private val api: ApiService = ApiClient.api,
 ) {
 
-    suspend fun login(username: String, password: String): AuthData =
-        api.login(LoginRequest(username, password)).requireData().also { saveSession(it) }
+    suspend fun login(email: String, password: String): AuthData =
+        api.login(LoginRequest(email, password)).requireData().also { saveSession(it) }
 
-    suspend fun register(username: String, email: String, password: String, displayName: String = ""): AuthData =
-        api.register(RegisterRequest(username, email, password, displayName)).requireData().also { saveSession(it) }
+    suspend fun register(email: String, password: String, displayName: String = ""): AuthData =
+        api.register(RegisterRequest(email, password, displayName)).requireData().also { saveSession(it) }
 
     suspend fun googleLogin(idToken: String): AuthData =
         api.googleLogin(GoogleLoginRequest(idToken)).requireData().also { saveSession(it) }

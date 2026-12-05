@@ -1,5 +1,6 @@
 package com.example.runtime.ui.profile
 
+import com.example.runtime.data.remote.AnonymousBlock
 import com.example.runtime.data.remote.ApiResponse
 import com.example.runtime.data.remote.BlockState
 import com.example.runtime.data.remote.BlockedUser
@@ -66,6 +67,27 @@ class BlockedUsersViewModelTest {
     }
 
     @Test
+    fun load_showsAnonymousBlocksSeparately() {
+        viewModel.load()
+
+        assertEquals(listOf(7), viewModel.anonymousBlocks.map { it.id })
+        assertEquals("Rant", viewModel.anonymousBlocks.first().sourceTitle)
+    }
+
+    @Test
+    fun unblockAnonymous_replacesTheListWithTheServersAndReportsIt() {
+        viewModel.load()
+        var reported = false
+
+        viewModel.unblockAnonymous(7) { reported = true }
+
+        assertEquals(listOf("unblock_anonymous:7"), api.calls)
+        assertEquals(emptyList<AnonymousBlock>(), viewModel.anonymousBlocks)
+        assertEquals(true, reported)
+        assertEquals(emptySet<Int>(), viewModel.unblockingAnonymous)
+    }
+
+    @Test
     fun reset_clearsTheList() {
         viewModel.load()
 
@@ -85,6 +107,16 @@ class BlockedUsersViewModelTest {
                 status = "success",
                 data = listOf(BlockedUser("troll", displayName = "Troll"), BlockedUser("spammer")),
             )
+        }
+
+        override suspend fun anonymousBlocks(): ApiResponse<List<AnonymousBlock>> {
+            if (failList) throw IOException("offline")
+            return ApiResponse(status = "success", data = listOf(AnonymousBlock(7, sourceTitle = "Rant")))
+        }
+
+        override suspend fun unblockAnonymous(blockId: Int): ApiResponse<List<AnonymousBlock>> {
+            calls += "unblock_anonymous:$blockId"
+            return ApiResponse(status = "success", data = emptyList())
         }
 
         override suspend fun unblock(username: String): ApiResponse<BlockState> {

@@ -86,7 +86,7 @@ class PasswordResetTests(APITestCase):
         self.assertTrue(self.user.check_password("new-password"))
         self.assertFalse(Token.objects.filter(user=self.user).exists())
         self.assertIsNotNone(PasswordResetCode.objects.get(user=self.user).used_at)
-        login = self.client.post(LOGIN_URL, {"username": "runner", "password": "new-password"}, format="json")
+        login = self.client.post(LOGIN_URL, {"email": "runner@test.com", "password": "new-password"}, format="json")
         self.assertEqual(login.status_code, 200)
 
     def test_code_works_only_once(self):

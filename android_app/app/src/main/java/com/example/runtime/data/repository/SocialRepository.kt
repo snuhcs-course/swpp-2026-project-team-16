@@ -1,6 +1,7 @@
 package com.example.runtime.data.repository
 
 import com.example.runtime.data.remote.ApiClient
+import com.example.runtime.data.remote.AnonymousBlock
 import com.example.runtime.data.remote.ApiService
 import com.example.runtime.data.remote.BlockState
 import com.example.runtime.data.remote.BlockedUser
@@ -21,6 +22,18 @@ class SocialRepository(private val api: ApiService = ApiClient.api) {
     suspend fun unblock(username: String): BlockState = api.unblock(username).requireData()
 
     suspend fun blockedUsers(): List<BlockedUser> = api.blockedUsers().data.orEmpty()
+
+    suspend fun anonymousBlocks(): List<AnonymousBlock> = api.anonymousBlocks().data.orEmpty()
+
+    suspend fun unblockAnonymous(blockId: Int): List<AnonymousBlock> = api.unblockAnonymous(blockId).data.orEmpty()
+
+    suspend fun blockPostAuthor(postId: Int) {
+        api.blockPostAuthor(postId)
+    }
+
+    suspend fun blockCommentAuthor(commentId: Int) {
+        api.blockCommentAuthor(commentId)
+    }
 
     suspend fun followers(username: String): List<FollowUser> = api.followers(username).data.orEmpty()
 
