@@ -11,6 +11,7 @@ from rest_framework.response import Response
 
 from api.route_algorithm.briefing import DEFAULT_LANGUAGE
 from api.services.blocks import blocked_ids
+from api.services.course_leaderboard import course_record, leaderboard
 from api.services.language import request_language
 from api.services.free_route import free_route_line, validate_path
 from api.services.notifications import notify
@@ -165,6 +166,7 @@ def _run_data(run, saved_route_ids, language=DEFAULT_LANGUAGE):
         "is_saved": route.id in saved_route_ids,
         "source": route.source,
         "route": route.route,
+        "kudos_count": getattr(run, "kudos_count", 0),
     }
 
 
@@ -174,7 +176,12 @@ def route_runs(request):
         return _auth_required()
 
     if request.method == "GET":
-        runs = RouteRun.objects.filter(user=request.user).select_related("route", "route__shared").order_by("-finished_at", "-id")
+        runs = (
+            RouteRun.objects.filter(user=request.user)
+            .select_related("route", "route__shared")
+            .annotate(kudos_count=Count("kudos", distinct=True))
+            .order_by("-finished_at", "-id")
+        )
         saved_route_ids = set(UserSavedRoute.objects.filter(user=request.user).values_list("route_id", flat=True))
         data = [_run_data(run, saved_route_ids, request_language(request)) for run in runs]
         return Response({"status": "success", "data": data}, status=status.HTTP_200_OK)
@@ -322,7 +329,7 @@ def _client_finished_at(value):
 
 
 def _recorded_run_response(run, code):
-    shared_route = SharedRoute.objects.filter(route_id=run.route_id).first()
+    shared_route = SharedRoute.objects.select_related("route").filter(route_id=run.route_id).first()
     return Response(
         {
             "status": "success",
@@ -330,6 +337,7 @@ def _recorded_run_response(run, code):
                 "id": run.id,
                 "route_id": run.route_id,
                 "shared_route_id": shared_route.id if shared_route else None,
+                "course_record": course_record(run, shared_route.route) if shared_route else None,
             },
         },
         status=code,
@@ -463,6 +471,17 @@ def shared_routes_detail(request, shared_route_id):
 
     shared_route.delete()
     return Response({"status": "success", "message": "Shared route removed."}, status=status.HTTP_200_OK)
+
+
+@api_view(["GET"])
+def shared_route_leaderboard(request, shared_route_id):
+    shared_route = SharedRoute.objects.select_related("route").filter(id=shared_route_id).first()
+    if shared_route is None:
+        return _error("Shared route not found.", status.HTTP_404_NOT_FOUND)
+    return Response(
+        {"status": "success", "data": leaderboard(shared_route.route, request.user)},
+        status=status.HTTP_200_OK,
+    )
 
 
 @api_view(["GET", "POST"])

@@ -13,6 +13,7 @@ import com.example.runtime.data.remote.NetworkStatus
 import com.example.runtime.data.remote.NoConnectivityException
 import com.example.runtime.data.remote.RecordRunRequest
 import com.example.runtime.data.remote.RunPlan
+import com.example.runtime.data.remote.CourseRecord
 import com.example.runtime.data.remote.RunReport
 import com.example.runtime.data.remote.LiveRunCoachHill
 import com.example.runtime.data.remote.LiveRunCoachRequest
@@ -65,7 +66,7 @@ data class RunTarget(
 sealed interface RunRecordState {
     data object Idle : RunRecordState
     data object Saving : RunRecordState
-    data class Saved(val routeId: Int, val sharedRouteId: Int?) : RunRecordState
+    data class Saved(val routeId: Int, val sharedRouteId: Int?, val courseRecord: CourseRecord? = null) : RunRecordState
     data class Failed(val message: UiText, val keptOnDevice: Boolean = false) : RunRecordState
 }
 
@@ -537,7 +538,7 @@ class RunViewModel(
                 val record = repository.recordRun(request)
                 savedRunId = record.id
                 request.clientId?.let { pendingRuns().remove(it) }
-                RunRecordState.Saved(record.routeId, record.sharedRouteId)
+                RunRecordState.Saved(record.routeId, record.sharedRouteId, record.courseRecord)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

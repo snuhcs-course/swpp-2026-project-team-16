@@ -21,6 +21,13 @@ def blocked_between(user, other):
     ).exists()
 
 
+def blocked_either_way_ids(user):
+    if user is None or not user.is_authenticated:
+        return set()
+    pairs = Block.objects.filter(Q(blocker_id=user.id) | Q(blocked_id=user.id)).values_list("blocker_id", "blocked_id")
+    return {other for pair in pairs for other in pair if other != user.id}
+
+
 def anonymous_blocked_ids(user):
     if user is None or not user.is_authenticated:
         return set()

@@ -85,12 +85,15 @@ import com.example.runtime.ui.mypage.ReportArchiveScreen
 import com.example.runtime.ui.mypage.ReportArchiveViewModel
 import com.example.runtime.ui.profile.BlockedUsersViewModel
 import com.example.runtime.ui.profile.UserProfileScreen
+import com.example.runtime.ui.community.FeedViewModel
+import com.example.runtime.ui.notifications.PrivacyViewModel
 import com.example.runtime.data.push.NotificationNavigation
 import com.example.runtime.data.share.ShareLinkNavigation
 import com.example.runtime.data.share.ShareLinks
 import com.example.runtime.data.share.ShareTarget
 import com.example.runtime.data.push.NotificationTarget
 import com.example.runtime.data.push.Push
+import com.example.runtime.data.search.RecentSearchStorage
 import com.example.runtime.data.telemetry.Telemetry
 import com.example.runtime.ui.group.GroupInvitesScreen
 import com.example.runtime.ui.calendar.CalendarScreen
@@ -227,6 +230,8 @@ fun RunTimeApp() {
     var clubReturnScreen by rememberSaveable { mutableStateOf("community") }
     var groupClubChoice by remember { mutableStateOf<GroupClubChoice?>(null) }
     val boardViewModel: BoardViewModel = viewModel()
+    val feedViewModel: FeedViewModel = viewModel()
+    val privacyViewModel: PrivacyViewModel = viewModel()
     var selectedRouteId by rememberSaveable { mutableStateOf<Int?>(null) }
     var selectedSharedRouteId by rememberSaveable { mutableStateOf<Int?>(null) }
     var sharedDetailReturnScreen by rememberSaveable { mutableStateOf("community") }
@@ -268,6 +273,8 @@ fun RunTimeApp() {
         clubsViewModel.reset()
         boardViewModel.reset()
         communityViewModel.reset()
+        feedViewModel.reset()
+        privacyViewModel.reset()
         notificationsViewModel.reset()
         calendarViewModel.reset()
         challengeViewModel.reset()
@@ -276,6 +283,7 @@ fun RunTimeApp() {
         selectedRouteId = null
         RunStorage.pendingRuns.clear()
         RunStorage.snapshots.clear()
+        appScope.launch { RecentSearchStorage(context.applicationContext).clearAll() }
     }
 
     val weatherCache = remember { WeatherCache(context) }
@@ -359,6 +367,7 @@ fun RunTimeApp() {
         clubsViewModel.refresh()
         boardViewModel.refresh()
         communityViewModel.refresh()
+        if (feedViewModel.hasLoaded) feedViewModel.refresh()
     }
 
     fun requestBlock(request: BlockRequest, onBlocked: () -> Unit) {
@@ -435,6 +444,10 @@ fun RunTimeApp() {
                 postReturnScreen = from
                 currentScreen = "post_detail"
             }
+            "run_kudos" -> {
+                myPageViewModel.selectedTab = 1
+                currentScreen = "MyPage"
+            }
             "route_review" -> target.sharedRouteId?.let { sharedRouteId ->
                 selectedSharedRouteId = sharedRouteId
                 sharedDetailReturnScreen = from
@@ -471,6 +484,8 @@ fun RunTimeApp() {
 
     fun onAuthenticated() {
         myPageViewModel.reset()
+        feedViewModel.reset()
+        privacyViewModel.reset()
         groupsViewModel.reset()
         val showingClubs = clubsViewModel.showingClubs
         clubsViewModel.reset()
@@ -493,6 +508,8 @@ fun RunTimeApp() {
                 clubsViewModel.reset()
                 boardViewModel.reset()
                 communityViewModel.reset()
+                feedViewModel.reset()
+                privacyViewModel.reset()
                 selectedRouteId = null
                 loginReturnScreen = "route_input"
                 saveAfterLogin = false
@@ -736,6 +753,7 @@ fun RunTimeApp() {
                                         communityViewModel = communityViewModel,
                                         groupsViewModel = groupsViewModel,
                                         boardViewModel = boardViewModel,
+                                        feedViewModel = feedViewModel,
                                         isLoggedIn = authViewModel.isLoggedIn,
                                         onRouteClick = { sharedRouteId ->
                                             selectedSharedRouteId = sharedRouteId
@@ -760,6 +778,7 @@ fun RunTimeApp() {
                                         onLogInRequired = {
                                             loginPrompt = when {
                                                 communityViewModel.selectedTab == 2 -> LOGIN_PROMPT_BOARD
+                                                communityViewModel.selectedTab == 3 -> LOGIN_PROMPT_FEED
                                                 clubsViewModel.showingClubs -> LOGIN_PROMPT_CLUB
                                                 else -> LOGIN_PROMPT_GROUP
                                             }
@@ -769,6 +788,7 @@ fun RunTimeApp() {
                                             currentScreen = "group_invites"
                                         },
                                         clubsViewModel = clubsViewModel,
+                                        onOpenUser = ::openUser,
                                         onClubClick = { clubId ->
                                             selectedClubId = clubId
                                             clubReturnScreen = "community"
@@ -1075,6 +1095,7 @@ fun RunTimeApp() {
                                     )
                                     "settings" -> SettingsScreen(
                                         viewModel = notificationsViewModel,
+                                        privacyViewModel = privacyViewModel,
                                         hasPassword = myPageViewModel.hasPassword,
                                         onPasswordChanged = myPageViewModel::markPasswordSet,
                                         showActivitySummary = myPageViewModel.showActivitySummary.takeIf { myPageViewModel.username != null },
@@ -1208,6 +1229,7 @@ fun RunTimeApp() {
                         LOGIN_PROMPT_FOLLOW -> R.string.login_prompt_follow
                         LOGIN_PROMPT_BLOCK -> R.string.login_prompt_block
                         LOGIN_PROMPT_CLUB, LOGIN_PROMPT_CLUB_DETAIL -> R.string.login_prompt_club
+                        LOGIN_PROMPT_FEED -> R.string.login_prompt_feed
                         else -> R.string.login_prompt_trial_used
                     },
                     onLogIn = {
@@ -1217,7 +1239,7 @@ fun RunTimeApp() {
                             LOGIN_PROMPT_SHARE_ROUTE -> openAuth("login", returnTo = "route_result", save = false)
                             LOGIN_PROMPT_SAVE_SHARED, LOGIN_PROMPT_REVIEW, LOGIN_PROMPT_GROUP_SHARED ->
                                 openAuth("login", returnTo = "community_detail", save = false)
-                            LOGIN_PROMPT_GROUP, LOGIN_PROMPT_BOARD -> openAuth("login", returnTo = "community", save = false)
+                            LOGIN_PROMPT_GROUP, LOGIN_PROMPT_BOARD, LOGIN_PROMPT_FEED -> openAuth("login", returnTo = "community", save = false)
                             LOGIN_PROMPT_POST -> openAuth("login", returnTo = "post_detail", save = false)
                             LOGIN_PROMPT_FOLLOW -> openAuth("login", returnTo = "user_profile", save = false)
                             LOGIN_PROMPT_BLOCK -> openAuth("login", returnTo = blockLoginReturn, save = false)
@@ -1298,6 +1320,7 @@ private const val LOGIN_PROMPT_FOLLOW = "follow"
 private const val LOGIN_PROMPT_BLOCK = "block"
 private const val LOGIN_PROMPT_CLUB = "club"
 private const val LOGIN_PROMPT_CLUB_DETAIL = "club_detail"
+private const val LOGIN_PROMPT_FEED = "feed"
 
 private class PendingBlock(val request: BlockRequest, val onBlocked: () -> Unit)
 

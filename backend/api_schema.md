@@ -1362,7 +1362,7 @@ DELETE /api/v1/users/<username>/block/
 
 Authentication required. Returns `follower_count`, `following_count`, `is_following` and `is_blocked` of the target user. Blocking twice is a no-op. Blocking yourself returns 400 and a missing user returns 404.
 
-Blocking removes follows in both directions and pending group invites between the two users. Neither user can follow the other and the blocked user can't invite the blocker to a group until the block is removed.
+Blocking removes follows in both directions, pending group invites and run kudos between the two users. Neither user can follow the other and the blocked user can't invite the blocker to a group until the block is removed.
 
 ## My Blocked Users
 
@@ -1380,6 +1380,41 @@ Authentication required. Newest first, each with `username`, `display_name`, `av
 * No notifications are created when a blocked user follows, invites, likes, comments, reviews or messages you.
 
 The blocked user is not told and still sees your content.
+
+---
+
+# Friend Feed
+
+## Feed
+
+```
+GET /api/v1/feed/?limit=20&before=<run id>
+```
+
+Authentication required. Finished runs by people you follow, newest first. `limit` defaults to 20 (max 50). Pass the previous page's `next_before` as `before` to get the next page; `next_before` is null on the last page. Your own runs, runs by users with `share_runs` off and runs by users blocked in either direction are left out.
+
+Each item has `id`, `user` (`username`, `display_name`, `avatar_url`), `finished_at`, `distance_m`, `duration_s`, `average_pace_s_per_km`, `start_name`, `end_name`, `shared_title`, `path` (at most 120 `[lng, lat]` points), `kudos_count` and `has_kudos`.
+
+## Kudos
+
+```
+GET    /api/v1/runs/<run_id>/kudos/
+POST   /api/v1/runs/<run_id>/kudos/
+DELETE /api/v1/runs/<run_id>/kudos/
+```
+
+Authentication required. POST gives kudos (once per user) and DELETE removes yours; both return `id`, `kudos_count` and `has_kudos`. Giving kudos to your own run returns 400. Giving kudos to a blocked user, a user with `share_runs` off or someone you don't follow returns 403. Giving kudos sends the owner a `run_kudos` notification.
+
+GET lists who gave kudos (`username`, `display_name`, `avatar_url`, `is_following`, `is_me`). The owner can always see it; anyone else needs to be allowed to give kudos or gets 404. Blocked users are left out. `GET /api/v1/runs/` includes `kudos_count` for your own runs.
+
+## Privacy
+
+```
+GET /api/v1/users/my_profile/privacy/
+PUT /api/v1/users/my_profile/privacy/
+```
+
+Authentication required. `{"share_runs": true}` (default) shows your runs to followers in the feed; `false` hides them and stops new kudos.
 
 ---
 
@@ -1477,7 +1512,7 @@ The club list adds `meetup_id`, `meetup_title` and `meetup_meet_at` to each revi
 
 # Notifications
 
-Notification types: `follow`, `group_invite`, `group_join`, `group_message`, `post_like`, `post_comment`, `route_review`, `club_meetup`. Every notification is stored for the in-app list. A phone push is sent only when that type is turned on in the user's settings and the server has `FIREBASE_CREDENTIALS`.
+Notification types: `follow`, `group_invite`, `group_join`, `group_message`, `post_like`, `post_comment`, `route_review`, `run_kudos`, `club_meetup`. Every notification is stored for the in-app list. A phone push is sent only when that type is turned on in the user's settings and the server has `FIREBASE_CREDENTIALS`.
 
 ## List
 

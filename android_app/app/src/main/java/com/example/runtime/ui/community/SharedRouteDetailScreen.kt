@@ -210,6 +210,13 @@ fun SharedRouteDetailScreen(
             Spacer(modifier = Modifier.height(Spacing.m))
             CreateGroupButton(onClick = { onCreateGroup(route) })
             Spacer(modifier = Modifier.height(Spacing.l))
+            CourseLeaderboardSection(
+                state = communityViewModel.leaderboardState,
+                isLoggedIn = isLoggedIn,
+                onRetry = { communityViewModel.loadLeaderboard(sharedRouteId) },
+                onOpenUser = onOpenUser,
+            )
+            Spacer(modifier = Modifier.height(Spacing.l))
             Text(stringResource(R.string.reviews_title), style = MaterialTheme.typography.titleLarge)
             Spacer(modifier = Modifier.height(Spacing.m))
             RatingSummary(average = route.ratingAverage, count = route.reviewCount, counts = route.ratingCounts)

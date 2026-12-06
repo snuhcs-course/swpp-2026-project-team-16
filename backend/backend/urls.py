@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.urls import path
-from api.views import activity, health, auth, board, challenges, clubs, coach, community, elevation, generate_route, groups, notifications, password_reset, places, profile, route_links, routes, social, telemetry, weather
+from api.views import activity, health, auth, board, challenges, clubs, coach, community, elevation, feed, generate_route, groups, notifications, password_reset, places, profile, route_links, routes, social, telemetry, weather
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -26,6 +26,7 @@ urlpatterns = [
     path("api/v1/users/my_profile/running_style/", coach.running_style, name="running_style"),
     path("api/v1/users/my_profile/notification_settings/", notifications.notification_settings, name="notification_settings"),
     path("api/v1/users/my_profile/activity_summary/", challenges.my_activity_summary, name="my_activity_summary"),
+    path("api/v1/users/my_profile/privacy/", feed.privacy_settings, name="privacy_settings"),
     path("api/v1/users/my_profile/blocks/", social.my_blocks, name="my_blocks"),
     path("api/v1/users/my_profile/anonymous_blocks/", social.my_anonymous_blocks, name="my_anonymous_blocks"),
     path("api/v1/users/my_profile/anonymous_blocks/<int:block_id>/", social.anonymous_block_detail, name="anonymous_block_detail"),
@@ -53,6 +54,8 @@ urlpatterns = [
     path("api/v1/runs/live-coaching/", coach.live_run_coaching, name="live_run_coaching"),
     path("api/v1/runs/reports/", coach.run_reports, name="run_reports"),
     path("api/v1/runs/<int:run_id>/", community.run_detail, name="run_detail"),
+    path("api/v1/runs/<int:run_id>/kudos/", feed.run_kudos, name="run_kudos"),
+    path("api/v1/feed/", feed.friends_feed, name="friends_feed"),
     path("api/v1/runs/<int:run_id>/report/", coach.run_report, name="run_report"),
     path("api/v1/community/routes/", community.shared_routes_list, name="shared_routes_list"),
     path(
@@ -64,6 +67,11 @@ urlpatterns = [
         "api/v1/community/routes/<int:shared_route_id>/reviews/",
         community.shared_route_reviews,
         name="shared_route_reviews",
+    ),
+    path(
+        "api/v1/community/routes/<int:shared_route_id>/leaderboard/",
+        community.shared_route_leaderboard,
+        name="shared_route_leaderboard",
     ),
     path("api/v1/community/reviews/<int:review_id>/", community.review_detail, name="review_detail"),
     path("api/v1/groups/", groups.groups_list, name="groups_list"),

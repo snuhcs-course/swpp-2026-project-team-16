@@ -26,7 +26,8 @@ import com.example.runtime.R
 import com.example.runtime.data.remote.SharedRoute
 import com.example.runtime.ui.common.EmptyState
 import com.example.runtime.ui.common.RefreshableEmpty
-import com.example.runtime.ui.common.ThinSearchBar
+import com.example.runtime.data.search.RecentSearchScope
+import com.example.runtime.ui.common.RecentSearchBar
 import com.example.runtime.ui.common.asString
 import com.example.runtime.ui.common.formatDistance
 import com.example.runtime.ui.common.placeholder
@@ -43,6 +44,7 @@ import com.example.runtime.ui.theme.Spacing
 private const val TAB_ROUTES = 0
 private const val TAB_CREWS = 1
 private const val TAB_BOARD = 2
+private const val TAB_FRIENDS = 3
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,6 +52,7 @@ fun CommunityScreen(
     communityViewModel: CommunityViewModel,
     groupsViewModel: GroupsViewModel,
     boardViewModel: BoardViewModel,
+    feedViewModel: FeedViewModel,
     isLoggedIn: Boolean,
     onRouteClick: (Int) -> Unit,
     onGroupClick: (Int) -> Unit,
@@ -58,6 +61,7 @@ fun CommunityScreen(
     onWritePost: () -> Unit,
     onLogInRequired: () -> Unit,
     onOpenInvites: () -> Unit = {},
+    onOpenUser: (String) -> Unit = {},
     unreadNotificationCount: Int = 0,
     onOpenNotifications: (() -> Unit)? = null,
     clubsViewModel: ClubsViewModel? = null,
@@ -96,6 +100,11 @@ fun CommunityScreen(
                 onClick = { communityViewModel.selectedTab = TAB_BOARD },
                 text = { Text(stringResource(R.string.community_tab_board), style = MaterialTheme.typography.titleSmall) }
             )
+            Tab(
+                selected = selectedTab == TAB_FRIENDS,
+                onClick = { communityViewModel.selectedTab = TAB_FRIENDS },
+                text = { Text(stringResource(R.string.community_tab_friends), style = MaterialTheme.typography.titleSmall) }
+            )
         }
         when (selectedTab) {
             TAB_ROUTES -> SharedRoutesTab(communityViewModel, isLoggedIn, onRouteClick, onLogInRequired)
@@ -104,6 +113,13 @@ fun CommunityScreen(
                 isLoggedIn = isLoggedIn,
                 onPostClick = onPostClick,
                 onWrite = onWritePost,
+                onLogInRequired = onLogInRequired
+            )
+            TAB_FRIENDS -> FeedTab(
+                feedViewModel = feedViewModel,
+                isLoggedIn = isLoggedIn,
+                onOpenUser = onOpenUser,
+                onFindRunners = { communityViewModel.selectedTab = TAB_ROUTES },
                 onLogInRequired = onLogInRequired
             )
             else -> Column(modifier = Modifier.fillMaxSize()) {
@@ -186,7 +202,8 @@ private fun SharedRoutesTab(
                 )
             }
         }
-        ThinSearchBar(
+        RecentSearchBar(
+            scope = RecentSearchScope.ROUTES,
             value = search,
             onValueChange = { search = it },
             onSearch = communityViewModel::search,

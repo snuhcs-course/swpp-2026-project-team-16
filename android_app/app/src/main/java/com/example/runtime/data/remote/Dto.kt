@@ -472,6 +472,7 @@ data class RunRecord(
     val id: Int,
     @SerialName("route_id") val routeId: Int,
     @SerialName("shared_route_id") val sharedRouteId: Int? = null,
+    @SerialName("course_record") val courseRecord: CourseRecord? = null,
 )
 
 @Serializable
@@ -489,6 +490,7 @@ data class RunHistoryItem(
     @SerialName("is_saved") val isSaved: Boolean = false,
     val route: List<GeoJsonLineString> = emptyList(),
     val source: String = "generated",
+    @SerialName("kudos_count") val kudosCount: Int = 0,
 )
 
 @Serializable

@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('api', '0029_profile_summary'),
+        ('api', '0030_friend_feed'),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 

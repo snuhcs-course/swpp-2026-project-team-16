@@ -127,6 +127,16 @@ class RouteRun(models.Model):
         ]
 
 
+class RunKudos(models.Model):
+    run = models.ForeignKey(RouteRun, on_delete=models.CASCADE, related_name="kudos")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="run_kudos")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["run", "user"], name="unique_run_kudos")]
+        ordering = ["-created_at", "-id"]
+
+
 class RouteLink(models.Model):
     token = models.CharField(max_length=16, unique=True)
     route = models.OneToOneField(Route, on_delete=models.CASCADE, related_name="link")
@@ -424,6 +434,7 @@ class Profile(models.Model):
     weekly_goal_m = models.PositiveIntegerField(default=0)
     monthly_goal_m = models.PositiveIntegerField(default=0)
     show_activity_summary = models.BooleanField(default=True)
+    share_runs = models.BooleanField(default=True)
 
 
 class Follow(models.Model):

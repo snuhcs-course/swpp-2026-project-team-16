@@ -6,7 +6,7 @@ from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from api.models import AnonymousBlock, Block, Follow, GroupInvite
+from api.models import AnonymousBlock, Block, Follow, GroupInvite, RunKudos
 from api.services.blocks import blocked_between, has_blocked
 from api.services.challenges import activity_summary
 from api.services.language import request_language
@@ -196,6 +196,9 @@ def user_block(request, username):
                 ).delete()
                 GroupInvite.objects.filter(
                     Q(inviter=me, invitee=target) | Q(inviter=target, invitee=me)
+                ).delete()
+                RunKudos.objects.filter(
+                    Q(user=me, run__user=target) | Q(user=target, run__user=me)
                 ).delete()
         if created:
             log_activity(me, "blocked", username=target.username)

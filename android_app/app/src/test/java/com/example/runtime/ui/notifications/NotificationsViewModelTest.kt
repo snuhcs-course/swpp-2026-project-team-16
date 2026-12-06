@@ -61,7 +61,7 @@ class NotificationsViewModelTest {
         assertEquals(
             listOf(
                 "follow", "group_invite", "group_join", "group_message", "group_cancelled",
-                "group_reminder", "post_like", "post_comment", "route_review", "club_meetup",
+                "group_reminder", "post_like", "post_comment", "route_review", "run_kudos", "club_meetup",
             ),
             NotificationKind.entries.map { it.apiValue },
         )
