@@ -809,4 +809,7 @@
     <string name="label_current_password">현재 비밀번호</string>
     <string name="password_changed_message">비밀번호를 바꿨어요.</string>
     <string name="password_set_message">비밀번호를 설정했어요. 이제 이메일로도 로그인할 수 있어요.</string>
+    <string name="avatar_crop_title">사진 위치 조정</string>
+    <string name="avatar_crop_hint">사진을 끌거나 두 손가락으로 확대해서 원 안에 보일 부분을 맞춰 주세요.</string>
+    <string name="avatar_crop_done">이 사진으로 설정</string>
 </resources>
