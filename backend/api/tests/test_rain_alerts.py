@@ -172,7 +172,7 @@ class RainAlertTests(TestCase):
             self.assertEqual(self.run_alerts(kst(7, 20, 5))[0], 0)
         self.assertFalse(Notification.objects.exists())
 
-    def test_disabled_kind_gets_no_push(self):
+    def test_disabled_kind_is_neither_stored_nor_pushed(self):
         self.make_group(kst(8, 7))
         profile = get_profile(self.runner)
         profile.notification_settings = {"group_weather": False}
@@ -180,7 +180,7 @@ class RainAlertTests(TestCase):
 
         self.run_alerts(kst(7, 20, 5))
 
-        self.assertEqual(Notification.objects.filter(kind="group_weather").count(), 2)
+        self.assertEqual([n.recipient.username for n in Notification.objects.filter(kind="group_weather")], ["host"])
         self.assertEqual([n.recipient.username for n in self.sent], ["host"])
 
     def test_forecast_failure_is_logged_and_retried_next_time(self):

@@ -97,7 +97,7 @@ class GroupReminderTests(TestCase):
 
         self.run_reminders()
 
-        self.assertEqual(Notification.objects.filter(kind="group_reminder").count(), 2)
+        self.assertEqual([n.recipient.username for n in Notification.objects.filter(kind="group_reminder")], ["host"])
         self.assertEqual([n.recipient.username for n in self.sent], ["host"])
 
     @mock.patch("api.services.notifications.send_push_async")

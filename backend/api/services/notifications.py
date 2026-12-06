@@ -143,6 +143,8 @@ def notify(recipient, kind, actor=None, post=None, group=None, shared_route=None
         return None
     if has_blocked(recipient, actor):
         return None
+    if not user_settings(recipient).get(kind, True):
+        return None
     notification = Notification.objects.create(
         recipient=recipient,
         actor=actor,
@@ -153,8 +155,7 @@ def notify(recipient, kind, actor=None, post=None, group=None, shared_route=None
         weekly_report=weekly_report,
         text=_snippet(text),
     )
-    if user_settings(recipient).get(kind, True):
-        (sender or send_push_async)(notification)
+    (sender or send_push_async)(notification)
     return notification
 
 

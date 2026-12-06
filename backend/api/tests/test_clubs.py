@@ -265,6 +265,17 @@ class ClubMeetupTests(ClubTestBase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.data["data"]["club_meetup"])
 
+    def test_members_who_turned_meetups_off_get_nothing(self):
+        club = self.make_club(members=[self.runner, self.other])
+        self.log_in(self.runner)
+        self.client.put("/api/v1/users/my_profile/notification_settings/", {"club_meetup": False}, format="json")
+        self.log_in(self.owner)
+
+        response = self.client.post(GROUPS_URL, self.meetup_body(club_id=club.id), format="json")
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual([n.recipient.username for n in Notification.objects.filter(kind="club_meetup")], ["other"])
+
 
 class MeetupReviewTests(ClubTestBase):
     def reviews_url(self, group):

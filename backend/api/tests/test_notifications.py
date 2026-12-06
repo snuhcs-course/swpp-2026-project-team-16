@@ -8,7 +8,8 @@ from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
 
 from api.models import DeviceToken, Follow, GroupMember, Notification, Post, Route, RouteRun, RunningGroup, SharedRoute
-from api.services.notifications import notify, push_payload, render
+from api.services.notifications import KINDS, notify, push_payload, render
+from api.views.profile import get_profile
 
 
 LINE = [{"type": "LineString", "coordinates": [[127.0, 37.0], [127.01, 37.01]]}]
@@ -33,16 +34,48 @@ class NotifyTests(TestCase):
         self.alice = User.objects.create_user(username="alice", email="a@test.com", password="password123")
         self.bob = User.objects.create_user(username="bob", email="b@test.com", password="password123")
 
-    def test_pushes_only_enabled_kinds_and_never_to_yourself(self):
-        sent = []
-        notify(self.alice, "follow", actor=self.bob, sender=sent.append)
-        self.alice.profile.notification_settings = {"follow": False}
-        self.alice.profile.save()
-        notify(self.alice, "follow", actor=self.bob, sender=sent.append)
-        notify(self.alice, "follow", actor=self.alice, sender=sent.append)
+    def turn_off(self, user, *kinds):
+        profile = get_profile(user)
+        profile.notification_settings = {kind: False for kind in kinds}
+        profile.save()
 
-        self.assertEqual(len(sent), 1)
-        self.assertEqual(Notification.objects.count(), 2)
+    def test_enabled_kinds_are_stored_and_pushed_but_never_to_yourself(self):
+        sent = []
+        first = notify(self.alice, "follow", actor=self.bob, sender=sent.append)
+        mine = notify(self.alice, "follow", actor=self.alice, sender=sent.append)
+
+        self.assertEqual(sent, [first])
+        self.assertIsNone(mine)
+        self.assertEqual(list(Notification.objects.all()), [first])
+
+    def test_disabled_kind_is_neither_stored_nor_pushed(self):
+        sent = []
+        self.turn_off(self.alice, "follow")
+
+        result = notify(self.alice, "follow", actor=self.bob, sender=sent.append)
+        liked = notify(self.alice, "post_like", actor=self.bob, sender=sent.append)
+
+        self.assertIsNone(result)
+        self.assertEqual(sent, [liked])
+        self.assertEqual(list(Notification.objects.values_list("kind", flat=True)), ["post_like"])
+
+    def test_all_kinds_off_stores_and_pushes_nothing(self):
+        sent = []
+        self.turn_off(self.alice, *KINDS)
+
+        results = [notify(self.alice, kind, actor=self.bob, text="hi", sender=sent.append) for kind in KINDS]
+
+        self.assertEqual(results, [None] * len(KINDS))
+        self.assertEqual(sent, [])
+        self.assertFalse(Notification.objects.exists())
+
+    def test_turning_a_kind_off_keeps_existing_notifications(self):
+        old = notify(self.alice, "follow", actor=self.bob, sender=lambda n: None)
+        self.turn_off(self.alice, "follow")
+
+        notify(self.alice, "follow", actor=self.bob, sender=lambda n: None)
+
+        self.assertEqual(list(Notification.objects.all()), [old])
 
     def test_renders_text_in_both_languages_and_hides_anonymous_actors(self):
         post = Post.objects.create(author=self.alice, title="Shoes?", body="b")
@@ -71,6 +104,18 @@ class NotificationApiTests(NotificationTestBase):
         self.assertEqual(listed["items"][0]["body"], "bob started following you.")
         self.assertEqual(one["unread_count"], 1)
         self.assertEqual(all_read["unread_count"], 0)
+
+    def test_disabled_kind_does_not_add_to_the_list_or_unread_count(self):
+        notify(self.alice, "follow", actor=self.bob, sender=lambda n: None)
+        self.log_in(self.alice)
+        self.client.put("/api/v1/users/my_profile/notification_settings/", {"follow": False}, format="json")
+
+        notify(self.alice, "follow", actor=self.bob, sender=lambda n: None)
+        listed = self.client.get("/api/v1/notifications/").data["data"]
+        profile = self.client.get("/api/v1/users/my_profile/").data["data"]
+
+        self.assertEqual((listed["unread_count"], len(listed["items"])), (1, 1))
+        self.assertEqual(profile["unread_notification_count"], 1)
 
     def test_settings_round_trip(self):
         self.log_in(self.alice)
@@ -186,6 +231,47 @@ class NotificationTriggerTests(NotificationTestBase):
         self.client.post(f"/api/v1/community/routes/{shared.id}/reviews/", {"rating": 5, "comment": "Great"}, format="json")
 
         self.assertEqual(self.kinds(self.alice), ["route_review"])
+
+    def test_disabled_kinds_are_not_stored_from_any_trigger(self, send):
+        post = Post.objects.create(author=self.alice, title="Shoes?", body="b")
+        group = self.make_group(timedelta(days=1))
+        GroupMember.objects.filter(group=group, user=self.bob).delete()
+        route = Route.objects.create(created_by=self.alice, distance=3000, briefing="b", route=LINE)
+        shared = SharedRoute.objects.create(route=route, shared_by=self.alice, title="Loop")
+        RouteRun.objects.create(user=self.bob, route=route, distance_m=3000, duration_s=900)
+        self.log_in(self.alice)
+        off = {kind: False for kind in ("follow", "post_like", "post_comment", "group_join", "group_message", "route_review")}
+        self.client.put("/api/v1/users/my_profile/notification_settings/", off, format="json")
+
+        self.log_in(self.bob)
+        self.client.post("/api/v1/users/alice/follow/")
+        self.client.post(f"/api/v1/board/posts/{post.id}/like/")
+        self.client.post(f"/api/v1/board/posts/{post.id}/comments/", {"body": "nice"}, format="json")
+        self.client.post(f"/api/v1/groups/{group.id}/membership/", {}, format="json")
+        self.client.post(f"/api/v1/groups/{group.id}/messages/", {"text": "see you"}, format="json")
+        self.client.post(f"/api/v1/community/routes/{shared.id}/reviews/", {"rating": 5, "comment": "Great"}, format="json")
+
+        self.assertTrue(GroupMember.objects.filter(group=group, user=self.bob).exists())
+        self.assertEqual(self.kinds(self.alice), [])
+        send.assert_not_called()
+
+    def test_disabled_invites_and_cancellations_are_not_stored(self, send):
+        group = self.make_group(timedelta(days=1))
+        carol = get_user_model().objects.create_user(username="carol", email="c@test.com", password="password123")
+        Follow.objects.create(follower=self.alice, followee=carol)
+        Follow.objects.create(follower=carol, followee=self.alice)
+        for user, kind in ((carol, "group_invite"), (self.bob, "group_cancelled")):
+            profile = get_profile(user)
+            profile.notification_settings = {kind: False}
+            profile.save()
+        self.log_in(self.alice)
+
+        invited = self.client.post(f"/api/v1/groups/{group.id}/invites/", {"username": "carol"}, format="json")
+        self.client.delete(f"/api/v1/groups/{group.id}/")
+
+        self.assertLess(invited.status_code, 300)
+        self.assertFalse(Notification.objects.exists())
+        send.assert_not_called()
 
 
 class AccountDeletionTests(NotificationTestBase):
