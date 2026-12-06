@@ -2,6 +2,7 @@ package com.example.runtime.data.repository
 
 import com.example.runtime.data.remote.ApiClient
 import com.example.runtime.data.remote.ApiService
+import com.example.runtime.data.remote.CourseLeaderboard
 import com.example.runtime.data.remote.RateRunRequest
 import com.example.runtime.data.remote.RecordRunRequest
 import com.example.runtime.data.remote.ReviewRequest
@@ -42,6 +43,8 @@ class CommunityRepository(private val api: ApiService = ApiClient.api) {
     }
 
     suspend fun reviews(sharedRouteId: Int): List<RouteReview> = api.reviews(sharedRouteId).data.orEmpty()
+
+    suspend fun leaderboard(sharedRouteId: Int): CourseLeaderboard = api.leaderboard(sharedRouteId).requireData()
 
     suspend fun createReview(sharedRouteId: Int, rating: Int, comment: String): RouteReview =
         api.createReview(sharedRouteId, ReviewRequest(rating, comment)).requireData()

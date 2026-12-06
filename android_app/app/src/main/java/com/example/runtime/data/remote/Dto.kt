@@ -447,6 +447,7 @@ data class RunRecord(
     val id: Int,
     @SerialName("route_id") val routeId: Int,
     @SerialName("shared_route_id") val sharedRouteId: Int? = null,
+    @SerialName("course_record") val courseRecord: CourseRecord? = null,
 )
 
 @Serializable

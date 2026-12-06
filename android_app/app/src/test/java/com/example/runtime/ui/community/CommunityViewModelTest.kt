@@ -2,6 +2,8 @@ package com.example.runtime.ui.community
 
 import com.example.runtime.R
 import com.example.runtime.data.remote.ApiResponse
+import com.example.runtime.data.remote.CourseLeaderboard
+import com.example.runtime.data.remote.LeaderboardEntry
 import com.example.runtime.data.remote.GeoJsonLineString
 import com.example.runtime.data.remote.ReviewRequest
 import com.example.runtime.data.remote.RouteReview
@@ -73,6 +75,52 @@ class CommunityViewModelTest {
         viewModel.loadDetail(2)
 
         assertEquals(1, viewModel.detail?.route?.size)
+    }
+
+    @Test
+    fun loadDetail_loadsTheCourseLeaderboard() {
+        viewModel.loadDetail(2)
+
+        val leaderboard = (viewModel.leaderboardState as LeaderboardState.Loaded).leaderboard
+        assertEquals(listOf("fast", "runner"), leaderboard.entries.map { it.username })
+        assertEquals(2, leaderboard.me?.rank)
+        assertEquals(listOf(2), api.leaderboardRequests)
+    }
+
+    @Test
+    fun leaderboardFailureDoesNotHideTheRouteAndCanBeRetried() {
+        api.failLeaderboard = true
+
+        viewModel.loadDetail(2)
+
+        assertEquals(LeaderboardState.Failed, viewModel.leaderboardState)
+        assertEquals(2, viewModel.detail?.id)
+        assertNull(viewModel.detailError)
+
+        api.failLeaderboard = false
+        viewModel.loadLeaderboard(2)
+
+        assertTrue(viewModel.leaderboardState is LeaderboardState.Loaded)
+        assertEquals(listOf(2, 2), api.leaderboardRequests)
+    }
+
+    @Test
+    fun openingAnotherRouteShowsItsOwnLeaderboard() {
+        viewModel.loadDetail(1)
+        viewModel.loadDetail(2)
+
+        val leaderboard = (viewModel.leaderboardState as LeaderboardState.Loaded).leaderboard
+        assertEquals(2700, leaderboard.completionDistance)
+        assertEquals(listOf(1, 2), api.leaderboardRequests)
+    }
+
+    @Test
+    fun reset_clearsTheLeaderboard() {
+        viewModel.loadDetail(2)
+
+        viewModel.reset()
+
+        assertEquals(LeaderboardState.Loading, viewModel.leaderboardState)
     }
 
     @Test
@@ -208,6 +256,25 @@ class CommunityViewModelTest {
         val origins = mutableListOf<Pair<Double, Double>?>()
 
         val searches = mutableListOf<String?>()
+
+        var failLeaderboard = false
+        val leaderboardRequests = mutableListOf<Int>()
+
+        override suspend fun leaderboard(sharedRouteId: Int): ApiResponse<CourseLeaderboard> {
+            leaderboardRequests += sharedRouteId
+            if (failLeaderboard) throw IOException("offline")
+            val me = LeaderboardEntry(rank = 2, username = "runner", durationSeconds = 1300, isMe = true)
+            return ApiResponse(
+                status = "success",
+                data = CourseLeaderboard(
+                    routeDistance = 3000,
+                    completionDistance = 2700,
+                    runnerCount = 2,
+                    entries = listOf(LeaderboardEntry(rank = 1, username = "fast", durationSeconds = 1100), me),
+                    me = me,
+                ),
+            )
+        }
 
         override suspend fun sharedRoutes(sort: String, filter: String?, latitude: Double?, longitude: Double?, query: String?): ApiResponse<List<SharedRoute>> {
             sorts += sort

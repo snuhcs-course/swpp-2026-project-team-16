@@ -1,0 +1,12 @@
+<resources>
+    <string name="leaderboard_title">코스 기록</string>
+    <string name="leaderboard_rule">러너별 최고 기록이에요 · %1$skm 이상 달린 기록만 반영돼요</string>
+    <string name="leaderboard_rank">%1$d위</string>
+    <string name="leaderboard_empty">아직 이 코스를 완주한 사람이 없어요. 첫 기록의 주인공이 되어 보세요!</string>
+    <string name="leaderboard_failed">코스 기록을 불러오지 못했어요.</string>
+    <string name="leaderboard_my_record">내 최고 기록</string>
+    <string name="leaderboard_no_record">아직 이 코스 기록이 없어요. 한번 달려 보고 내 순위를 확인해 보세요!</string>
+    <string name="leaderboard_log_in">로그인하면 내 순위도 볼 수 있어요.</string>
+    <string name="course_record_new_best">코스 최고 기록 경신! %1$d초 단축 · 현재 %2$d위</string>
+    <string name="course_record_first">코스 첫 기록 달성! 현재 %1$d위예요</string>
+</resources>

@@ -56,6 +56,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.runtime.R
+import com.example.runtime.data.remote.CourseRecord
 import com.example.runtime.data.remote.RunPlan
 import com.example.runtime.ui.common.asString
 import com.example.runtime.ui.common.formatDistance
@@ -106,6 +107,9 @@ fun RunReportScreen(
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
             )
+            (recordState as? RunRecordState.Saved)?.courseRecord?.takeIf { it.isPersonalBest }?.let { record ->
+                CourseRecordPill(record)
+            }
             if (plan != null) {
                 Surface(
                     shape = RoundedCornerShape(50),
@@ -233,6 +237,24 @@ fun RunReportScreen(
         OutlinedButton(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.action_done))
         }
+    }
+}
+
+@Composable
+private fun CourseRecordPill(record: CourseRecord) {
+    val improvement = record.improvementSeconds
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    ) {
+        Text(
+            if (improvement != null) stringResource(R.string.course_record_new_best, improvement, record.rank)
+            else stringResource(R.string.course_record_first, record.rank),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+        )
     }
 }
 

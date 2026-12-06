@@ -221,6 +221,9 @@ interface ApiService {
     @GET("api/v1/community/routes/{sharedRouteId}/reviews/")
     suspend fun reviews(@Path("sharedRouteId") sharedRouteId: Int): ApiResponse<List<RouteReview>>
 
+    @GET("api/v1/community/routes/{sharedRouteId}/leaderboard/")
+    suspend fun leaderboard(@Path("sharedRouteId") sharedRouteId: Int): ApiResponse<CourseLeaderboard>
+
     @POST("api/v1/community/routes/{sharedRouteId}/reviews/")
     suspend fun createReview(@Path("sharedRouteId") sharedRouteId: Int, @Body body: ReviewRequest): ApiResponse<RouteReview>
 

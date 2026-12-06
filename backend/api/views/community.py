@@ -11,6 +11,7 @@ from rest_framework.response import Response
 
 from api.route_algorithm.briefing import DEFAULT_LANGUAGE
 from api.services.blocks import blocked_ids
+from api.services.course_leaderboard import course_record, leaderboard
 from api.services.language import request_language
 from api.services.free_route import free_route_line, validate_path
 from api.services.notifications import notify
@@ -322,7 +323,7 @@ def _client_finished_at(value):
 
 
 def _recorded_run_response(run, code):
-    shared_route = SharedRoute.objects.filter(route_id=run.route_id).first()
+    shared_route = SharedRoute.objects.select_related("route").filter(route_id=run.route_id).first()
     return Response(
         {
             "status": "success",
@@ -330,6 +331,7 @@ def _recorded_run_response(run, code):
                 "id": run.id,
                 "route_id": run.route_id,
                 "shared_route_id": shared_route.id if shared_route else None,
+                "course_record": course_record(run, shared_route.route) if shared_route else None,
             },
         },
         status=code,
@@ -463,6 +465,17 @@ def shared_routes_detail(request, shared_route_id):
 
     shared_route.delete()
     return Response({"status": "success", "message": "Shared route removed."}, status=status.HTTP_200_OK)
+
+
+@api_view(["GET"])
+def shared_route_leaderboard(request, shared_route_id):
+    shared_route = SharedRoute.objects.select_related("route").filter(id=shared_route_id).first()
+    if shared_route is None:
+        return _error("Shared route not found.", status.HTTP_404_NOT_FOUND)
+    return Response(
+        {"status": "success", "data": leaderboard(shared_route.route, request.user)},
+        status=status.HTTP_200_OK,
+    )
 
 
 @api_view(["GET", "POST"])

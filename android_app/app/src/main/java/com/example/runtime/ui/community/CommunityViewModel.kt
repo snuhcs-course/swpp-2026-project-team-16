@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.runtime.R
+import com.example.runtime.data.remote.CourseLeaderboard
 import com.example.runtime.data.remote.RouteReview
 import com.example.runtime.data.remote.SharedRoute
 import com.example.runtime.data.repository.CommunityRepository
@@ -32,6 +33,12 @@ sealed interface ReviewSubmitState {
     data object Idle : ReviewSubmitState
     data object Submitting : ReviewSubmitState
     data class Failed(val message: UiText) : ReviewSubmitState
+}
+
+sealed interface LeaderboardState {
+    data object Loading : LeaderboardState
+    data class Loaded(val leaderboard: CourseLeaderboard) : LeaderboardState
+    data object Failed : LeaderboardState
 }
 
 class CommunityViewModel(
@@ -85,7 +92,11 @@ class CommunityViewModel(
     var reviewSubmitState by mutableStateOf<ReviewSubmitState>(ReviewSubmitState.Idle)
         private set
 
+    var leaderboardState by mutableStateOf<LeaderboardState>(LeaderboardState.Loading)
+        private set
+
     private var detailJob: Job? = null
+    private var leaderboardJob: Job? = null
     private var refreshJob: Job? = null
 
     fun changeSort(sort: RouteSort) {
@@ -148,6 +159,21 @@ class CommunityViewModel(
         saveState = SaveState.Idle
         reviewSubmitState = ReviewSubmitState.Idle
         detailJob = viewModelScope.launch { fetchDetail(sharedRouteId) }
+        loadLeaderboard(sharedRouteId)
+    }
+
+    fun loadLeaderboard(sharedRouteId: Int) {
+        leaderboardJob?.cancel()
+        leaderboardState = LeaderboardState.Loading
+        leaderboardJob = viewModelScope.launch {
+            leaderboardState = try {
+                LeaderboardState.Loaded(repository.leaderboard(sharedRouteId))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                LeaderboardState.Failed
+            }
+        }
     }
 
     private suspend fun fetchDetail(sharedRouteId: Int) {
@@ -243,6 +269,8 @@ class CommunityViewModel(
 
     fun reset() {
         detailJob?.cancel()
+        leaderboardJob?.cancel()
+        leaderboardState = LeaderboardState.Loading
         refreshJob?.cancel()
         isLoading = false
         followingOnly = false

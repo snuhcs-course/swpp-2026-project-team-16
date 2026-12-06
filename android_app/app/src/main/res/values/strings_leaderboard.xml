@@ -1,0 +1,12 @@
+<resources>
+    <string name="leaderboard_title">Course records</string>
+    <string name="leaderboard_rule">Each runner\'s best time · runs of %1$s km or more count</string>
+    <string name="leaderboard_rank">#%1$d</string>
+    <string name="leaderboard_empty">No one has finished this course yet. Be the first!</string>
+    <string name="leaderboard_failed">Couldn\'t load the course records.</string>
+    <string name="leaderboard_my_record">My best</string>
+    <string name="leaderboard_no_record">You don\'t have a record here yet. Run the course and see where you place!</string>
+    <string name="leaderboard_log_in">Log in to see your own rank.</string>
+    <string name="course_record_new_best">New course best! %1$ds faster · now #%2$d</string>
+    <string name="course_record_first">First course record! You\'re #%1$d</string>
+</resources>
