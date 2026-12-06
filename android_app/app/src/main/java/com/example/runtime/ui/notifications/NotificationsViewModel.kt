@@ -25,6 +25,7 @@ enum class NotificationKind(val apiValue: String, @StringRes val label: Int, @St
     POST_LIKE("post_like", R.string.notification_kind_post_like, R.string.notification_kind_post_like_desc),
     POST_COMMENT("post_comment", R.string.notification_kind_post_comment, R.string.notification_kind_post_comment_desc),
     ROUTE_REVIEW("route_review", R.string.notification_kind_route_review, R.string.notification_kind_route_review_desc),
+    CLUB_MEETUP("club_meetup", R.string.notification_kind_club_meetup, R.string.notification_kind_club_meetup_desc),
 }
 
 class NotificationsViewModel(

@@ -8,6 +8,8 @@ import com.example.runtime.data.remote.GroupMessage
 import com.example.runtime.data.remote.InvitableFriend
 import com.example.runtime.data.remote.InviteRequest
 import com.example.runtime.data.remote.JoinGroupRequest
+import com.example.runtime.data.remote.MeetupReview
+import com.example.runtime.data.remote.ReviewRequest
 import com.example.runtime.data.remote.RunningGroup
 import com.example.runtime.data.remote.SendMessageRequest
 import com.example.runtime.data.repository.GroupRepository
@@ -15,6 +17,7 @@ import com.example.runtime.data.repository.RouteRepository
 import com.example.runtime.testing.FakeApiService
 import com.example.runtime.testing.MainDispatcherRule
 import com.example.runtime.ui.common.UiText
+import com.example.runtime.ui.community.ReviewSubmitState
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -246,6 +249,95 @@ class GroupsViewModelTest {
         assertNull(viewModel.detail)
     }
 
+    @Test
+    fun create_sendsTheClubOfAClubMeetup() {
+        val meet = Instant.parse("2026-11-05T07:00:00Z")
+
+        viewModel.create(10, "Club run", "", 4, meet, meet.minusSeconds(60), clubId = 4) {}
+        viewModel.create(10, "Solo run", "", 4, meet, meet.minusSeconds(60)) {}
+
+        assertEquals(listOf(4, null), api.created.map { it.clubId })
+    }
+
+    @Test
+    fun loadDetail_loadsTheMeetupReviews() {
+        api.reviews += review(5, "runner", rating = 4)
+
+        viewModel.loadDetail(2)
+
+        assertEquals(listOf(5), viewModel.reviews.map { it.id })
+        assertEquals(listOf(2), api.reviewedGroups)
+    }
+
+    @Test
+    fun submitReview_postsThenUpdatesMyReview() {
+        viewModel.loadDetail(2)
+        assertTrue(viewModel.detail?.canReview == true)
+        var done = 0
+
+        viewModel.submitReview(5, "  Great pace  ") { done++ }
+
+        assertEquals(listOf(ReviewRequest(5, "Great pace")), api.createdReviews)
+        assertEquals(false, viewModel.detail?.canReview)
+        assertEquals(listOf(true), viewModel.reviews.map { it.isMine })
+
+        viewModel.submitReview(3, "Too fast") { done++ }
+
+        assertEquals(listOf(100 to ReviewRequest(3, "Too fast")), api.updatedReviews)
+        assertEquals(listOf(3), viewModel.reviews.map { it.rating })
+        assertEquals(2, done)
+        assertEquals(ReviewSubmitState.Idle, viewModel.reviewSubmitState)
+    }
+
+    @Test
+    fun submitReview_ignoresAnInvalidRating() {
+        viewModel.loadDetail(2)
+
+        viewModel.submitReview(0, "") {}
+
+        assertTrue(api.createdReviews.isEmpty())
+    }
+
+    @Test
+    fun submitReview_failureShowsTheError() {
+        viewModel.loadDetail(2)
+        api.failReview = true
+
+        viewModel.submitReview(4, "") {}
+
+        assertEquals(
+            ReviewSubmitState.Failed(UiText.Resource(R.string.error_meetup_review_early)),
+            viewModel.reviewSubmitState,
+        )
+    }
+
+    @Test
+    fun deleteReview_removesItAndRefreshesTheMeetup() {
+        api.reviews += review(5, "me", rating = 4, isMine = true)
+        viewModel.loadDetail(2)
+        var deleted = false
+
+        viewModel.deleteReview(5) { deleted = true }
+
+        assertTrue(deleted)
+        assertEquals(listOf(5), api.deletedReviews)
+        assertTrue(viewModel.reviews.isEmpty())
+    }
+
+    @Test
+    fun hideReviewsFrom_dropsReviewsByABlockedUser() {
+        api.reviews += review(5, "runner", rating = 4)
+        api.reviews += review(6, "friend", rating = 5)
+        viewModel.loadDetail(2)
+
+        viewModel.hideReviewsFrom("runner")
+
+        assertEquals(listOf(6), viewModel.reviews.map { it.id })
+    }
+
+    private fun review(id: Int, author: String, rating: Int, isMine: Boolean = false) =
+        MeetupReview(id = id, rating = rating, author = author, createdAt = "2026-11-05T09:00:00Z", isMine = isMine)
+
     private data class Query(val filter: String, val lat: Double?, val lon: Double?, val radius: Double?)
 
     private class GroupApi : FakeApiService() {
@@ -257,6 +349,42 @@ class GroupsViewModelTest {
         val joins = mutableListOf<JoinGroupRequest>()
         val invited = mutableListOf<Pair<Int, String>>()
         val declined = mutableListOf<Int>()
+        val reviews = mutableListOf<MeetupReview>()
+        val reviewedGroups = mutableListOf<Int>()
+        val createdReviews = mutableListOf<ReviewRequest>()
+        val updatedReviews = mutableListOf<Pair<Int, ReviewRequest>>()
+        val deletedReviews = mutableListOf<Int>()
+        var failReview = false
+
+        override suspend fun meetupReviews(groupId: Int): ApiResponse<List<MeetupReview>> {
+            reviewedGroups += groupId
+            return ApiResponse(status = "success", data = reviews.toList())
+        }
+
+        override suspend fun createMeetupReview(groupId: Int, body: ReviewRequest): ApiResponse<MeetupReview> {
+            if (failReview) {
+                throw HttpException(Response.error<Any>(400, """{"status":"error","message":"You can review this meetup after it starts."}""".toResponseBody()))
+            }
+            createdReviews += body
+            return ApiResponse(
+                status = "success",
+                data = MeetupReview(100, body.rating, body.comment, "me", "2026-11-05T09:00:00Z", isMine = true),
+            )
+        }
+
+        override suspend fun updateMeetupReview(reviewId: Int, body: ReviewRequest): ApiResponse<MeetupReview> {
+            updatedReviews += reviewId to body
+            return ApiResponse(
+                status = "success",
+                data = MeetupReview(reviewId, body.rating, body.comment, "me", "2026-11-05T09:00:00Z", edited = true, isMine = true),
+            )
+        }
+
+        override suspend fun deleteMeetupReview(reviewId: Int): ApiResponse<Unit> {
+            deletedReviews += reviewId
+            reviews.removeAll { it.id == reviewId }
+            return ApiResponse(status = "success")
+        }
 
         override suspend fun myInvites() = ApiResponse(
             status = "success",
@@ -320,6 +448,7 @@ class GroupsViewModelTest {
             meetAt = "2026-11-05T07:00:00Z",
             joinDeadline = "2026-11-05T05:00:00Z",
             status = "open",
+            canReview = true,
         )
     }
 }

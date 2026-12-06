@@ -558,6 +558,9 @@ data class RunningGroup(
     @SerialName("is_member") val isMember: Boolean = false,
     @SerialName("is_host") val isHost: Boolean = false,
     @SerialName("is_private") val isPrivate: Boolean = false,
+    @SerialName("club_id") val clubId: Int? = null,
+    @SerialName("club_name") val clubName: String? = null,
+    @SerialName("can_review") val canReview: Boolean = false,
     @SerialName("my_invite_id") val myInviteId: Int? = null,
     @SerialName("distance_from_me_m") val distanceFromMe: Int? = null,
     val route: List<GeoJsonLineString> = emptyList(),
@@ -585,6 +588,7 @@ data class CreateGroupRequest(
     @SerialName("join_deadline") val joinDeadline: String,
     @SerialName("is_private") val isPrivate: Boolean = false,
     val password: String? = null,
+    @SerialName("club_id") val clubId: Int? = null,
 )
 
 @Serializable

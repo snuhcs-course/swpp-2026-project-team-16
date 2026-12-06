@@ -1420,9 +1420,64 @@ Group data includes `my_invite_id` when you are invited and not yet a member. `G
 
 ---
 
+# Running Clubs
+
+A club is a lasting group of runners. Club members schedule regular meetups (ordinary groups linked to the club) and review them afterwards.
+
+## List / Create Clubs
+
+```
+GET  /api/v1/clubs/?filter=all|mine&q=<text>
+POST /api/v1/clubs/
+```
+
+`filter=all` (default) lists every club, most members first, leaving out clubs owned by people you blocked. `filter=mine` (authentication required) lists the clubs you joined by name. `q` matches the name, area or description.
+
+Each club has `id`, `name`, `description`, `area`, `owner`, `member_count`, `upcoming_meetup_count`, `is_member`, `is_owner` and `created_at`.
+
+Creating requires authentication. Body: `{"name": "Dawn Runners", "description": "", "area": "Yeouido"}`. `name` is 1 to 40 characters, `description` up to 300 and `area` up to 30. The creator becomes the owner and first member. Returns the club detail with 201.
+
+## Club Detail / Delete
+
+```
+GET    /api/v1/clubs/<club_id>/
+DELETE /api/v1/clubs/<club_id>/
+```
+
+The detail adds `members` (usernames), `upcoming_meetups` (soonest first) and `past_meetups` (latest 20), each meetup in the group list format. Members and meetups hosted by people you blocked are left out. Only the owner can delete a club; its meetups stay as regular groups.
+
+## Join / Leave
+
+```
+POST   /api/v1/clubs/<club_id>/membership/
+DELETE /api/v1/clubs/<club_id>/membership/
+```
+
+Authentication required. Returns the club detail. Joining twice returns 400 and joining returns 403 when you and the owner have blocked each other. The owner can't leave (400).
+
+## Club Meetups
+
+Create a meetup with `POST /api/v1/groups/` and `"club_id": <club_id>` in the body. Only club members can do this (403 otherwise, 404 for a missing club). Every other club member gets a `club_meetup` notification. Group data includes `club_id` and `club_name` (both `null` for regular groups).
+
+## Meetup Reviews
+
+```
+GET    /api/v1/groups/<group_id>/reviews/
+POST   /api/v1/groups/<group_id>/reviews/
+PATCH  /api/v1/group_reviews/<review_id>/
+DELETE /api/v1/group_reviews/<review_id>/
+GET    /api/v1/clubs/<club_id>/reviews/
+```
+
+Any group (club meetup or not) can be reviewed by its members once it has started. Body: `{"rating": 1-5, "comment": "up to 300 characters"}`. One review per person (409 for a second one). Each review has `id`, `rating`, `comment`, `author`, `created_at`, `edited` and `is_mine`. Reviews of private groups are only shown to members, and reviews by blocked users are left out. Group detail includes `can_review` when you may post a review.
+
+The club list adds `meetup_id`, `meetup_title` and `meetup_meet_at` to each review and returns the latest 100 across the club's meetups.
+
+---
+
 # Notifications
 
-Notification types: `follow`, `group_invite`, `group_join`, `group_message`, `post_like`, `post_comment`, `route_review`. Every notification is stored for the in-app list. A phone push is sent only when that type is turned on in the user's settings and the server has `FIREBASE_CREDENTIALS`.
+Notification types: `follow`, `group_invite`, `group_join`, `group_message`, `post_like`, `post_comment`, `route_review`, `club_meetup`. Every notification is stored for the in-app list. A phone push is sent only when that type is turned on in the user's settings and the server has `FIREBASE_CREDENTIALS`.
 
 ## List
 

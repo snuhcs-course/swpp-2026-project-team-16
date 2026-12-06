@@ -3,7 +3,7 @@ from datetime import timedelta
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import check_password, make_password
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
@@ -11,7 +11,7 @@ from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from api.models import Follow, GroupInvite, GroupMember, GroupMessage, Route, RunningGroup
+from api.models import ClubMember, Follow, GroupInvite, GroupMember, GroupMessage, MeetupReview, Route, RunningClub, RunningGroup
 from api.route_algorithm.briefing import DEFAULT_LANGUAGE
 from api.services.language import request_language
 from api.services.blocks import blocked_ids, blocked_between
@@ -24,6 +24,8 @@ User = get_user_model()
 MAX_TITLE_LENGTH = 60
 MAX_DESCRIPTION_LENGTH = 300
 MAX_MESSAGE_LENGTH = 500
+MAX_REVIEW_LENGTH = 300
+EDITED_AFTER = timedelta(seconds=1)
 MIN_CAPACITY = 2
 MAX_CAPACITY = 20
 MIN_PASSWORD_LENGTH = 4
@@ -59,7 +61,7 @@ def _distance_m(lat1, lon1, lat2, lon2):
 
 
 def _groups():
-    return RunningGroup.objects.select_related("host", "route").annotate(member_count=Count("members"))
+    return RunningGroup.objects.select_related("host", "route", "club").annotate(member_count=Count("members"))
 
 
 def _member_count(group):
@@ -125,6 +127,8 @@ def _group_data(group, user, now, origin=None, detail=False, language=DEFAULT_LA
         "is_member": is_member,
         "is_host": user.is_authenticated and group.host_id == user.id,
         "is_private": group.is_private,
+        "club_id": group.club_id,
+        "club_name": group.club.name if group.club_id else None,
         "my_invite_id": (
             group.invites.filter(invitee=user).values_list("id", flat=True).first() if user.is_authenticated and not is_member else None
         ),
@@ -137,6 +141,7 @@ def _group_data(group, user, now, origin=None, detail=False, language=DEFAULT_LA
         hidden = group.is_private and not is_member
         data["members"] = [] if hidden else [member.user.username for member in group.members.select_related("user")]
         data["ranking"] = [] if hidden else _ranking(group, user)
+        data["can_review"] = _can_review(group, user, now, is_member)
     return data
 
 
@@ -282,9 +287,21 @@ def groups_list(request):
     if error:
         return _error(error, status.HTTP_400_BAD_REQUEST)
 
+    club = None
+    club_id = request.data.get("club_id")
+    if club_id is not None:
+        if isinstance(club_id, bool) or not isinstance(club_id, int):
+            return _error("Club not found.", status.HTTP_404_NOT_FOUND)
+        club = RunningClub.objects.filter(id=club_id).first()
+        if club is None:
+            return _error("Club not found.", status.HTTP_404_NOT_FOUND)
+        if not ClubMember.objects.filter(club=club, user=request.user).exists():
+            return _error("Join this club to create a club meetup.", status.HTTP_403_FORBIDDEN)
+
     with transaction.atomic():
         group = RunningGroup.objects.create(
             host=request.user,
+            club=club,
             route=route,
             start_name=route.start_name,
             start_longitude=start[0],
@@ -292,7 +309,10 @@ def groups_list(request):
             **fields,
         )
         GroupMember.objects.create(group=group, user=request.user)
-    log_activity(request.user, "group_created", group_id=group.id, title=group.title, route_id=route.id, meet_at=group.meet_at.isoformat(), capacity=group.capacity, is_private=group.is_private)
+    if club is not None:
+        for member in club.members.exclude(user=request.user).select_related("user"):
+            notify(member.user, "club_meetup", actor=request.user, group=group, text=club.name)
+    log_activity(request.user, "group_created", group_id=group.id, title=group.title, route_id=route.id, meet_at=group.meet_at.isoformat(), capacity=group.capacity, is_private=group.is_private, club_id=group.club_id)
     return Response(
         {"status": "success", "data": _group_data(_groups().get(id=group.id), request.user, now, detail=True, language=request_language(request))},
         status=status.HTTP_201_CREATED,
@@ -504,3 +524,95 @@ def invite_detail(request, invite_id):
     if not deleted:
         return _error("Invite not found.", status.HTTP_404_NOT_FOUND)
     return Response({"status": "success"}, status=status.HTTP_200_OK)
+
+
+def _can_review(group, user, now, is_member):
+    return (
+        user.is_authenticated
+        and is_member
+        and group.meet_at <= now
+        and not group.reviews.filter(user=user).exists()
+    )
+
+
+def review_data(review, user, include_meetup=False):
+    data = {
+        "id": review.id,
+        "rating": review.rating,
+        "comment": review.comment,
+        "author": review.user.username,
+        "created_at": review.created_at,
+        "edited": review.updated_at - review.created_at > EDITED_AFTER,
+        "is_mine": user.is_authenticated and review.user_id == user.id,
+    }
+    if include_meetup:
+        data["meetup_id"] = review.group_id
+        data["meetup_title"] = review.group.title
+        data["meetup_meet_at"] = review.group.meet_at
+    return data
+
+
+def _parse_review(data):
+    rating = data.get("rating")
+    comment = data.get("comment") or ""
+    if isinstance(rating, bool) or not isinstance(rating, int) or not 1 <= rating <= 5:
+        return None, None, "Rating must be a whole number from 1 to 5."
+    if not isinstance(comment, str) or len(comment.strip()) > MAX_REVIEW_LENGTH:
+        return None, None, f"The review must be {MAX_REVIEW_LENGTH} characters or fewer."
+    return rating, comment.strip(), None
+
+
+@api_view(["GET", "POST"])
+def group_reviews(request, group_id):
+    try:
+        group = RunningGroup.objects.get(id=group_id)
+    except RunningGroup.DoesNotExist:
+        return _not_found()
+    is_member = request.user.is_authenticated and group.members.filter(user=request.user).exists()
+
+    if request.method == "GET":
+        if group.is_private and not is_member:
+            return Response({"status": "success", "data": []}, status=status.HTTP_200_OK)
+        reviews = group.reviews.select_related("user")
+        blocked = blocked_ids(request.user)
+        if blocked:
+            reviews = reviews.exclude(user_id__in=blocked)
+        data = [review_data(review, request.user) for review in reviews]
+        return Response({"status": "success", "data": data}, status=status.HTTP_200_OK)
+
+    if not request.user.is_authenticated:
+        return _auth_required()
+    if not is_member:
+        return _error("Only people who joined this meetup can review it.", status.HTTP_403_FORBIDDEN)
+    if group.meet_at > timezone.now():
+        return _error("You can review this meetup after it starts.", status.HTTP_400_BAD_REQUEST)
+    rating, comment, error = _parse_review(request.data)
+    if error:
+        return _error(error, status.HTTP_400_BAD_REQUEST)
+    try:
+        with transaction.atomic():
+            review = MeetupReview.objects.create(group=group, user=request.user, rating=rating, comment=comment)
+    except IntegrityError:
+        return _error("You already reviewed this meetup.", status.HTTP_409_CONFLICT)
+    return Response({"status": "success", "data": review_data(review, request.user)}, status=status.HTTP_201_CREATED)
+
+
+@api_view(["PATCH", "DELETE"])
+def group_review_detail(request, review_id):
+    if not request.user.is_authenticated:
+        return _auth_required()
+    review = MeetupReview.objects.select_related("user").filter(id=review_id, user=request.user).first()
+    if review is None:
+        return _error("Review not found.", status.HTTP_404_NOT_FOUND)
+
+    if request.method == "DELETE":
+        review.delete()
+        return Response({"status": "success"}, status=status.HTTP_200_OK)
+
+    rating, comment, error = _parse_review(request.data)
+    if error:
+        return _error(error, status.HTTP_400_BAD_REQUEST)
+    review.rating = rating
+    review.comment = comment
+    review.save(update_fields=["rating", "comment", "updated_at"])
+    return Response({"status": "success", "data": review_data(review, request.user)}, status=status.HTTP_200_OK)

@@ -36,6 +36,20 @@ class ServerMessageTest {
     }
 
     @Test
+    fun mapsClubAndMeetupReviewMessages() {
+        val cases = mapOf(
+            "Club not found." to R.string.error_club_not_found,
+            "Join this club to create a club meetup." to R.string.error_club_meetup_members,
+            "The owner can't leave. Delete the club instead." to R.string.error_club_owner_leave,
+            "You can review this meetup after it starts." to R.string.error_meetup_review_early,
+            "You already reviewed this meetup." to R.string.error_meetup_already_reviewed,
+        )
+        for ((message, resource) in cases) {
+            assertEquals(message, UiText.Resource(resource), httpError(400, message).toUiText())
+        }
+    }
+
+    @Test
     fun keepsUnknownMessagesAsText() {
         assertEquals(UiText.Plain("Something new"), httpError(400, "Something new").toUiText())
     }

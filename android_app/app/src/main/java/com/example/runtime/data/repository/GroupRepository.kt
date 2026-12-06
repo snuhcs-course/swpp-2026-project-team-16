@@ -8,6 +8,8 @@ import com.example.runtime.data.remote.GroupMessage
 import com.example.runtime.data.remote.InvitableFriend
 import com.example.runtime.data.remote.InviteRequest
 import com.example.runtime.data.remote.JoinGroupRequest
+import com.example.runtime.data.remote.MeetupReview
+import com.example.runtime.data.remote.ReviewRequest
 import com.example.runtime.data.remote.RunningGroup
 import com.example.runtime.data.remote.SendMessageRequest
 
@@ -49,4 +51,16 @@ class GroupRepository(private val api: ApiService = ApiClient.api) {
 
     suspend fun send(groupId: Int, text: String): GroupMessage =
         api.sendGroupMessage(groupId, SendMessageRequest(text)).requireData()
+
+    suspend fun reviews(groupId: Int): List<MeetupReview> = api.meetupReviews(groupId).data.orEmpty()
+
+    suspend fun createReview(groupId: Int, rating: Int, comment: String): MeetupReview =
+        api.createMeetupReview(groupId, ReviewRequest(rating, comment)).requireData()
+
+    suspend fun updateReview(reviewId: Int, rating: Int, comment: String): MeetupReview =
+        api.updateMeetupReview(reviewId, ReviewRequest(rating, comment)).requireData()
+
+    suspend fun deleteReview(reviewId: Int) {
+        api.deleteMeetupReview(reviewId)
+    }
 }

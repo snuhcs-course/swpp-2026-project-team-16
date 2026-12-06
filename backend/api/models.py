@@ -244,8 +244,32 @@ class RouteReview(models.Model):
         ]
 
 
+class RunningClub(models.Model):
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name="owned_clubs")
+    name = models.CharField(max_length=40)
+    description = models.CharField(max_length=300, blank=True, default="")
+    area = models.CharField(max_length=30, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+
+class ClubMember(models.Model):
+    club = models.ForeignKey(RunningClub, on_delete=models.CASCADE, related_name="members")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="club_memberships")
+    joined_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["joined_at", "id"]
+        constraints = [
+            models.UniqueConstraint(fields=["club", "user"], name="unique_club_member"),
+        ]
+
+
 class RunningGroup(models.Model):
     host = models.ForeignKey(User, on_delete=models.CASCADE, related_name="hosted_groups")
+    club = models.ForeignKey(RunningClub, on_delete=models.SET_NULL, null=True, blank=True, related_name="meetups")
     route = models.ForeignKey(Route, on_delete=models.CASCADE, related_name="groups")
     title = models.CharField(max_length=60)
     description = models.CharField(max_length=300, blank=True, default="")
@@ -277,6 +301,22 @@ class GroupMember(models.Model):
         ordering = ["joined_at", "id"]
         constraints = [
             models.UniqueConstraint(fields=["group", "user"], name="unique_group_member"),
+        ]
+
+
+class MeetupReview(models.Model):
+    group = models.ForeignKey(RunningGroup, on_delete=models.CASCADE, related_name="reviews")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="meetup_reviews")
+    rating = models.PositiveSmallIntegerField()
+    comment = models.CharField(max_length=300, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(fields=["group", "user"], name="unique_meetup_review"),
+            models.CheckConstraint(condition=models.Q(rating__gte=1, rating__lte=5), name="meetup_rating_between_1_and_5"),
         ]
 
 

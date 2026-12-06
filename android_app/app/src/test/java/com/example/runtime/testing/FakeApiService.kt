@@ -63,6 +63,9 @@ import com.example.runtime.data.remote.BoardComment
 import com.example.runtime.data.remote.BoardPost
 import com.example.runtime.data.remote.CommentRequest
 import com.example.runtime.data.remote.CreateGroupRequest
+import com.example.runtime.data.remote.CreateClubRequest
+import com.example.runtime.data.remote.MeetupReview
+import com.example.runtime.data.remote.RunningClub
 import com.example.runtime.data.remote.PostRequest
 import com.example.runtime.data.remote.ReportRequest
 import com.example.runtime.data.remote.ReportResult
@@ -156,6 +159,17 @@ open class FakeApiService : ApiService {
     override suspend fun leaveGroup(groupId: Int): ApiResponse<RunningGroup> = unexpected()
     override suspend fun groupMessages(groupId: Int, after: Int?): ApiResponse<List<GroupMessage>> = unexpected()
     override suspend fun sendGroupMessage(groupId: Int, body: SendMessageRequest): ApiResponse<GroupMessage> = unexpected()
+    override suspend fun meetupReviews(groupId: Int): ApiResponse<List<MeetupReview>> = unexpected()
+    override suspend fun createMeetupReview(groupId: Int, body: ReviewRequest): ApiResponse<MeetupReview> = unexpected()
+    override suspend fun updateMeetupReview(reviewId: Int, body: ReviewRequest): ApiResponse<MeetupReview> = unexpected()
+    override suspend fun deleteMeetupReview(reviewId: Int): ApiResponse<Unit> = unexpected()
+    override suspend fun clubs(filter: String, query: String?): ApiResponse<List<RunningClub>> = unexpected()
+    override suspend fun club(clubId: Int): ApiResponse<RunningClub> = unexpected()
+    override suspend fun createClub(body: CreateClubRequest): ApiResponse<RunningClub> = unexpected()
+    override suspend fun deleteClub(clubId: Int): ApiResponse<Unit> = unexpected()
+    override suspend fun joinClub(clubId: Int): ApiResponse<RunningClub> = unexpected()
+    override suspend fun leaveClub(clubId: Int): ApiResponse<RunningClub> = unexpected()
+    override suspend fun clubReviews(clubId: Int): ApiResponse<List<MeetupReview>> = unexpected()
     override suspend fun posts(filter: String, query: String?): ApiResponse<List<BoardPost>> = unexpected()
     override suspend fun post(postId: Int): ApiResponse<BoardPost> = unexpected()
     override suspend fun createPost(body: PostRequest): ApiResponse<BoardPost> = unexpected()

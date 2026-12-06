@@ -134,6 +134,10 @@ fun GroupCard(group: RunningGroup, onClick: () -> Unit) {
                 Spacer(modifier = Modifier.width(Spacing.s))
                 GroupStatusBadge(group)
             }
+            group.clubName?.let {
+                Spacer(modifier = Modifier.height(Spacing.xs))
+                ClubLabel(it)
+            }
             Spacer(modifier = Modifier.height(Spacing.s))
             GroupInfoRow(R.drawable.ic_schedule, formatDateTime(group.meetAt))
             Spacer(modifier = Modifier.height(Spacing.xs))
@@ -172,6 +176,32 @@ fun CreateGroupButton(onClick: () -> Unit) {
         Icon(painterResource(R.drawable.ic_groups), contentDescription = null, modifier = Modifier.size(20.dp))
         Spacer(modifier = Modifier.width(Spacing.s))
         Text(stringResource(R.string.action_create_group_with_route), style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+@Composable
+fun ClubLabel(clubName: String, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+    val content: @Composable () -> Unit = {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = Spacing.xs)
+        ) {
+            Icon(painterResource(R.drawable.ic_groups), contentDescription = null, modifier = Modifier.size(14.dp))
+            Spacer(modifier = Modifier.width(Spacing.xs))
+            Text(
+                stringResource(R.string.club_meetup_label, clubName),
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+    val container = MaterialTheme.colorScheme.secondaryContainer
+    val onContainer = MaterialTheme.colorScheme.onSecondaryContainer
+    if (onClick == null) {
+        Surface(color = container, contentColor = onContainer, shape = MaterialTheme.shapes.extraLarge, modifier = modifier, content = content)
+    } else {
+        Surface(onClick = onClick, color = container, contentColor = onContainer, shape = MaterialTheme.shapes.extraLarge, modifier = modifier, content = content)
     }
 }
 

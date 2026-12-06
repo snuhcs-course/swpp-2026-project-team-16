@@ -23,6 +23,14 @@ fun UiText.asString(): String = when (this) {
 }
 
 private val serverMessages = mapOf(
+    "Club not found." to R.string.error_club_not_found,
+    "Join this club to create a club meetup." to R.string.error_club_meetup_members,
+    "You can't join this club." to R.string.error_club_join_blocked,
+    "You already joined this club." to R.string.error_club_already_joined,
+    "The owner can't leave. Delete the club instead." to R.string.error_club_owner_leave,
+    "Only people who joined this meetup can review it." to R.string.error_meetup_review_members,
+    "You can review this meetup after it starts." to R.string.error_meetup_review_early,
+    "You already reviewed this meetup." to R.string.error_meetup_already_reviewed,
     "A verified Google email is required" to R.string.error_google_email_unverified,
     "All fields are required" to R.string.error_all_fields_required,
     "Authentication credentials were not provided." to R.string.error_auth_required,
