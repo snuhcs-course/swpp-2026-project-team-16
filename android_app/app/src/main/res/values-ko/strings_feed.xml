@@ -1,0 +1,22 @@
+<resources>
+    <string name="community_tab_friends">친구</string>
+    <string name="feed_empty_title">아직 친구들의 달리기가 없어요</string>
+    <string name="feed_empty_message">루트 공유, 러닝 모임, 게시판에서 마음에 드는 러너를 팔로우하면 여기에서 달리기 소식을 볼 수 있어요.</string>
+    <string name="feed_find_runners">러너 찾아보기</string>
+    <string name="feed_guest_title">친구들은 오늘 얼마나 달렸을까요?</string>
+    <string name="feed_guest_message">로그인하고 러너를 팔로우하면 달리기를 함께 응원할 수 있어요.</string>
+    <string name="login_prompt_feed">로그인하면 팔로우한 러너들의 달리기를 보고 응원할 수 있어요.</string>
+    <string name="feed_path_preview">달린 경로</string>
+    <string name="feed_kudos_give">응원하기</string>
+    <string name="feed_kudos_given">응원했어요</string>
+    <plurals name="feed_kudos_people">
+        <item quantity="other">응원 %d개</item>
+    </plurals>
+    <string name="feed_kudos_title">응원한 러너</string>
+    <string name="feed_kudos_empty">아직 응원이 없어요. 첫 응원을 보내 보세요!</string>
+    <string name="run_kudos_badge">👏 %1$d</string>
+    <string name="notification_kind_run_kudos">달리기 응원</string>
+    <string name="notification_kind_run_kudos_desc">누군가 내 달리기를 응원했을 때</string>
+    <string name="settings_share_runs">내 달리기를 팔로워에게 보여주기</string>
+    <string name="settings_share_runs_hint">끄면 내 달리기가 다른 사람의 피드에 보이지 않고, 응원도 받을 수 없어요.</string>
+</resources>

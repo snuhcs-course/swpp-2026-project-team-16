@@ -75,6 +75,9 @@ import com.example.runtime.data.remote.SaveRouteResponse
 import com.example.runtime.data.remote.SavedRoute
 import com.example.runtime.data.remote.ShareRouteRequest
 import com.example.runtime.data.remote.SharedRoute
+import com.example.runtime.data.remote.FeedPage
+import com.example.runtime.data.remote.KudosState
+import com.example.runtime.data.remote.PrivacySettings
 
 open class FakeApiService : ApiService {
     override suspend fun register(body: RegisterRequest): ApiResponse<AuthData> = unexpected()
@@ -171,6 +174,12 @@ open class FakeApiService : ApiService {
     override suspend fun addComment(postId: Int, body: CommentRequest): ApiResponse<List<BoardComment>> = unexpected()
     override suspend fun deleteComment(commentId: Int): ApiResponse<List<BoardComment>> = unexpected()
     override suspend fun reportComment(commentId: Int, body: ReportRequest): ApiResponse<ReportResult> = unexpected()
+    override suspend fun friendsFeed(before: Int?, limit: Int?): ApiResponse<FeedPage> = unexpected()
+    override suspend fun giveKudos(runId: Int): ApiResponse<KudosState> = unexpected()
+    override suspend fun removeKudos(runId: Int): ApiResponse<KudosState> = unexpected()
+    override suspend fun kudosUsers(runId: Int): ApiResponse<List<FollowUser>> = unexpected()
+    override suspend fun privacySettings(): ApiResponse<PrivacySettings> = unexpected()
+    override suspend fun updatePrivacySettings(body: PrivacySettings): ApiResponse<PrivacySettings> = unexpected()
 
     private fun unexpected(): Nothing = throw AssertionError("Unexpected API call")
 }

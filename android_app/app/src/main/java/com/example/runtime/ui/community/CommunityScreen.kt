@@ -41,12 +41,14 @@ import com.example.runtime.ui.theme.Spacing
 private const val TAB_ROUTES = 0
 private const val TAB_CREWS = 1
 private const val TAB_BOARD = 2
+private const val TAB_FRIENDS = 3
 
 @Composable
 fun CommunityScreen(
     communityViewModel: CommunityViewModel,
     groupsViewModel: GroupsViewModel,
     boardViewModel: BoardViewModel,
+    feedViewModel: FeedViewModel,
     isLoggedIn: Boolean,
     onRouteClick: (Int) -> Unit,
     onGroupClick: (Int) -> Unit,
@@ -55,6 +57,7 @@ fun CommunityScreen(
     onWritePost: () -> Unit,
     onLogInRequired: () -> Unit,
     onOpenInvites: () -> Unit = {},
+    onOpenUser: (String) -> Unit = {},
     unreadNotificationCount: Int = 0,
     onOpenNotifications: (() -> Unit)? = null,
 ) {
@@ -90,6 +93,11 @@ fun CommunityScreen(
                 onClick = { communityViewModel.selectedTab = TAB_BOARD },
                 text = { Text(stringResource(R.string.community_tab_board), style = MaterialTheme.typography.titleSmall) }
             )
+            Tab(
+                selected = selectedTab == TAB_FRIENDS,
+                onClick = { communityViewModel.selectedTab = TAB_FRIENDS },
+                text = { Text(stringResource(R.string.community_tab_friends), style = MaterialTheme.typography.titleSmall) }
+            )
         }
         when (selectedTab) {
             TAB_ROUTES -> SharedRoutesTab(communityViewModel, isLoggedIn, onRouteClick, onLogInRequired)
@@ -98,6 +106,13 @@ fun CommunityScreen(
                 isLoggedIn = isLoggedIn,
                 onPostClick = onPostClick,
                 onWrite = onWritePost,
+                onLogInRequired = onLogInRequired
+            )
+            TAB_FRIENDS -> FeedTab(
+                feedViewModel = feedViewModel,
+                isLoggedIn = isLoggedIn,
+                onOpenUser = onOpenUser,
+                onFindRunners = { communityViewModel.selectedTab = TAB_ROUTES },
                 onLogInRequired = onLogInRequired
             )
             else -> GroupsTab(
