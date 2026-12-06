@@ -1,0 +1,23 @@
+<resources>
+    <string name="community_tab_friends">Friends</string>
+    <string name="feed_empty_title">No runs from friends yet</string>
+    <string name="feed_empty_message">Follow runners you meet in routes, groups and the board, and their finished runs will show up here.</string>
+    <string name="feed_find_runners">Find runners</string>
+    <string name="feed_guest_title">See how your friends are running</string>
+    <string name="feed_guest_message">Log in to follow runners and cheer on their runs.</string>
+    <string name="login_prompt_feed">Log in to see runs from people you follow and cheer them on.</string>
+    <string name="feed_path_preview">Run path</string>
+    <string name="feed_kudos_give">Give kudos</string>
+    <string name="feed_kudos_given">Cheered</string>
+    <plurals name="feed_kudos_people">
+        <item quantity="one">%d kudos</item>
+        <item quantity="other">%d kudos</item>
+    </plurals>
+    <string name="feed_kudos_title">Cheered by</string>
+    <string name="feed_kudos_empty">No kudos yet. Be the first to cheer!</string>
+    <string name="run_kudos_badge">👏 %1$d</string>
+    <string name="notification_kind_run_kudos">Run kudos</string>
+    <string name="notification_kind_run_kudos_desc">When someone cheers your run</string>
+    <string name="settings_share_runs">Show my runs to followers</string>
+    <string name="settings_share_runs_hint">When this is off, your runs won\'t appear in anyone\'s feed and no one can give them kudos.</string>
+</resources>

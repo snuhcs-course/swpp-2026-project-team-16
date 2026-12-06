@@ -166,6 +166,7 @@ def _run_data(run, saved_route_ids, language=DEFAULT_LANGUAGE):
         "is_saved": route.id in saved_route_ids,
         "source": route.source,
         "route": route.route,
+        "kudos_count": getattr(run, "kudos_count", 0),
     }
 
 
@@ -175,7 +176,12 @@ def route_runs(request):
         return _auth_required()
 
     if request.method == "GET":
-        runs = RouteRun.objects.filter(user=request.user).select_related("route", "route__shared").order_by("-finished_at", "-id")
+        runs = (
+            RouteRun.objects.filter(user=request.user)
+            .select_related("route", "route__shared")
+            .annotate(kudos_count=Count("kudos", distinct=True))
+            .order_by("-finished_at", "-id")
+        )
         saved_route_ids = set(UserSavedRoute.objects.filter(user=request.user).values_list("route_id", flat=True))
         data = [_run_data(run, saved_route_ids, request_language(request)) for run in runs]
         return Response({"status": "success", "data": data}, status=status.HTTP_200_OK)

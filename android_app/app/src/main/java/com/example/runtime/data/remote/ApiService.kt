@@ -325,4 +325,22 @@ interface ApiService {
 
     @POST("api/v1/board/comments/{commentId}/report/")
     suspend fun reportComment(@Path("commentId") commentId: Int, @Body body: ReportRequest): ApiResponse<ReportResult>
+
+    @GET("api/v1/feed/")
+    suspend fun friendsFeed(@Query("before") before: Int? = null, @Query("limit") limit: Int? = null): ApiResponse<FeedPage>
+
+    @POST("api/v1/runs/{runId}/kudos/")
+    suspend fun giveKudos(@Path("runId") runId: Int): ApiResponse<KudosState>
+
+    @DELETE("api/v1/runs/{runId}/kudos/")
+    suspend fun removeKudos(@Path("runId") runId: Int): ApiResponse<KudosState>
+
+    @GET("api/v1/runs/{runId}/kudos/")
+    suspend fun kudosUsers(@Path("runId") runId: Int): ApiResponse<List<FollowUser>>
+
+    @GET("api/v1/users/my_profile/privacy/")
+    suspend fun privacySettings(): ApiResponse<PrivacySettings>
+
+    @PUT("api/v1/users/my_profile/privacy/")
+    suspend fun updatePrivacySettings(@Body body: PrivacySettings): ApiResponse<PrivacySettings>
 }

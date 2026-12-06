@@ -510,11 +510,21 @@ private fun RunCard(
                         }
                     }
                 }
-                Text(
-                    finishedAt?.format(CLOCK_FORMAT) ?: run.finishedAt.take(16).replace('T', ' '),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        finishedAt?.format(CLOCK_FORMAT) ?: run.finishedAt.take(16).replace('T', ' '),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (run.kudosCount > 0) {
+                        Spacer(modifier = Modifier.width(Spacing.s))
+                        Text(
+                            stringResource(R.string.run_kudos_badge, run.kudosCount),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                     RunFigure(stringResource(R.string.run_stat_distance), formatDistance(run.distanceMeters))

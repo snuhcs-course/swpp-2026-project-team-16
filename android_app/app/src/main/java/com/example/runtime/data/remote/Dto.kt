@@ -490,6 +490,7 @@ data class RunHistoryItem(
     @SerialName("is_saved") val isSaved: Boolean = false,
     val route: List<GeoJsonLineString> = emptyList(),
     val source: String = "generated",
+    @SerialName("kudos_count") val kudosCount: Int = 0,
 )
 
 @Serializable

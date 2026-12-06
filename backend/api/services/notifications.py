@@ -10,7 +10,7 @@ from api.services.blocks import has_blocked
 
 logger = logging.getLogger(__name__)
 
-KINDS = ("follow", "group_invite", "group_join", "group_message", "group_cancelled", "group_reminder", "post_like", "post_comment", "route_review")
+KINDS = ("follow", "group_invite", "group_join", "group_message", "group_cancelled", "group_reminder", "post_like", "post_comment", "route_review", "run_kudos")
 FCM_SCOPE = "https://www.googleapis.com/auth/firebase.messaging"
 FCM_URL = "https://fcm.googleapis.com/v1/projects/{project}/messages:send"
 FCM_TIMEOUT_SECONDS = 10
@@ -27,6 +27,7 @@ TITLES = {
         "post_like": "좋아요",
         "post_comment": "새 댓글",
         "route_review": "새 리뷰",
+        "run_kudos": "응원 도착",
     },
     "en": {
         "follow": "New follower",
@@ -38,6 +39,7 @@ TITLES = {
         "post_like": "New like",
         "post_comment": "New comment",
         "route_review": "New review",
+        "run_kudos": "New kudos",
     },
 }
 
@@ -52,6 +54,7 @@ BODIES = {
         "post_like": "{actor}님이 '{post}' 글을 좋아해요.",
         "post_comment": "{actor}님이 '{post}' 글에 댓글을 남겼어요: {text}",
         "route_review": "{actor}님이 '{route}' 코스에 리뷰를 남겼어요.",
+        "run_kudos": "{actor}님이 회원님의 {text} 달리기를 응원했어요 👏",
     },
     "en": {
         "follow": "{actor} started following you.",
@@ -63,6 +66,7 @@ BODIES = {
         "post_like": "{actor} liked your post '{post}'.",
         "post_comment": "{actor} commented on '{post}': {text}",
         "route_review": "{actor} reviewed your route '{route}'.",
+        "run_kudos": "{actor} gave kudos to your {text} run 👏",
     },
 }
 SOMEONE = {"ko": "누군가", "en": "Someone"}

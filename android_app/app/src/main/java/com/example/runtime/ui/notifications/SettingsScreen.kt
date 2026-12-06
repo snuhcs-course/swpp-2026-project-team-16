@@ -68,6 +68,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun SettingsScreen(
     viewModel: NotificationsViewModel,
+    privacyViewModel: PrivacyViewModel,
     hasPassword: Boolean,
     onBack: () -> Unit,
     onLogout: () -> Unit,
@@ -100,6 +101,7 @@ fun SettingsScreen(
     LaunchedEffect(Unit) {
         viewModel.loadSettings()
         onLoadProfile()
+        privacyViewModel.load()
     }
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -204,6 +206,27 @@ fun SettingsScreen(
                 enabled = showActivitySummary != null,
                 onChange = { visible -> onShowActivitySummaryChange(visible) { privacyFailure = it } },
             )
+            val shareRuns = privacyViewModel.shareRuns
+            ToggleRow(
+                title = stringResource(R.string.settings_share_runs),
+                description = stringResource(R.string.settings_share_runs_hint),
+                checked = shareRuns ?: true,
+                enabled = shareRuns != null,
+                onChange = privacyViewModel::setShareRuns,
+            )
+            privacyViewModel.error?.let { error ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        error.asString(),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (shareRuns == null) {
+                        TextButton(onClick = privacyViewModel::load) { Text(stringResource(R.string.action_retry)) }
+                    }
+                }
+            }
 
             Spacer(Modifier.height(Spacing.l))
             Text(stringResource(R.string.settings_telemetry), style = MaterialTheme.typography.titleLarge)

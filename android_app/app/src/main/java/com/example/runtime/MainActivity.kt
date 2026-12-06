@@ -81,6 +81,8 @@ import com.example.runtime.ui.mypage.ReportArchiveScreen
 import com.example.runtime.ui.mypage.ReportArchiveViewModel
 import com.example.runtime.ui.profile.BlockedUsersViewModel
 import com.example.runtime.ui.profile.UserProfileScreen
+import com.example.runtime.ui.community.FeedViewModel
+import com.example.runtime.ui.notifications.PrivacyViewModel
 import com.example.runtime.data.push.NotificationNavigation
 import com.example.runtime.data.share.ShareLinkNavigation
 import com.example.runtime.data.share.ShareLinks
@@ -219,6 +221,8 @@ fun RunTimeApp() {
     val communityViewModel: CommunityViewModel = viewModel()
     val groupsViewModel: GroupsViewModel = viewModel()
     val boardViewModel: BoardViewModel = viewModel()
+    val feedViewModel: FeedViewModel = viewModel()
+    val privacyViewModel: PrivacyViewModel = viewModel()
     var selectedRouteId by rememberSaveable { mutableStateOf<Int?>(null) }
     var selectedSharedRouteId by rememberSaveable { mutableStateOf<Int?>(null) }
     var sharedDetailReturnScreen by rememberSaveable { mutableStateOf("community") }
@@ -258,6 +262,8 @@ fun RunTimeApp() {
         groupsViewModel.reset()
         boardViewModel.reset()
         communityViewModel.reset()
+        feedViewModel.reset()
+        privacyViewModel.reset()
         notificationsViewModel.reset()
         calendarViewModel.reset()
         challengeViewModel.reset()
@@ -345,6 +351,7 @@ fun RunTimeApp() {
         if (blocked) groupsViewModel.hideMessagesFrom(username)
         boardViewModel.refresh()
         communityViewModel.refresh()
+        if (feedViewModel.hasLoaded) feedViewModel.refresh()
     }
 
     fun requestBlock(request: BlockRequest, onBlocked: () -> Unit) {
@@ -421,6 +428,10 @@ fun RunTimeApp() {
                 postReturnScreen = from
                 currentScreen = "post_detail"
             }
+            "run_kudos" -> {
+                myPageViewModel.selectedTab = 1
+                currentScreen = "MyPage"
+            }
             "route_review" -> target.sharedRouteId?.let { sharedRouteId ->
                 selectedSharedRouteId = sharedRouteId
                 sharedDetailReturnScreen = from
@@ -456,6 +467,8 @@ fun RunTimeApp() {
 
     fun onAuthenticated() {
         myPageViewModel.reset()
+        feedViewModel.reset()
+        privacyViewModel.reset()
         groupsViewModel.reset()
         boardViewModel.reset()
         currentScreen = loginReturnScreen
@@ -474,6 +487,8 @@ fun RunTimeApp() {
                 groupsViewModel.reset()
                 boardViewModel.reset()
                 communityViewModel.reset()
+                feedViewModel.reset()
+                privacyViewModel.reset()
                 selectedRouteId = null
                 loginReturnScreen = "route_input"
                 saveAfterLogin = false
@@ -717,6 +732,7 @@ fun RunTimeApp() {
                                         communityViewModel = communityViewModel,
                                         groupsViewModel = groupsViewModel,
                                         boardViewModel = boardViewModel,
+                                        feedViewModel = feedViewModel,
                                         isLoggedIn = authViewModel.isLoggedIn,
                                         onRouteClick = { sharedRouteId ->
                                             selectedSharedRouteId = sharedRouteId
@@ -739,12 +755,17 @@ fun RunTimeApp() {
                                             currentScreen = "post_editor"
                                         },
                                         onLogInRequired = {
-                                            loginPrompt = if (communityViewModel.selectedTab == 2) LOGIN_PROMPT_BOARD else LOGIN_PROMPT_GROUP
+                                            loginPrompt = when (communityViewModel.selectedTab) {
+                                                2 -> LOGIN_PROMPT_BOARD
+                                                3 -> LOGIN_PROMPT_FEED
+                                                else -> LOGIN_PROMPT_GROUP
+                                            }
                                         },
                                         onOpenInvites = {
                                             invitesReturnScreen = "community"
                                             currentScreen = "group_invites"
-                                        }
+                                        },
+                                        onOpenUser = ::openUser
                                     )
                                     "post_detail" -> selectedPostId?.let { postId ->
                                         PostDetailScreen(
@@ -991,6 +1012,7 @@ fun RunTimeApp() {
                                     )
                                     "settings" -> SettingsScreen(
                                         viewModel = notificationsViewModel,
+                                        privacyViewModel = privacyViewModel,
                                         hasPassword = myPageViewModel.hasPassword,
                                         onPasswordChanged = myPageViewModel::markPasswordSet,
                                         showActivitySummary = myPageViewModel.showActivitySummary.takeIf { myPageViewModel.username != null },
@@ -1123,6 +1145,7 @@ fun RunTimeApp() {
                         LOGIN_PROMPT_BOARD, LOGIN_PROMPT_POST -> R.string.login_prompt_board
                         LOGIN_PROMPT_FOLLOW -> R.string.login_prompt_follow
                         LOGIN_PROMPT_BLOCK -> R.string.login_prompt_block
+                        LOGIN_PROMPT_FEED -> R.string.login_prompt_feed
                         else -> R.string.login_prompt_trial_used
                     },
                     onLogIn = {
@@ -1132,7 +1155,7 @@ fun RunTimeApp() {
                             LOGIN_PROMPT_SHARE_ROUTE -> openAuth("login", returnTo = "route_result", save = false)
                             LOGIN_PROMPT_SAVE_SHARED, LOGIN_PROMPT_REVIEW, LOGIN_PROMPT_GROUP_SHARED ->
                                 openAuth("login", returnTo = "community_detail", save = false)
-                            LOGIN_PROMPT_GROUP, LOGIN_PROMPT_BOARD -> openAuth("login", returnTo = "community", save = false)
+                            LOGIN_PROMPT_GROUP, LOGIN_PROMPT_BOARD, LOGIN_PROMPT_FEED -> openAuth("login", returnTo = "community", save = false)
                             LOGIN_PROMPT_POST -> openAuth("login", returnTo = "post_detail", save = false)
                             LOGIN_PROMPT_FOLLOW -> openAuth("login", returnTo = "user_profile", save = false)
                             LOGIN_PROMPT_BLOCK -> openAuth("login", returnTo = blockLoginReturn, save = false)
@@ -1209,6 +1232,7 @@ private const val LOGIN_PROMPT_POST = "post"
 private const val LOGIN_PROMPT_SHARE_ROUTE = "share_route"
 private const val LOGIN_PROMPT_FOLLOW = "follow"
 private const val LOGIN_PROMPT_BLOCK = "block"
+private const val LOGIN_PROMPT_FEED = "feed"
 
 private class PendingBlock(val request: BlockRequest, val onBlocked: () -> Unit)
 
