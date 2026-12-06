@@ -65,6 +65,11 @@ urlpatterns = [
         community.shared_route_reviews,
         name="shared_route_reviews",
     ),
+    path(
+        "api/v1/community/routes/<int:shared_route_id>/leaderboard/",
+        community.shared_route_leaderboard,
+        name="shared_route_leaderboard",
+    ),
     path("api/v1/community/reviews/<int:review_id>/", community.review_detail, name="review_detail"),
     path("api/v1/groups/", groups.groups_list, name="groups_list"),
     path("api/v1/groups/<int:group_id>/", groups.groups_detail, name="groups_detail"),

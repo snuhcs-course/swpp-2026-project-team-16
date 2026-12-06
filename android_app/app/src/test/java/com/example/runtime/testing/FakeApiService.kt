@@ -5,6 +5,7 @@ import com.example.runtime.data.remote.ActivitySummaryVisibilityRequest
 import com.example.runtime.data.remote.AnonymousBlock
 import com.example.runtime.data.remote.ApiResponse
 import com.example.runtime.data.remote.ApiService
+import com.example.runtime.data.remote.CourseLeaderboard
 import com.example.runtime.data.remote.RouteLinkCreated
 import com.example.runtime.data.remote.RouteLinkData
 import com.example.runtime.data.remote.RouteLinkRequest
@@ -140,6 +141,7 @@ open class FakeApiService : ApiService {
     override suspend fun shareRoute(body: ShareRouteRequest): ApiResponse<SharedRoute> = unexpected()
     override suspend fun deleteSharedRoute(sharedRouteId: Int): ApiResponse<Unit> = unexpected()
     override suspend fun reviews(sharedRouteId: Int): ApiResponse<List<RouteReview>> = unexpected()
+    override suspend fun leaderboard(sharedRouteId: Int): ApiResponse<CourseLeaderboard> = unexpected()
     override suspend fun createReview(sharedRouteId: Int, body: ReviewRequest): ApiResponse<RouteReview> = unexpected()
     override suspend fun updateReview(reviewId: Int, body: ReviewRequest): ApiResponse<RouteReview> = unexpected()
     override suspend fun deleteReview(reviewId: Int): ApiResponse<Unit> = unexpected()

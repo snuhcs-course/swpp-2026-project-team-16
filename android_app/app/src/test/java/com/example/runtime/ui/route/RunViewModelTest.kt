@@ -2,6 +2,7 @@ package com.example.runtime.ui.route
 
 import com.example.runtime.R
 import com.example.runtime.data.remote.ApiResponse
+import com.example.runtime.data.remote.CourseRecord
 import com.example.runtime.data.remote.SaveRouteResponse
 import com.example.runtime.data.remote.SaveRouteRequest
 import com.example.runtime.data.remote.GeoJsonLineString
@@ -251,6 +252,17 @@ class RunViewModelTest {
 
         assertEquals(RecordRunRequest(temporaryRouteId = 7, distanceMeters = 3010, durationSeconds = 1200, clientId = "client-1"), api.runs.single())
         assertEquals(RunRecordState.Saved(routeId = 42, sharedRouteId = null), viewModel.recordState)
+    }
+
+    @Test
+    fun recordRun_keepsTheCourseRecordForTheReport() {
+        val record = CourseRecord(durationSeconds = 1150, bestDurationSeconds = 1150, previousBestSeconds = 1200, isPersonalBest = true, improvementSeconds = 50, rank = 3)
+        api.courseRecord = record
+        viewModel.start(RunTarget(emptyList(), 3000, routeId = 42))
+
+        viewModel.finish(RunResult(3010, 1150), isLoggedIn = true)
+
+        assertEquals(RunRecordState.Saved(routeId = 42, sharedRouteId = 8, courseRecord = record), viewModel.recordState)
     }
 
     @Test
@@ -765,6 +777,7 @@ class RunViewModelTest {
 
     private class RunApi : FakeApiService() {
         var failRun = false
+        var courseRecord: CourseRecord? = null
         var rejectRun: Int? = null
         var failShare = false
         val runs = mutableListOf<RecordRunRequest>()
@@ -775,7 +788,8 @@ class RunViewModelTest {
             runs += body
             if (failRun) throw IOException("offline")
             rejectRun?.let { throw HttpException(Response.error<Any>(it, "{}".toResponseBody())) }
-            return ApiResponse(status = "success", data = RunRecord(id = runs.size, routeId = 42))
+            val sharedRouteId = courseRecord?.let { 8 }
+            return ApiResponse(status = "success", data = RunRecord(id = runs.size, routeId = 42, sharedRouteId = sharedRouteId, courseRecord = courseRecord))
         }
 
         var failReport = false
