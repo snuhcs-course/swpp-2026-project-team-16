@@ -11,10 +11,12 @@ import com.example.runtime.data.remote.CreateGroupRequest
 import com.example.runtime.data.remote.GroupInvite
 import com.example.runtime.data.remote.GroupMessage
 import com.example.runtime.data.remote.InvitableFriend
+import com.example.runtime.data.remote.MeetupReview
 import com.example.runtime.data.remote.RunningGroup
 import com.example.runtime.data.repository.GroupRepository
 import com.example.runtime.data.repository.RouteRepository
 import com.example.runtime.ui.common.routeTitle
+import com.example.runtime.ui.community.ReviewSubmitState
 import com.example.runtime.ui.common.UiText
 import com.example.runtime.ui.common.toUiText
 import kotlinx.coroutines.CancellationException
@@ -33,6 +35,7 @@ enum class GroupFilter(val key: String, @StringRes val label: Int) {
 
 val NEARBY_RADII_KM = listOf(1.0, 3.0, 5.0, 10.0)
 const val MAX_GROUP_TITLE_LENGTH = 60
+const val MAX_MEETUP_REVIEW_LENGTH = 300
 const val MAX_GROUP_DESCRIPTION_LENGTH = 300
 const val MAX_MESSAGE_LENGTH = 500
 const val MIN_GROUP_CAPACITY = 2
@@ -107,6 +110,12 @@ class GroupsViewModel(
     var inviteError by mutableStateOf<UiText?>(null)
         private set
 
+    var reviews by mutableStateOf<List<MeetupReview>>(emptyList())
+        private set
+
+    var reviewSubmitState by mutableStateOf<ReviewSubmitState>(ReviewSubmitState.Idle)
+        private set
+
     private var location: Pair<Double, Double>? = null
     private var refreshJob: Job? = null
     private var detailJob: Job? = null
@@ -169,9 +178,11 @@ class GroupsViewModel(
 
     fun loadDetail(groupId: Int) {
         detailJob?.cancel()
+        if (detail?.id != groupId) reviews = emptyList()
         detail = detail?.takeIf { it.id == groupId } ?: groups.firstOrNull { it.id == groupId }
         detailError = null
         actionState = GroupActionState.Idle
+        reviewSubmitState = ReviewSubmitState.Idle
         detailJob = viewModelScope.launch {
             try {
                 showDetail(repository.group(groupId))
@@ -179,8 +190,64 @@ class GroupsViewModel(
                 throw e
             } catch (e: Exception) {
                 detailError = e.toUiText()
+                return@launch
+            }
+            fetchReviews(groupId)
+        }
+    }
+
+    private suspend fun fetchReviews(groupId: Int) {
+        try {
+            reviews = repository.reviews(groupId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            reviews = emptyList()
+        }
+    }
+
+    fun submitReview(rating: Int, comment: String, onDone: () -> Unit) {
+        val group = detail ?: return
+        if (rating !in 1..5 || reviewSubmitState == ReviewSubmitState.Submitting) return
+        reviewSubmitState = ReviewSubmitState.Submitting
+        viewModelScope.launch {
+            try {
+                val mine = reviews.firstOrNull { it.isMine }
+                val saved = if (mine == null) {
+                    repository.createReview(group.id, rating, comment.trim())
+                } else {
+                    repository.updateReview(mine.id, rating, comment.trim())
+                }
+                reviews = if (mine == null) listOf(saved) + reviews else reviews.map { if (it.id == saved.id) saved else it }
+                detail = detail?.takeIf { it.id == group.id }?.copy(canReview = false)
+                reviewSubmitState = ReviewSubmitState.Idle
+                onDone()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                reviewSubmitState = ReviewSubmitState.Failed(e.toUiText())
             }
         }
+    }
+
+    fun deleteReview(reviewId: Int, onDeleted: () -> Unit) {
+        val group = detail ?: return
+        viewModelScope.launch {
+            try {
+                repository.deleteReview(reviewId)
+                reviews = reviews.filterNot { it.id == reviewId }
+                onDeleted()
+                showDetail(repository.group(group.id))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                actionState = GroupActionState.Failed(e.toUiText())
+            }
+        }
+    }
+
+    fun hideReviewsFrom(username: String) {
+        reviews = reviews.filterNot { it.author == username }
     }
 
     private fun showDetail(group: RunningGroup) {
@@ -255,6 +322,7 @@ class GroupsViewModel(
         joinDeadline: Instant,
         isPrivate: Boolean = false,
         password: String = "",
+        clubId: Int? = null,
         onCreated: (Int) -> Unit,
     ) {
         if (createState == GroupActionState.Working) return
@@ -288,9 +356,11 @@ class GroupsViewModel(
                         joinDeadline = joinDeadline.toString(),
                         isPrivate = isPrivate,
                         password = password.takeIf { isPrivate },
+                        clubId = clubId,
                     )
                 )
                 detail = group
+                reviews = emptyList()
                 groups = emptyList()
                 onCreated(group.id)
                 GroupActionState.Idle
@@ -456,6 +526,7 @@ class GroupsViewModel(
         closeChat()
         groups = emptyList()
         detail = null
+        reviews = emptyList()
         messages = emptyList()
         routeChoices = null
         filter = GroupFilter.ALL

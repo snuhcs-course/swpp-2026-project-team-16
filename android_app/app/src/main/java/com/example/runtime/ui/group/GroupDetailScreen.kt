@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,6 +33,8 @@ import com.example.runtime.ui.common.formatDistance
 import com.example.runtime.ui.common.formatDuration
 import com.example.runtime.ui.common.formatPaceSeconds
 import com.example.runtime.ui.common.placeholder
+import com.example.runtime.ui.community.ReviewDialog
+import com.example.runtime.ui.community.ReviewItem
 import com.example.runtime.ui.route.FullScreenRouteMap
 import com.example.runtime.ui.route.RouteMap
 import com.example.runtime.ui.theme.Spacing
@@ -47,6 +50,7 @@ fun GroupDetailScreen(
     onLogInToJoin: () -> Unit,
     onOpenUser: (String) -> Unit = {},
     onBlockUser: (String) -> Unit = {},
+    onOpenClub: (Int) -> Unit = {},
 ) {
     var showFullMap by remember { mutableStateOf(false) }
     var showLeaveDialog by remember { mutableStateOf(false) }
@@ -56,6 +60,11 @@ fun GroupDetailScreen(
     val invitedMessage = stringResource(R.string.group_friend_invited)
     val inviteError = groupsViewModel.inviteError?.asString()
     var joinPassword by remember { mutableStateOf("") }
+    var showReviewDialog by rememberSaveable { mutableStateOf(false) }
+    var deletingReviewId by rememberSaveable { mutableStateOf<Int?>(null) }
+    val reviewPostedMessage = stringResource(R.string.review_posted_message)
+    val reviewUpdatedMessage = stringResource(R.string.review_updated_message)
+    val reviewDeletedMessage = stringResource(R.string.review_deleted_message)
     val messages = LocalAppMessages.current
     LaunchedEffect(inviteError) { inviteError?.let { messages?.show(it) } }
     val haptic = LocalHapticFeedback.current
@@ -143,6 +152,11 @@ fun GroupDetailScreen(
                     modifier = Modifier.clickable { onOpenUser(group.host) }.padding(vertical = 4.dp)
                 )
             }
+            val clubId = group.clubId
+            if (clubId != null && group.clubName != null) {
+                Spacer(modifier = Modifier.height(Spacing.s))
+                ClubLabel(group.clubName, onClick = { onOpenClub(clubId) })
+            }
             Spacer(modifier = Modifier.height(Spacing.m))
             GroupInfoRow(R.drawable.ic_schedule, stringResource(R.string.group_meet_at, formatDateTime(group.meetAt)))
             Spacer(modifier = Modifier.height(Spacing.s))
@@ -204,6 +218,50 @@ fun GroupDetailScreen(
                 )
             } else {
                 group.ranking.forEach { ranking -> RankingRow(ranking, onClick = { onOpenUser(ranking.username) }) }
+            }
+
+            Spacer(modifier = Modifier.height(Spacing.l))
+            Text(stringResource(R.string.meetup_reviews_title), style = MaterialTheme.typography.titleLarge)
+            Spacer(modifier = Modifier.height(Spacing.s))
+            val reviews = groupsViewModel.reviews
+            val myReview = reviews.firstOrNull { it.isMine }
+            if (group.canReview || myReview != null) {
+                OutlinedButton(
+                    onClick = { showReviewDialog = true },
+                    shape = MaterialTheme.shapes.medium,
+                    modifier = Modifier.fillMaxWidth().height(48.dp)
+                ) {
+                    Icon(painterResource(R.drawable.ic_rate_review), contentDescription = null, modifier = Modifier.size(20.dp))
+                    Spacer(modifier = Modifier.width(Spacing.s))
+                    Text(
+                        stringResource(if (myReview != null) R.string.action_edit_review else R.string.action_write_review),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+            } else {
+                Text(
+                    stringResource(R.string.meetup_review_hint),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (reviews.isEmpty()) {
+                Text(
+                    stringResource(R.string.meetup_no_reviews),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = Spacing.s)
+                )
+            }
+            reviews.forEachIndexed { index, review ->
+                if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                ReviewItem(
+                    review = review.asRouteReview(),
+                    onEdit = { showReviewDialog = true },
+                    onDelete = { deletingReviewId = review.id },
+                    onBlock = if (review.isMine) null else ({ onBlockUser(review.author) }),
+                    modifier = Modifier.padding(top = if (index == 0) Spacing.s else 0.dp)
+                )
             }
             }
 
@@ -311,6 +369,47 @@ fun GroupDetailScreen(
             invitingUsername = groupsViewModel.invitingUsername,
             onInvite = { username -> groupsViewModel.inviteFriend(username) { messages?.show(invitedMessage) } },
             onDismiss = { showInviteSheet = false }
+        )
+    }
+
+    if (showReviewDialog && group != null) {
+        val myReview = groupsViewModel.reviews.firstOrNull { it.isMine }
+        ReviewDialog(
+            initialRating = myReview?.rating ?: 0,
+            initialComment = myReview?.comment.orEmpty(),
+            isEditing = myReview != null,
+            submitState = groupsViewModel.reviewSubmitState,
+            onDismiss = { showReviewDialog = false },
+            onSubmit = { rating, comment ->
+                groupsViewModel.submitReview(rating, comment) {
+                    showReviewDialog = false
+                    haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                    messages?.show(if (myReview != null) reviewUpdatedMessage else reviewPostedMessage)
+                }
+            },
+            newTitle = R.string.meetup_review_dialog_title,
+            ratingHint = R.string.meetup_review_need_rating,
+            maxCommentLength = MAX_MEETUP_REVIEW_LENGTH
+        )
+    }
+
+    deletingReviewId?.let { reviewId ->
+        AlertDialog(
+            onDismissRequest = { deletingReviewId = null },
+            title = { Text(stringResource(R.string.delete_review_title)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    deletingReviewId = null
+                    groupsViewModel.deleteReview(reviewId) { messages?.show(reviewDeletedMessage) }
+                }) {
+                    Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { deletingReviewId = null }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            }
         )
     }
 

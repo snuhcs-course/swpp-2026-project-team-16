@@ -57,6 +57,17 @@ class NotificationsViewModelTest {
     }
 
     @Test
+    fun kinds_matchTheServerKindsIncludingClubMeetups() {
+        assertEquals(
+            listOf(
+                "follow", "group_invite", "group_join", "group_message", "group_cancelled",
+                "group_reminder", "post_like", "post_comment", "route_review", "run_kudos", "club_meetup",
+            ),
+            NotificationKind.entries.map { it.apiValue },
+        )
+    }
+
+    @Test
     fun setAll_turnsEveryKindOff() {
         viewModel.loadSettings()
 

@@ -34,6 +34,8 @@ import com.example.runtime.ui.common.placeholder
 import com.example.runtime.ui.common.sharedElement
 import com.example.runtime.ui.board.BoardTab
 import com.example.runtime.ui.board.BoardViewModel
+import com.example.runtime.ui.club.ClubsTab
+import com.example.runtime.ui.club.ClubsViewModel
 import com.example.runtime.ui.group.GroupsTab
 import com.example.runtime.ui.group.GroupsViewModel
 import com.example.runtime.ui.mypage.DistanceBadge
@@ -44,6 +46,7 @@ private const val TAB_CREWS = 1
 private const val TAB_BOARD = 2
 private const val TAB_FRIENDS = 3
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CommunityScreen(
     communityViewModel: CommunityViewModel,
@@ -61,6 +64,9 @@ fun CommunityScreen(
     onOpenUser: (String) -> Unit = {},
     unreadNotificationCount: Int = 0,
     onOpenNotifications: (() -> Unit)? = null,
+    clubsViewModel: ClubsViewModel? = null,
+    onClubClick: (Int) -> Unit = {},
+    onCreateClub: () -> Unit = {},
 ) {
     val selectedTab = communityViewModel.selectedTab
 
@@ -116,14 +122,41 @@ fun CommunityScreen(
                 onFindRunners = { communityViewModel.selectedTab = TAB_ROUTES },
                 onLogInRequired = onLogInRequired
             )
-            else -> GroupsTab(
-                groupsViewModel = groupsViewModel,
-                isLoggedIn = isLoggedIn,
-                onGroupClick = onGroupClick,
-                onCreateGroup = onCreateGroup,
-                onLogInRequired = onLogInRequired,
-                onOpenInvites = onOpenInvites
-            )
+            else -> Column(modifier = Modifier.fillMaxSize()) {
+                val showingClubs = clubsViewModel?.showingClubs == true
+                if (clubsViewModel != null) {
+                    SingleChoiceSegmentedButtonRow(
+                        modifier = Modifier.fillMaxWidth().padding(start = Spacing.m, end = Spacing.m, top = Spacing.m)
+                    ) {
+                        listOf(R.string.groups_segment_meetups, R.string.groups_segment_clubs).forEachIndexed { index, label ->
+                            SegmentedButton(
+                                selected = showingClubs == (index == 1),
+                                onClick = { clubsViewModel.showingClubs = index == 1 },
+                                shape = SegmentedButtonDefaults.itemShape(index, 2),
+                                label = { Text(stringResource(label)) }
+                            )
+                        }
+                    }
+                }
+                if (showingClubs && clubsViewModel != null) {
+                    ClubsTab(
+                        clubsViewModel = clubsViewModel,
+                        isLoggedIn = isLoggedIn,
+                        onClubClick = onClubClick,
+                        onCreateClub = onCreateClub,
+                        onLogInRequired = onLogInRequired
+                    )
+                } else {
+                    GroupsTab(
+                        groupsViewModel = groupsViewModel,
+                        isLoggedIn = isLoggedIn,
+                        onGroupClick = onGroupClick,
+                        onCreateGroup = onCreateGroup,
+                        onLogInRequired = onLogInRequired,
+                        onOpenInvites = onOpenInvites
+                    )
+                }
+            }
         }
     }
 }

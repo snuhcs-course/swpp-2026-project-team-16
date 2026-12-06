@@ -1,5 +1,6 @@
 package com.example.runtime.ui.community
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -207,6 +208,9 @@ fun ReviewDialog(
     submitState: ReviewSubmitState,
     onDismiss: () -> Unit,
     onSubmit: (Int, String) -> Unit,
+    @StringRes newTitle: Int = R.string.review_dialog_title_new,
+    @StringRes ratingHint: Int = R.string.review_need_rating,
+    maxCommentLength: Int = MAX_COMMENT_LENGTH,
 ) {
     var rating by rememberSaveable { mutableIntStateOf(initialRating) }
     var comment by rememberSaveable { mutableStateOf(initialComment) }
@@ -214,7 +218,7 @@ fun ReviewDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (isEditing) R.string.review_dialog_title_edit else R.string.review_dialog_title_new)) },
+        title = { Text(stringResource(if (isEditing) R.string.review_dialog_title_edit else newTitle)) },
         text = {
             Column {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
@@ -234,7 +238,7 @@ fun ReviewDialog(
                 }
                 if (rating == 0) {
                     Text(
-                        stringResource(R.string.review_need_rating),
+                        stringResource(ratingHint),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.align(Alignment.CenterHorizontally)
@@ -243,7 +247,7 @@ fun ReviewDialog(
                 Spacer(modifier = Modifier.height(Spacing.m))
                 OutlinedTextField(
                     value = comment,
-                    onValueChange = { comment = it.take(MAX_COMMENT_LENGTH) },
+                    onValueChange = { comment = it.take(maxCommentLength) },
                     label = { Text(stringResource(R.string.label_review_comment)) },
                     minLines = 3,
                     keyboardOptions = doneKeyboardOptions(),

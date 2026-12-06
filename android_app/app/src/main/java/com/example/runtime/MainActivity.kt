@@ -63,7 +63,11 @@ import com.example.runtime.ui.mypage.MyPageViewModel
 import com.example.runtime.ui.board.BoardViewModel
 import com.example.runtime.ui.board.PostDetailScreen
 import com.example.runtime.ui.board.PostEditorScreen
+import com.example.runtime.ui.club.ClubDetailScreen
+import com.example.runtime.ui.club.ClubsViewModel
+import com.example.runtime.ui.club.CreateClubScreen
 import com.example.runtime.ui.group.CreateGroupScreen
+import com.example.runtime.ui.group.GroupClubChoice
 import com.example.runtime.ui.group.GroupChatScreen
 import com.example.runtime.ui.group.GroupDetailScreen
 import com.example.runtime.ui.group.GroupRouteChoice
@@ -221,6 +225,10 @@ fun RunTimeApp() {
     var invitesReturnScreen by rememberSaveable { mutableStateOf("community") }
     val communityViewModel: CommunityViewModel = viewModel()
     val groupsViewModel: GroupsViewModel = viewModel()
+    val clubsViewModel: ClubsViewModel = viewModel()
+    var selectedClubId by rememberSaveable { mutableStateOf<Int?>(null) }
+    var clubReturnScreen by rememberSaveable { mutableStateOf("community") }
+    var groupClubChoice by remember { mutableStateOf<GroupClubChoice?>(null) }
     val boardViewModel: BoardViewModel = viewModel()
     val feedViewModel: FeedViewModel = viewModel()
     val privacyViewModel: PrivacyViewModel = viewModel()
@@ -235,6 +243,7 @@ fun RunTimeApp() {
     var selectedPostId by rememberSaveable { mutableStateOf<Int?>(null) }
     var editingPostId by rememberSaveable { mutableStateOf<Int?>(null) }
     val groupCreatedMessage = stringResource(R.string.group_created_message)
+    val clubCreatedMessage = stringResource(R.string.club_created_message)
     var loginReturnScreen by rememberSaveable { mutableStateOf("route_input") }
     var saveAfterLogin by rememberSaveable { mutableStateOf(false) }
     var loginPrompt by rememberSaveable { mutableStateOf<String?>(null) }
@@ -261,6 +270,7 @@ fun RunTimeApp() {
         routeViewModel.reset()
         myPageViewModel.reset()
         groupsViewModel.reset()
+        clubsViewModel.reset()
         boardViewModel.reset()
         communityViewModel.reset()
         feedViewModel.reset()
@@ -350,7 +360,11 @@ fun RunTimeApp() {
     }
 
     fun onBlockChanged(username: String, blocked: Boolean) {
-        if (blocked) groupsViewModel.hideMessagesFrom(username)
+        if (blocked) {
+            groupsViewModel.hideMessagesFrom(username)
+            groupsViewModel.hideReviewsFrom(username)
+        }
+        clubsViewModel.refresh()
         boardViewModel.refresh()
         communityViewModel.refresh()
         if (feedViewModel.hasLoaded) feedViewModel.refresh()
@@ -416,7 +430,7 @@ fun RunTimeApp() {
                 invitesReturnScreen = from
                 currentScreen = "group_invites"
             }
-            "group_join", "group_message", "group_reminder" -> target.groupId?.let { groupId ->
+            "group_join", "group_message", "group_reminder", "club_meetup" -> target.groupId?.let { groupId ->
                 selectedGroupId = groupId
                 groupReturnScreen = from
                 currentScreen = if (target.kind == "group_message") "group_chat" else "group_detail"
@@ -461,8 +475,9 @@ fun RunTimeApp() {
         }
     }
 
-    fun openCreateGroup(route: GroupRouteChoice?, returnTo: String) {
+    fun openCreateGroup(route: GroupRouteChoice?, returnTo: String, club: GroupClubChoice? = null) {
         groupRouteChoice = route
+        groupClubChoice = club
         groupCreateReturnScreen = returnTo
         currentScreen = "group_create"
     }
@@ -472,6 +487,9 @@ fun RunTimeApp() {
         feedViewModel.reset()
         privacyViewModel.reset()
         groupsViewModel.reset()
+        val showingClubs = clubsViewModel.showingClubs
+        clubsViewModel.reset()
+        clubsViewModel.showingClubs = showingClubs
         boardViewModel.reset()
         currentScreen = loginReturnScreen
         if (saveAfterLogin) {
@@ -487,6 +505,7 @@ fun RunTimeApp() {
                 routeViewModel.reset()
                 myPageViewModel.reset()
                 groupsViewModel.reset()
+                clubsViewModel.reset()
                 boardViewModel.reset()
                 communityViewModel.reset()
                 feedViewModel.reset()
@@ -511,7 +530,7 @@ fun RunTimeApp() {
                 }
                 // Splash(화면2) 랑  Generating(화면5) 빼고 아래 메뉴바 표시
                 AnimatedVisibility(
-                    visible = currentScreen !in setOf("splash", "generating", "login", "signup", "password_reset", "run_navigation", "group_chat", "group_create", "post_detail", "post_editor"),
+                    visible = currentScreen !in setOf("splash", "generating", "login", "signup", "password_reset", "run_navigation", "group_chat", "group_create", "club_create", "post_detail", "post_editor"),
                     enter = slideInVertically(tween(SCREEN_FADE_IN_MS)) { it },
                     exit = if (currentScreen in BOTTOM_BLEED_SCREENS) slideOutVertically(tween(SCREEN_FADE_IN_MS)) { it } else ExitTransition.None,
                 ) {
@@ -523,7 +542,7 @@ fun RunTimeApp() {
                             label = { Text(stringResource(R.string.nav_calendar)) }
                         )
                         NavigationBarItem(
-                            selected = currentScreen in setOf("community", "community_detail", "group_detail", "group_chat", "group_create", "post_detail", "post_editor", "user_profile", "group_invites"),
+                            selected = currentScreen in setOf("community", "community_detail", "group_detail", "group_chat", "group_create", "club_detail", "club_create", "post_detail", "post_editor", "user_profile", "group_invites"),
                             onClick = { currentScreen = "community" },
                             icon = { Icon(painterResource(R.drawable.ic_groups), contentDescription = null) },
                             label = { Text(stringResource(R.string.nav_community)) }
@@ -757,9 +776,10 @@ fun RunTimeApp() {
                                             currentScreen = "post_editor"
                                         },
                                         onLogInRequired = {
-                                            loginPrompt = when (communityViewModel.selectedTab) {
-                                                2 -> LOGIN_PROMPT_BOARD
-                                                3 -> LOGIN_PROMPT_FEED
+                                            loginPrompt = when {
+                                                communityViewModel.selectedTab == 2 -> LOGIN_PROMPT_BOARD
+                                                communityViewModel.selectedTab == 3 -> LOGIN_PROMPT_FEED
+                                                clubsViewModel.showingClubs -> LOGIN_PROMPT_CLUB
                                                 else -> LOGIN_PROMPT_GROUP
                                             }
                                         },
@@ -767,7 +787,53 @@ fun RunTimeApp() {
                                             invitesReturnScreen = "community"
                                             currentScreen = "group_invites"
                                         },
-                                        onOpenUser = ::openUser
+                                        clubsViewModel = clubsViewModel,
+                                        onOpenUser = ::openUser,
+                                        onClubClick = { clubId ->
+                                            selectedClubId = clubId
+                                            clubReturnScreen = "community"
+                                            currentScreen = "club_detail"
+                                        },
+                                        onCreateClub = { currentScreen = "club_create" }
+                                    )
+                                    "club_detail" -> selectedClubId?.let { clubId ->
+                                        ClubDetailScreen(
+                                            clubsViewModel = clubsViewModel,
+                                            clubId = clubId,
+                                            isLoggedIn = authViewModel.isLoggedIn,
+                                            onBack = { currentScreen = clubReturnScreen },
+                                            onGroupClick = { groupId ->
+                                                selectedGroupId = groupId
+                                                groupReturnScreen = "club_detail"
+                                                currentScreen = "group_detail"
+                                            },
+                                            onCreateMeetup = { club ->
+                                                openCreateGroup(null, returnTo = "club_detail", club = GroupClubChoice(club.id, club.name))
+                                            },
+                                            onLogInToJoin = { loginPrompt = LOGIN_PROMPT_CLUB_DETAIL },
+                                            onOpenUser = ::openUser,
+                                            onBlockUser = { username ->
+                                                val isOwner = clubsViewModel.detail?.owner == username
+                                                requestBlock(BlockRequest.User(username)) {
+                                                    if (isOwner) currentScreen = clubReturnScreen
+                                                    else clubsViewModel.loadDetail(clubId)
+                                                }
+                                            }
+                                        )
+                                    } ?: run {
+                                        currentScreen = "community"
+                                    }
+                                    "club_create" -> CreateClubScreen(
+                                        clubsViewModel = clubsViewModel,
+                                        onBack = { currentScreen = "community" },
+                                        onCreated = { clubId ->
+                                            appMessages.show(clubCreatedMessage)
+                                            selectedClubId = clubId
+                                            clubReturnScreen = "community"
+                                            communityViewModel.selectedTab = 1
+                                            clubsViewModel.showingClubs = true
+                                            currentScreen = "club_detail"
+                                        }
                                     )
                                     "post_detail" -> selectedPostId?.let { postId ->
                                         PostDetailScreen(
@@ -819,7 +885,16 @@ fun RunTimeApp() {
                                             onOpenChat = { currentScreen = "group_chat" },
                                             onLogInToJoin = { loginPrompt = LOGIN_PROMPT_GROUP_DETAIL },
                                             onOpenUser = ::openUser,
-                                            onBlockUser = { username -> requestBlock(BlockRequest.User(username)) {} }
+                                            onBlockUser = { username -> requestBlock(BlockRequest.User(username)) {} },
+                                            onOpenClub = { clubId ->
+                                                if (groupReturnScreen == "club_detail" && selectedClubId == clubId) {
+                                                    currentScreen = "club_detail"
+                                                } else {
+                                                    selectedClubId = clubId
+                                                    clubReturnScreen = "group_detail"
+                                                    currentScreen = "club_detail"
+                                                }
+                                            }
                                         )
                                     }
                                     "group_chat" -> selectedGroupId?.let { groupId ->
@@ -833,12 +908,18 @@ fun RunTimeApp() {
                                     "group_create" -> CreateGroupScreen(
                                         groupsViewModel = groupsViewModel,
                                         initialRoute = groupRouteChoice,
+                                        club = groupClubChoice,
                                         onBack = { currentScreen = groupCreateReturnScreen },
                                         onCreated = { groupId ->
                                             appMessages.show(groupCreatedMessage)
                                             selectedGroupId = groupId
-                                            groupReturnScreen = "community"
-                                            communityViewModel.selectedTab = 1
+                                            val club = groupClubChoice
+                                            if (club != null && selectedClubId == club.clubId) {
+                                                groupReturnScreen = "club_detail"
+                                            } else {
+                                                groupReturnScreen = "community"
+                                                communityViewModel.selectedTab = 1
+                                            }
                                             currentScreen = "group_detail"
                                         }
                                     )
@@ -1147,6 +1228,7 @@ fun RunTimeApp() {
                         LOGIN_PROMPT_BOARD, LOGIN_PROMPT_POST -> R.string.login_prompt_board
                         LOGIN_PROMPT_FOLLOW -> R.string.login_prompt_follow
                         LOGIN_PROMPT_BLOCK -> R.string.login_prompt_block
+                        LOGIN_PROMPT_CLUB, LOGIN_PROMPT_CLUB_DETAIL -> R.string.login_prompt_club
                         LOGIN_PROMPT_FEED -> R.string.login_prompt_feed
                         else -> R.string.login_prompt_trial_used
                     },
@@ -1162,6 +1244,8 @@ fun RunTimeApp() {
                             LOGIN_PROMPT_FOLLOW -> openAuth("login", returnTo = "user_profile", save = false)
                             LOGIN_PROMPT_BLOCK -> openAuth("login", returnTo = blockLoginReturn, save = false)
                             LOGIN_PROMPT_GROUP_DETAIL -> openAuth("login", returnTo = "group_detail", save = false)
+                            LOGIN_PROMPT_CLUB -> openAuth("login", returnTo = "community", save = false)
+                            LOGIN_PROMPT_CLUB_DETAIL -> openAuth("login", returnTo = "club_detail", save = false)
                             else -> openAuth("login", returnTo = "route_input", save = false)
                         }
                     },
@@ -1234,6 +1318,8 @@ private const val LOGIN_PROMPT_POST = "post"
 private const val LOGIN_PROMPT_SHARE_ROUTE = "share_route"
 private const val LOGIN_PROMPT_FOLLOW = "follow"
 private const val LOGIN_PROMPT_BLOCK = "block"
+private const val LOGIN_PROMPT_CLUB = "club"
+private const val LOGIN_PROMPT_CLUB_DETAIL = "club_detail"
 private const val LOGIN_PROMPT_FEED = "feed"
 
 private class PendingBlock(val request: BlockRequest, val onBlocked: () -> Unit)
