@@ -50,6 +50,7 @@ private val serverMessages = mapOf(
     "The join deadline must be before the run starts." to R.string.error_group_deadline_after_run,
     "The join deadline must be in the future." to R.string.error_group_deadline_past,
     "The code is invalid or has expired." to R.string.error_reset_code_invalid,
+    "You can't join this group." to R.string.error_group_join_blocked,
     "The password is incorrect." to R.string.error_group_password_wrong,
     "The password must be 4 to 20 characters." to R.string.error_group_password,
     "This group is full." to R.string.error_group_full,

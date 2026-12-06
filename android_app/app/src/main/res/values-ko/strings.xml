@@ -606,9 +606,9 @@
     <string name="profile_blocked">차단한 사용자예요. 이 사용자의 활동은 보이지 않아요.</string>
     <string name="user_blocked">%1$s님을 차단했어요.</string>
     <string name="user_unblocked">%1$s님을 차단 해제했어요.</string>
-    <string name="blocked_users_title">차단한 사용자</string>
-    <string name="blocked_users_hint">실명으로 차단한 사용자는 회원님을 팔로우하거나 초대하거나 알림을 보낼 수 없어요. 익명으로 차단한 작성자는 누구인지 알려 주지 않아요.</string>
-    <string name="blocked_users_empty">차단한 사용자가 없어요.</string>
+    <string name="blocked_users_title">차단한 계정</string>
+    <string name="blocked_users_hint">실명으로 차단한 계정은 회원님을 팔로우하거나 초대할 수 없고, 서로의 러닝 모임에 참여할 수 없어요. 그 사람이 만든 모임도 보이지 않아요. 여기서 차단을 해제하고, 마음이 바뀌면 바로 다시 차단할 수 있어요.</string>
+    <string name="blocked_users_empty">실명으로 차단한 계정이 없어요.</string>
     <string name="error_follow_blocked">이 사용자는 팔로우할 수 없어요.</string>
     <string name="error_block_self">자기 자신은 차단할 수 없어요.</string>
     <string name="error_invite_blocked">이 사용자는 초대할 수 없어요.</string>
@@ -781,9 +781,14 @@
     <string name="action_block_host">모임장 차단</string>
     <string name="action_block_reviewer">리뷰 작성자 차단</string>
     <string name="action_block_user">이 사용자 차단</string>
-    <string name="blocked_named_section">실명 사용자</string>
-    <string name="blocked_anonymous_section">익명 작성자</string>
     <string name="blocked_anonymous_item">익명 작성자</string>
     <string name="blocked_anonymous_source">\'%1$s\'에서 차단</string>
     <string name="login_prompt_block">로그인하면 다른 사람을 차단할 수 있어요.</string>
+    <string name="anonymous_blocks_title">익명으로 차단한 작성자</string>
+    <string name="anonymous_blocks_hint">이 사람들이 익명으로 쓴 글과 댓글이 보이지 않아요. 누구인지는 알려 주지 않아요.</string>
+    <string name="anonymous_blocks_empty">익명으로 차단한 작성자가 없어요.</string>
+    <string name="error_group_join_blocked">이 모임에는 참여할 수 없어요.</string>
+    <plurals name="blocked_users_count">
+        <item quantity="other">%d개 계정을 차단했어요</item>
+    </plurals>
 </resources>

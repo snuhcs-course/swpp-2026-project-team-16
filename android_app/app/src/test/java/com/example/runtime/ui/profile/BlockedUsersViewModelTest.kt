@@ -41,16 +41,42 @@ class BlockedUsersViewModelTest {
     }
 
     @Test
-    fun unblock_removesTheUserAndReportsIt() {
+    fun unblock_keepsTheRowSoItCanBeBlockedAgain() {
         viewModel.load()
         val unblocked = mutableListOf<String>()
 
         viewModel.unblock("troll") { unblocked += it }
 
         assertEquals(listOf("unblock:troll"), api.calls)
-        assertEquals(listOf("spammer"), viewModel.users?.map { it.username })
+        assertEquals(listOf("troll", "spammer"), viewModel.users?.map { it.username })
+        assertEquals(setOf("troll"), viewModel.unblocked)
+        assertEquals(1, viewModel.blockedCount)
         assertEquals(listOf("troll"), unblocked)
-        assertEquals(emptySet<String>(), viewModel.unblocking)
+        assertEquals(emptySet<String>(), viewModel.working)
+    }
+
+    @Test
+    fun block_afterUnblockingRestoresTheBlock() {
+        viewModel.load()
+        viewModel.unblock("troll")
+        val blocked = mutableListOf<String>()
+
+        viewModel.block("troll") { blocked += it }
+
+        assertEquals(listOf("unblock:troll", "block:troll"), api.calls)
+        assertEquals(emptySet<String>(), viewModel.unblocked)
+        assertEquals(2, viewModel.blockedCount)
+        assertEquals(listOf("troll"), blocked)
+    }
+
+    @Test
+    fun reload_forgetsUnblockedRows() {
+        viewModel.load()
+        viewModel.unblock("troll")
+
+        viewModel.load()
+
+        assertEquals(emptySet<String>(), viewModel.unblocked)
     }
 
     @Test
@@ -67,16 +93,16 @@ class BlockedUsersViewModelTest {
     }
 
     @Test
-    fun load_showsAnonymousBlocksSeparately() {
-        viewModel.load()
+    fun loadAnonymous_showsAnonymousBlocksSeparately() {
+        viewModel.loadAnonymous()
 
-        assertEquals(listOf(7), viewModel.anonymousBlocks.map { it.id })
-        assertEquals("Rant", viewModel.anonymousBlocks.first().sourceTitle)
+        assertEquals(listOf(7), viewModel.anonymousBlocks?.map { it.id })
+        assertEquals("Rant", viewModel.anonymousBlocks?.first()?.sourceTitle)
     }
 
     @Test
     fun unblockAnonymous_replacesTheListWithTheServersAndReportsIt() {
-        viewModel.load()
+        viewModel.loadAnonymous()
         var reported = false
 
         viewModel.unblockAnonymous(7) { reported = true }
@@ -117,6 +143,11 @@ class BlockedUsersViewModelTest {
         override suspend fun unblockAnonymous(blockId: Int): ApiResponse<List<AnonymousBlock>> {
             calls += "unblock_anonymous:$blockId"
             return ApiResponse(status = "success", data = emptyList())
+        }
+
+        override suspend fun block(username: String): ApiResponse<BlockState> {
+            calls += "block:$username"
+            return ApiResponse(status = "success", data = BlockState(0, 0, false, true))
         }
 
         override suspend fun unblock(username: String): ApiResponse<BlockState> {

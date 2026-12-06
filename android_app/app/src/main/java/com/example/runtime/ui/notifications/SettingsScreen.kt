@@ -71,6 +71,7 @@ fun SettingsScreen(
     onLogout: () -> Unit,
     onAccountDeleted: () -> Unit,
     onOpenBlockedUsers: () -> Unit = {},
+    onOpenAnonymousBlocks: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -206,6 +207,11 @@ fun SettingsScreen(
                 onClick = onOpenBlockedUsers,
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.blocked_users_title)) }
+            Spacer(Modifier.height(Spacing.s))
+            OutlinedButton(
+                onClick = onOpenAnonymousBlocks,
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.anonymous_blocks_title)) }
             Spacer(Modifier.height(Spacing.s))
             OutlinedButton(
                 onClick = { showLogoutDialog = true },

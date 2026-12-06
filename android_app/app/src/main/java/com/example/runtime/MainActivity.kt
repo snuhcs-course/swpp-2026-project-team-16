@@ -74,6 +74,7 @@ import com.example.runtime.ui.route.RouteInputScreen
 import com.example.runtime.ui.route.RunNavigationScreen
 import com.example.runtime.ui.route.RunReportScreen
 import com.example.runtime.ui.mypage.RunningStyleScreen
+import com.example.runtime.ui.profile.AnonymousBlocksScreen
 import com.example.runtime.ui.profile.BlockedUsersScreen
 import com.example.runtime.ui.mypage.ArchivedReportScreen
 import com.example.runtime.ui.mypage.ReportArchiveScreen
@@ -1008,14 +1009,20 @@ fun RunTimeApp() {
                                             }
                                             appMessages.show(accountDeletedMessage)
                                         },
-                                        onOpenBlockedUsers = { currentScreen = "blocked_users" }
+                                        onOpenBlockedUsers = { currentScreen = "blocked_users" },
+                                        onOpenAnonymousBlocks = { currentScreen = "anonymous_blocks" }
                                     )
                                     "blocked_users" -> BlockedUsersScreen(
                                         viewModel = blockedUsersViewModel,
                                         onBack = { currentScreen = "settings" },
                                         onOpenUser = ::openUser,
                                         onUnblocked = { username -> onBlockChanged(username, false) },
-                                        onAnonymousUnblocked = { boardViewModel.refresh() }
+                                        onBlocked = { username -> onBlockChanged(username, true) }
+                                    )
+                                    "anonymous_blocks" -> AnonymousBlocksScreen(
+                                        viewModel = blockedUsersViewModel,
+                                        onBack = { currentScreen = "settings" },
+                                        onUnblocked = { boardViewModel.refresh() }
                                     )
                                     "linked_route" -> LinkedRouteScreen(
                                         viewModel = linkedRouteViewModel,
