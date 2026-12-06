@@ -115,6 +115,16 @@ STATIC_URL = 'static/'
 
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+MEDIA_ROOT = BASE_DIR / 'media'
+
+PHOTO_BUCKET = os.getenv("PHOTO_BUCKET", "").strip()
+PHOTO_BUCKET_ENDPOINT = os.getenv("PHOTO_BUCKET_ENDPOINT", "").strip()
+PHOTO_BUCKET_ACCESS_KEY = os.getenv("PHOTO_BUCKET_ACCESS_KEY", "").strip()
+PHOTO_BUCKET_SECRET_KEY = os.getenv("PHOTO_BUCKET_SECRET_KEY", "").strip()
+PHOTO_BUCKET_REGION = os.getenv("PHOTO_BUCKET_REGION", "auto").strip()
+PHOTO_URL_SECONDS = 300
+PHOTO_STORAGE = "files" if PHOTO_BUCKET or os.getenv("PHOTO_STORAGE") == "files" else "database"
+
 SMTP_HOST = os.getenv("EMAIL_HOST", "").strip()
 
 if SMTP_HOST:

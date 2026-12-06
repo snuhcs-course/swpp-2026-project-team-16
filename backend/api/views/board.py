@@ -2,7 +2,8 @@ from datetime import timedelta
 
 from django.db import IntegrityError, transaction
 from django.db.models import Count, OuterRef, Q, Subquery
-from django.http import HttpResponse
+from django.core.files.base import ContentFile
+from django.http import FileResponse, HttpResponse, HttpResponseRedirect
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
@@ -22,6 +23,7 @@ from api.models import (
 from api.services.blocks import has_anonymous_blocked, has_blocked, hidden_authors, hidden_content_q, is_hidden_from
 from api.services.notifications import notify
 from api.activity import log_activity
+from api.storage import photo_file_name, photos_in_files, uses_bucket
 from api.views.profile import _image_type
 
 
@@ -33,6 +35,7 @@ FILTERS = ("all", "scraps", "mine", "following")
 EDITED_AFTER = timedelta(seconds=1)
 MAX_PHOTOS_PER_POST = 10
 MAX_PHOTO_BYTES = 2 * 1024 * 1024
+PHOTO_REDIRECT_CACHE_SECONDS = 240
 TRUE_VALUES = ("true", "1", "on")
 FALSE_VALUES = ("false", "0", "off")
 
@@ -207,10 +210,16 @@ def _kept_photo_ids(data, post):
 
 
 def _save_photos(post, photos, start=0):
-    PostPhoto.objects.bulk_create(
-        PostPhoto(post=post, position=start + index, content=content, content_type=content_type)
-        for index, (content, content_type) in enumerate(photos)
-    )
+    if not photos_in_files():
+        PostPhoto.objects.bulk_create(
+            PostPhoto(post=post, position=start + index, content=content, content_type=content_type)
+            for index, (content, content_type) in enumerate(photos)
+        )
+        return
+    for index, (content, content_type) in enumerate(photos):
+        photo = PostPhoto(post=post, position=start + index, content_type=content_type)
+        photo.file.save(photo_file_name(content_type), ContentFile(content), save=False)
+        photo.save()
 
 
 def _parse_reason(data):
@@ -444,8 +453,17 @@ def post_photo(request, photo_id):
     photo = PostPhoto.objects.defer("content").filter(id=photo_id).first()
     if photo is None or _get_post(photo.post_id, request.user) is None:
         return _error("Photo not found.", status.HTTP_404_NOT_FOUND)
-    content = PostPhoto.objects.filter(id=photo_id).values_list("content", flat=True).first()
-    response = HttpResponse(bytes(content), content_type=photo.content_type)
+    if photo.file:
+        if uses_bucket(photo.file.storage):
+            response = HttpResponseRedirect(photo.file.url)
+            response["Cache-Control"] = f"private, max-age={PHOTO_REDIRECT_CACHE_SECONDS}"
+            return response
+        response = FileResponse(photo.file.open("rb"), content_type=photo.content_type)
+    else:
+        content = PostPhoto.objects.filter(id=photo_id).values_list("content", flat=True).first()
+        if content is None:
+            return _error("Photo not found.", status.HTTP_404_NOT_FOUND)
+        response = HttpResponse(bytes(content), content_type=photo.content_type)
     response["Cache-Control"] = "private, max-age=86400"
     return response
 def _block_anonymous_author(request, author_id, anonymous, title):
