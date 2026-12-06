@@ -89,6 +89,7 @@ import com.example.runtime.data.share.ShareLinks
 import com.example.runtime.data.share.ShareTarget
 import com.example.runtime.data.push.NotificationTarget
 import com.example.runtime.data.push.Push
+import com.example.runtime.data.search.RecentSearchStorage
 import com.example.runtime.data.telemetry.Telemetry
 import com.example.runtime.ui.group.GroupInvitesScreen
 import com.example.runtime.ui.calendar.CalendarScreen
@@ -272,6 +273,7 @@ fun RunTimeApp() {
         selectedRouteId = null
         RunStorage.pendingRuns.clear()
         RunStorage.snapshots.clear()
+        appScope.launch { RecentSearchStorage(context.applicationContext).clearAll() }
     }
 
     val weatherCache = remember { WeatherCache(context) }

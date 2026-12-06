@@ -26,7 +26,8 @@ import com.example.runtime.R
 import com.example.runtime.data.remote.SharedRoute
 import com.example.runtime.ui.common.EmptyState
 import com.example.runtime.ui.common.RefreshableEmpty
-import com.example.runtime.ui.common.ThinSearchBar
+import com.example.runtime.data.search.RecentSearchScope
+import com.example.runtime.ui.common.RecentSearchBar
 import com.example.runtime.ui.common.asString
 import com.example.runtime.ui.common.formatDistance
 import com.example.runtime.ui.common.placeholder
@@ -168,7 +169,8 @@ private fun SharedRoutesTab(
                 )
             }
         }
-        ThinSearchBar(
+        RecentSearchBar(
+            scope = RecentSearchScope.ROUTES,
             value = search,
             onValueChange = { search = it },
             onSearch = communityViewModel::search,

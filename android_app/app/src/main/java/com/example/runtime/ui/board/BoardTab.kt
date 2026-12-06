@@ -17,7 +17,8 @@ import androidx.compose.ui.unit.dp
 import com.example.runtime.R
 import com.example.runtime.ui.common.EmptyState
 import com.example.runtime.ui.common.RefreshableEmpty
-import com.example.runtime.ui.common.ThinSearchBar
+import com.example.runtime.data.search.RecentSearchScope
+import com.example.runtime.ui.common.RecentSearchBar
 import com.example.runtime.ui.common.asString
 import com.example.runtime.ui.common.placeholder
 import com.example.runtime.ui.theme.Spacing
@@ -55,7 +56,8 @@ fun BoardTab(
                     )
                 }
             }
-            ThinSearchBar(
+            RecentSearchBar(
+                scope = RecentSearchScope.BOARD,
                 value = search,
                 onValueChange = { search = it },
                 onSearch = boardViewModel::search,
