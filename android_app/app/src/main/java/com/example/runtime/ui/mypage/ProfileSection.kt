@@ -43,27 +43,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 
-private const val AVATAR_MAX_SIDE = 512
-private const val AVATAR_JPEG_QUALITY = 85
 private val AVATAR_SIZE = 64.dp
 const val MAX_DISPLAY_NAME_LENGTH = 30
 const val MAX_STATUS_MESSAGE_LENGTH = 100
-
-suspend fun Context.compressAvatar(uri: Uri): ByteArray? = withContext(Dispatchers.IO) {
-    runCatching {
-        val bitmap = ImageDecoder.decodeBitmap(ImageDecoder.createSource(contentResolver, uri)) { decoder, info, _ ->
-            val scale = AVATAR_MAX_SIDE.toFloat() / maxOf(info.size.width, info.size.height)
-            if (scale < 1f) {
-                decoder.setTargetSize((info.size.width * scale).toInt(), (info.size.height * scale).toInt())
-            }
-            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-        }
-        ByteArrayOutputStream().use { out ->
-            bitmap.compress(Bitmap.CompressFormat.JPEG, AVATAR_JPEG_QUALITY, out)
-            out.toByteArray()
-        }
-    }.getOrNull()
-}
 
 @Composable
 fun ProfileAvatar(bytes: ByteArray?, initial: String, size: Dp, modifier: Modifier = Modifier) {
@@ -110,13 +92,32 @@ fun ProfileSection(
         }
     }
 
+    var cropping by remember { mutableStateOf<Bitmap?>(null) }
+    var isCropping by remember { mutableStateOf(false) }
+
     val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            val jpeg = context.compressAvatar(uri)
-            if (jpeg == null) messages?.show(unreadableMessage)
-            else myPageViewModel.uploadAvatar(jpeg) { failure = it }
+            val bitmap = context.loadPhotoForCrop(uri)
+            if (bitmap == null) messages?.show(unreadableMessage) else cropping = bitmap
         }
+    }
+
+    cropping?.let { bitmap ->
+        AvatarCropDialog(
+            bitmap = bitmap,
+            isSaving = isCropping,
+            onCancel = { cropping = null },
+            onConfirm = { square ->
+                isCropping = true
+                scope.launch {
+                    val jpeg = bitmap.cropAvatar(square)
+                    isCropping = false
+                    cropping = null
+                    myPageViewModel.uploadAvatar(jpeg) { failure = it }
+                }
+            }
+        )
     }
 
     fun openPicker() {

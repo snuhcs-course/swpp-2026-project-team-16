@@ -817,4 +817,7 @@
     <string name="label_current_password">Current password</string>
     <string name="password_changed_message">Your password was changed.</string>
     <string name="password_set_message">Your password was set. You can now log in with your email too.</string>
+    <string name="avatar_crop_title">Adjust photo</string>
+    <string name="avatar_crop_hint">Drag and pinch to choose what shows inside the circle.</string>
+    <string name="avatar_crop_done">Use this photo</string>
 </resources>
