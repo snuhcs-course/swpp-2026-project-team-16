@@ -1305,6 +1305,22 @@ Authentication optional. Returns `username`, `display_name`, `status_message`, `
 
 When `is_blocked` is true the three lists are empty.
 
+Optional `tz` query parameter (IANA time zone, default `Asia/Seoul`) is used for the month and streak. The response also has `activity_summary`, which is null when the user turned off `show_activity_summary` or when either user has blocked the other. The owner always gets their own summary. Otherwise it contains:
+
+* `public`: the owner's `show_activity_summary` setting
+* `month_distance_m`, `month_runs`: this calendar month
+* `total_distance_m`: all time
+* `current_streak`: consecutive running days ending today or yesterday
+* `badges`: up to 3 most recently earned badges, each with `id`, `title`, `description`, `earned_at`
+
+## My Activity Summary
+
+```
+GET /api/v1/users/my_profile/activity_summary/?tz=Asia/Seoul
+```
+
+Login required. Returns the same `activity_summary` object for yourself. Toggle visibility with `PATCH /api/v1/users/my_profile/` and `{"show_activity_summary": false}`; `GET /api/v1/users/my_profile/` returns `show_activity_summary`.
+
 ## Follow / Unfollow
 
 ```

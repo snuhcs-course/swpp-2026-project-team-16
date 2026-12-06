@@ -1,5 +1,7 @@
 package com.example.runtime.testing
 
+import com.example.runtime.data.remote.ActivitySummary
+import com.example.runtime.data.remote.ActivitySummaryVisibilityRequest
 import com.example.runtime.data.remote.AnonymousBlock
 import com.example.runtime.data.remote.ApiResponse
 import com.example.runtime.data.remote.ApiService
@@ -86,6 +88,8 @@ open class FakeApiService : ApiService {
     override suspend fun updateProfile(body: ProfileUpdateRequest): ApiResponse<ProfileData> = unexpected()
     override suspend fun uploadAvatar(avatar: MultipartBody.Part): ApiResponse<ProfileData> = unexpected()
     override suspend fun deleteAvatar(): ApiResponse<ProfileData> = unexpected()
+    override suspend fun updateActivitySummaryVisibility(body: ActivitySummaryVisibilityRequest): ApiResponse<ProfileData> = unexpected()
+    override suspend fun myActivitySummary(timeZone: String): ApiResponse<ActivitySummary> = unexpected()
     override suspend fun download(url: String): ResponseBody = unexpected()
     override suspend fun generateRoute(body: GenerateRouteRequest): ApiResponse<GeneratedRouteData> = unexpected()
     override suspend fun getElevations(body: ElevationLookupRequest): ApiResponse<ElevationData> = unexpected()
@@ -120,7 +124,7 @@ open class FakeApiService : ApiService {
     override suspend fun updateRunningStyle(body: RunningStyle): ApiResponse<RunningStyle> = unexpected()
     override suspend fun sharedRoutes(sort: String, filter: String?, latitude: Double?, longitude: Double?, query: String?): ApiResponse<List<SharedRoute>> = unexpected()
     override suspend fun rateRun(runId: Int, body: RateRunRequest): ApiResponse<RunRating> = unexpected()
-    override suspend fun userProfile(username: String): ApiResponse<UserProfile> = unexpected()
+    override suspend fun userProfile(username: String, timeZone: String?): ApiResponse<UserProfile> = unexpected()
     override suspend fun follow(username: String): ApiResponse<FollowState> = unexpected()
     override suspend fun unfollow(username: String): ApiResponse<FollowState> = unexpected()
     override suspend fun block(username: String): ApiResponse<BlockState> = unexpected()

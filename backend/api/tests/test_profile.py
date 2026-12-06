@@ -31,6 +31,7 @@ class ProfileTests(APITestCase):
             "invite_count": 0,
             "unread_notification_count": 0,
             "has_password": True,
+            "show_activity_summary": True,
         })
 
     def test_update_name_and_status(self):

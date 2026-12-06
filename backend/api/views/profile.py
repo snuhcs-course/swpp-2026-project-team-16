@@ -47,6 +47,7 @@ def profile_data(user):
         "invite_count": user.group_invites.filter(group__meet_at__gt=timezone.now()).count(),
         "unread_notification_count": user.notifications.filter(read=False).count(),
         "has_password": user.has_usable_password(),
+        "show_activity_summary": profile.show_activity_summary,
     }
 
 
@@ -79,6 +80,12 @@ def update_profile(user, data):
             return NICKNAME_TAKEN
         setattr(profile, name, value.strip())
         fields.append(name)
+    if "show_activity_summary" in data:
+        value = data.get("show_activity_summary")
+        if not isinstance(value, bool):
+            return "show_activity_summary must be true or false."
+        profile.show_activity_summary = value
+        fields.append("show_activity_summary")
     if fields:
         profile.save(update_fields=fields)
     return None

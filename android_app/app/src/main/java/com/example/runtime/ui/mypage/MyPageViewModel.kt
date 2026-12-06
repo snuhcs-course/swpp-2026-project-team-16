@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.runtime.data.remote.ActivitySummary
 import com.example.runtime.data.remote.ProfileData
 import com.example.runtime.data.remote.RunHistoryItem
 import com.example.runtime.data.remote.SavedRoute
@@ -57,6 +58,15 @@ class MyPageViewModel(
         private set
 
     var hasPassword by mutableStateOf(true)
+        private set
+
+    var showActivitySummary by mutableStateOf(true)
+        private set
+
+    var activitySummary by mutableStateOf<ActivitySummary?>(null)
+        private set
+
+    var isSavingSummaryVisibility by mutableStateOf(false)
         private set
 
     fun markPasswordSet() {
@@ -116,6 +126,9 @@ class MyPageViewModel(
         followingCount = 0
         inviteCount = 0
         hasPassword = true
+        showActivitySummary = true
+        activitySummary = null
+        isSavingSummaryVisibility = false
         avatar = null
         avatarUrl = null
         profileState = ProfileEditState.Idle
@@ -141,9 +154,11 @@ class MyPageViewModel(
                     val profile = async { userRepository.profile() }
                     val saved = async { routeRepository.savedRoutes() }
                     val history = async { communityRepository.runs() }
+                    val summary = async { fetchActivitySummary() }
                     showProfile(profile.await())
                     routes = saved.await()
                     runs = history.await()
+                    summary.await()?.let { activitySummary = it.copy(public = showActivitySummary) }
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -164,6 +179,7 @@ class MyPageViewModel(
         followingCount = profile.followingCount
         inviteCount = profile.inviteCount
         hasPassword = profile.hasPassword
+        applySummaryVisibility(profile.showActivitySummary)
         if (profile.avatarUrl == avatarUrl) return
         avatarUrl = profile.avatarUrl
         val url = profile.avatarUrl
@@ -179,6 +195,39 @@ class MyPageViewModel(
                 throw e
             } catch (e: Exception) {
                 if (avatarUrl == url) avatarUrl = null
+            }
+        }
+    }
+
+    private suspend fun fetchActivitySummary(): ActivitySummary? =
+        try {
+            userRepository.activitySummary()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+
+    private fun applySummaryVisibility(visible: Boolean) {
+        showActivitySummary = visible
+        activitySummary = activitySummary?.copy(public = visible)
+    }
+
+    fun setActivitySummaryVisible(visible: Boolean, onFailed: (UiText) -> Unit) {
+        if (isSavingSummaryVisibility || visible == showActivitySummary) return
+        val previous = showActivitySummary
+        applySummaryVisibility(visible)
+        isSavingSummaryVisibility = true
+        sessionScope.launch {
+            try {
+                showProfile(userRepository.setActivitySummaryVisible(visible))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                applySummaryVisibility(previous)
+                onFailed(e.toUiText())
+            } finally {
+                isSavingSummaryVisibility = false
             }
         }
     }

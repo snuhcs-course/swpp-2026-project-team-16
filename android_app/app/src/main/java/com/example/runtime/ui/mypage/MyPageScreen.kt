@@ -34,6 +34,7 @@ import com.example.runtime.ui.common.formatPace
 import com.example.runtime.ui.common.placeholder
 import com.example.runtime.ui.common.routeTitle
 import com.example.runtime.ui.common.sharedElement
+import com.example.runtime.ui.profile.ActivitySummaryCard
 import com.example.runtime.ui.profile.FollowListType
 import com.example.runtime.ui.theme.Spacing
 import java.time.OffsetDateTime
@@ -98,6 +99,15 @@ fun MyPageScreen(
                 onOpenFollowers = { myPageViewModel.username?.let { onOpenMyFollows(it, FollowListType.FOLLOWERS) } },
                 onOpenFollowing = { myPageViewModel.username?.let { onOpenMyFollows(it, FollowListType.FOLLOWING) } }
             )
+        }
+        myPageViewModel.activitySummary?.let { summary ->
+            item(key = "activity_summary") {
+                ActivitySummaryCard(
+                    summary = summary,
+                    isOwner = true,
+                    modifier = Modifier.padding(start = Spacing.m, end = Spacing.m, top = Spacing.s)
+                )
+            }
         }
         item(key = "shortcuts") {
             Row(

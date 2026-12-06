@@ -25,6 +25,7 @@ urlpatterns = [
     path("api/v1/users/my_profile/password/", auth.change_password, name="change_password"),
     path("api/v1/users/my_profile/running_style/", coach.running_style, name="running_style"),
     path("api/v1/users/my_profile/notification_settings/", notifications.notification_settings, name="notification_settings"),
+    path("api/v1/users/my_profile/activity_summary/", challenges.my_activity_summary, name="my_activity_summary"),
     path("api/v1/users/my_profile/blocks/", social.my_blocks, name="my_blocks"),
     path("api/v1/users/my_profile/anonymous_blocks/", social.my_anonymous_blocks, name="my_anonymous_blocks"),
     path("api/v1/users/my_profile/anonymous_blocks/<int:block_id>/", social.anonymous_block_detail, name="anonymous_block_detail"),

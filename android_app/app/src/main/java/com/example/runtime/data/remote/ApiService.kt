@@ -50,6 +50,12 @@ interface ApiService {
     @PATCH("api/v1/users/my_profile/")
     suspend fun updateProfile(@Body body: ProfileUpdateRequest): ApiResponse<ProfileData>
 
+    @PATCH("api/v1/users/my_profile/")
+    suspend fun updateActivitySummaryVisibility(@Body body: ActivitySummaryVisibilityRequest): ApiResponse<ProfileData>
+
+    @GET("api/v1/users/my_profile/activity_summary/")
+    suspend fun myActivitySummary(@Query("tz") timeZone: String): ApiResponse<ActivitySummary>
+
     @Multipart
     @PUT("api/v1/users/my_profile/avatar/")
     suspend fun uploadAvatar(@Part avatar: MultipartBody.Part): ApiResponse<ProfileData>
@@ -174,7 +180,7 @@ interface ApiService {
     suspend fun rateRun(@Path("runId") runId: Int, @Body body: RateRunRequest): ApiResponse<RunRating>
 
     @GET("api/v1/users/{username}/profile/")
-    suspend fun userProfile(@Path("username") username: String): ApiResponse<UserProfile>
+    suspend fun userProfile(@Path("username") username: String, @Query("tz") timeZone: String?): ApiResponse<UserProfile>
 
     @POST("api/v1/users/{username}/follow/")
     suspend fun follow(@Path("username") username: String): ApiResponse<FollowState>

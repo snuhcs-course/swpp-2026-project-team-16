@@ -10,6 +10,7 @@ HALF_MARATHON_M = 21097
 EARLY_HOUR = 7
 NIGHT_HOUR = 21
 MAX_GOAL_M = 1_000_000
+SUMMARY_BADGE_LIMIT = 3
 
 
 def zone_for(name):
@@ -129,6 +130,8 @@ BADGES = [
     ("sharer", "shared", 1),
     ("goal_crusher", "weekly_goal", 1),
 ]
+
+BADGE_ORDER = {badge_id: index for index, (badge_id, _, _) in enumerate(BADGES)}
 
 BADGE_TEXT = {
     "ko": {
@@ -258,6 +261,13 @@ def badges(points, shared_dates, weekly_goal_m, language):
     return result
 
 
+def shared_route_dates(user, zone):
+    return sorted(
+        shared.shared_at.astimezone(zone).date()
+        for shared in SharedRoute.objects.filter(shared_by=user)
+    )
+
+
 def challenge_summary(user, profile, zone_name, language, now):
     zone = zone_for(zone_name)
     points = run_points(user, zone)
@@ -267,10 +277,6 @@ def challenge_summary(user, profile, zone_name, language, now):
     week_m = sum(p.distance_m for p in points if p.day >= this_week)
     month_m = sum(p.distance_m for p in points if p.day >= this_month)
     current_streak, best_streak = streaks([p.day for p in points], today)
-    shared_dates = sorted(
-        shared.shared_at.astimezone(zone).date()
-        for shared in SharedRoute.objects.filter(shared_by=user)
-    )
     return {
         "goals": {
             "weekly_goal_m": profile.weekly_goal_m,
@@ -283,7 +289,34 @@ def challenge_summary(user, profile, zone_name, language, now):
         "streak": {"current": current_streak, "best": best_streak},
         "totals": {"runs": len(points), "distance_m": sum(p.distance_m for p in points)},
         "personal_bests": personal_bests(points),
-        "badges": badges(points, shared_dates, profile.weekly_goal_m, language),
+        "badges": badges(points, shared_route_dates(user, zone), profile.weekly_goal_m, language),
+    }
+
+
+def representative_badges(badge_list, limit=SUMMARY_BADGE_LIMIT):
+    earned = [badge for badge in badge_list if badge["earned"]]
+    earned.sort(key=lambda badge: (badge["earned_at"], BADGE_ORDER[badge["id"]]), reverse=True)
+    return [
+        {key: badge[key] for key in ("id", "title", "description", "earned_at")}
+        for badge in earned[:limit]
+    ]
+
+
+def activity_summary(user, profile, zone_name, language, now):
+    zone = zone_for(zone_name)
+    points = run_points(user, zone)
+    today = now.astimezone(zone).date()
+    this_month = today.replace(day=1)
+    month_points = [p for p in points if p.day >= this_month]
+    current_streak, _ = streaks([p.day for p in points], today)
+    earned = badges(points, shared_route_dates(user, zone), profile.weekly_goal_m, language)
+    return {
+        "public": profile.show_activity_summary,
+        "month_distance_m": sum(p.distance_m for p in month_points),
+        "month_runs": len(month_points),
+        "total_distance_m": sum(p.distance_m for p in points),
+        "current_streak": current_streak,
+        "badges": representative_badges(earned),
     }
 
 

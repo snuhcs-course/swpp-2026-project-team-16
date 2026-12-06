@@ -80,6 +80,7 @@ data class ProfileData(
     @SerialName("invite_count") val inviteCount: Int = 0,
     @SerialName("unread_notification_count") val unreadNotificationCount: Int = 0,
     @SerialName("has_password") val hasPassword: Boolean = true,
+    @SerialName("show_activity_summary") val showActivitySummary: Boolean = true,
 )
 
 @Serializable
@@ -134,6 +135,30 @@ data class UserProfile(
     @SerialName("shared_routes") val sharedRoutes: List<SharedRoute> = emptyList(),
     val groups: List<RunningGroup> = emptyList(),
     val posts: List<BoardPost> = emptyList(),
+    @SerialName("activity_summary") val activitySummary: ActivitySummary? = null,
+)
+
+@Serializable
+data class SummaryBadge(
+    val id: String,
+    val title: String,
+    val description: String = "",
+    @SerialName("earned_at") val earnedAt: String? = null,
+)
+
+@Serializable
+data class ActivitySummary(
+    val public: Boolean = true,
+    @SerialName("month_distance_m") val monthDistanceMeters: Int = 0,
+    @SerialName("month_runs") val monthRuns: Int = 0,
+    @SerialName("total_distance_m") val totalDistanceMeters: Int = 0,
+    @SerialName("current_streak") val currentStreak: Int = 0,
+    val badges: List<SummaryBadge> = emptyList(),
+)
+
+@Serializable
+data class ActivitySummaryVisibilityRequest(
+    @SerialName("show_activity_summary") val showActivitySummary: Boolean,
 )
 
 @Serializable

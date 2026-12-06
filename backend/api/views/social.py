@@ -8,6 +8,7 @@ from rest_framework.response import Response
 
 from api.models import AnonymousBlock, Block, Follow, GroupInvite
 from api.services.blocks import blocked_between, has_blocked
+from api.services.challenges import activity_summary
 from api.services.language import request_language
 from api.services.notifications import notify
 from api.views.board import _post_data, _visible_posts
@@ -91,19 +92,33 @@ def user_profile(request, username):
     posts = _visible_posts().filter(author=target, anonymous=False).order_by("-created_at", "-id")[:PROFILE_ITEM_LIMIT]
     if is_blocked:
         shared_routes, groups, posts = [], [], []
+    is_me = viewer.is_authenticated and viewer.id == target.id
     data = {
         "username": target.username,
         "display_name": profile.display_name,
         "status_message": profile.status_message,
         "avatar_url": avatar_url(target),
-        "is_me": viewer.is_authenticated and viewer.id == target.id,
+        "is_me": is_me,
         **_follow_state(target, viewer),
         "is_blocked": is_blocked,
         "shared_routes": [_shared_route_data(route, viewer, language=language) for route in shared_routes],
         "groups": [_group_data(group, viewer, now, language=language) for group in groups],
         "posts": [_post_data(post, viewer) for post in posts],
+        "activity_summary": None,
     }
+    if _summary_visible(target, viewer, profile, is_me):
+        data["activity_summary"] = activity_summary(
+            target, profile, request.query_params.get("tz"), language, now,
+        )
     return Response({"status": "success", "data": data}, status=status.HTTP_200_OK)
+
+
+def _summary_visible(target, viewer, profile, is_me):
+    if is_me:
+        return True
+    if not profile.show_activity_summary:
+        return False
+    return not (viewer.is_authenticated and blocked_between(viewer, target))
 
 
 @api_view(["POST", "DELETE"])
