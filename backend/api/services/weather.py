@@ -13,6 +13,7 @@ TIMEOUT_SECONDS = 6
 CACHE_SECONDS = 600
 CACHE_GRID_DEGREES = 0.05
 FORECAST_HOURS = 6
+HOURLY_TIMEZONE = "Asia/Seoul"
 
 PM10_LIMITS = (30, 80, 150)
 PM25_LIMITS = (15, 35, 75)
@@ -182,6 +183,32 @@ def fetch_raw(latitude, longitude, opener=urllib.request.urlopen):
     raw = {"forecast": forecast, "air": air}
     cache.set(key, raw, CACHE_SECONDS)
     return raw
+
+
+def fetch_hourly(latitude, longitude, start, end, opener=urllib.request.urlopen):
+    params = {
+        "latitude": latitude,
+        "longitude": longitude,
+        "hourly": "precipitation_probability,weather_code",
+        "timezone": HOURLY_TIMEZONE,
+        "start_hour": start.strftime("%Y-%m-%dT%H:%M"),
+        "end_hour": end.strftime("%Y-%m-%dT%H:%M"),
+    }
+    forecast = _fetch_json(FORECAST_URL, params, opener)
+    hourly = forecast.get("hourly") if isinstance(forecast, dict) else None
+    times = (hourly or {}).get("time") or []
+    if not times:
+        raise WeatherError("forecast has no hourly data")
+    probabilities = hourly.get("precipitation_probability") or []
+    codes = hourly.get("weather_code") or []
+    return [
+        {
+            "time": time,
+            "precipitation_probability": probabilities[index] if index < len(probabilities) else None,
+            "weather_code": codes[index] if index < len(codes) else None,
+        }
+        for index, time in enumerate(times)
+    ]
 
 
 def build_briefing(raw, language):

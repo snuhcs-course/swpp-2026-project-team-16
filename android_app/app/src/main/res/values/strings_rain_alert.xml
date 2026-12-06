@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_kind_group_weather">Rain alerts for meetups</string>
+    <string name="notification_kind_group_weather_desc">When rain or snow is forecast for a meetup you joined</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_kind_group_weather">모임 비 예보</string>
+    <string name="notification_kind_group_weather_desc">참여한 모임 시간에 비나 눈 소식이 있을 때 알려 드려요</string>
+</resources>

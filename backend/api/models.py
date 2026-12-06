@@ -292,6 +292,7 @@ class RunningGroup(models.Model):
     is_private = models.BooleanField(default=False)
     password = models.CharField(max_length=128, blank=True, default="")
     reminder_sent_at = models.DateTimeField(null=True, blank=True)
+    rain_alert_sent_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
