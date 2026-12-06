@@ -303,6 +303,11 @@ private fun ProfileHeader(
             Spacer(Modifier.height(Spacing.s))
             Text(profile.statusMessage, style = MaterialTheme.typography.bodyMedium)
         }
+        val summary = profile.activitySummary
+        if (summary != null && !profile.isBlocked) {
+            Spacer(Modifier.height(Spacing.m))
+            ActivitySummaryCard(summary = summary, isOwner = profile.isMe)
+        }
         if (profile.isBlocked) {
             Spacer(Modifier.height(Spacing.m))
             Card(

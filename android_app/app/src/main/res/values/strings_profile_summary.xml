@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_summary_title">Running activity</string>
+    <string name="profile_summary_private">Private</string>
+    <string name="profile_summary_private_hint">Only you can see this. You can share it from Settings.</string>
+    <string name="profile_summary_month_distance">This month</string>
+    <string name="profile_summary_month_runs">Runs this month</string>
+    <string name="profile_summary_total_distance">All time</string>
+    <string name="profile_summary_streak">Streak</string>
+    <string name="profile_summary_badges">Recent badges</string>
+    <string name="profile_summary_no_badges">No badges yet. They\'ll show up here once earned.</string>
+    <plurals name="profile_summary_runs">
+        <item quantity="one">%1$d run</item>
+        <item quantity="other">%1$d runs</item>
+    </plurals>
+    <plurals name="profile_summary_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_show_activity_summary">Show activity summary on my profile</string>
+    <string name="settings_show_activity_summary_hint">Others can see your distance and runs this month, all-time distance, streak and recent badges.</string>
+</resources>

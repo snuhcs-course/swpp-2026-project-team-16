@@ -1,10 +1,12 @@
 package com.example.runtime.ui.profile
 
+import com.example.runtime.data.remote.ActivitySummary
 import com.example.runtime.data.remote.ApiResponse
 import com.example.runtime.data.remote.BlockState
 import com.example.runtime.data.remote.BoardPost
 import com.example.runtime.data.remote.FollowState
 import com.example.runtime.data.remote.FollowUser
+import com.example.runtime.data.remote.SummaryBadge
 import com.example.runtime.data.remote.UserProfile
 import com.example.runtime.data.repository.SocialRepository
 import com.example.runtime.testing.FakeApiService
@@ -16,6 +18,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.IOException
+import java.time.ZoneId
 
 class UserProfileViewModelTest {
 
@@ -114,6 +117,37 @@ class UserProfileViewModelTest {
     }
 
     @Test
+    fun load_showsTheActivitySummaryInThePhoneTimeZone() {
+        viewModel.load("star")
+
+        val summary = viewModel.profile?.activitySummary
+        assertEquals(12500, summary?.monthDistanceMeters)
+        assertEquals(4, summary?.monthRuns)
+        assertEquals(listOf("total_10k"), summary?.badges?.map { it.id })
+        assertEquals(listOf(ZoneId.systemDefault().id), api.timeZones)
+    }
+
+    @Test
+    fun load_hiddenSummaryStaysNull() {
+        api.summaryHidden = true
+
+        viewModel.load("star")
+
+        assertNull(viewModel.profile?.activitySummary)
+    }
+
+    @Test
+    fun toggleBlock_hidesTheSummaryUntilUnblocked() {
+        viewModel.load("star")
+
+        viewModel.toggleBlock()
+        assertNull(viewModel.profile?.activitySummary)
+
+        viewModel.toggleBlock()
+        assertNotNull(viewModel.profile?.activitySummary)
+    }
+
+    @Test
     fun openList_loadsFollowersAndFollowing() {
         viewModel.load("star")
 
@@ -131,13 +165,16 @@ class UserProfileViewModelTest {
         var failFollow = false
         var failBlock = false
         var followingStar = false
+        var summaryHidden = false
         val calls = mutableListOf<String>()
+        val timeZones = mutableListOf<String?>()
         private var followers = 3
         private var following = false
         private var blocked = false
 
-        override suspend fun userProfile(username: String): ApiResponse<UserProfile> =
-            ApiResponse(
+        override suspend fun userProfile(username: String, timeZone: String?): ApiResponse<UserProfile> {
+            timeZones += timeZone
+            return ApiResponse(
                 status = "success",
                 data = UserProfile(
                     username = username,
@@ -146,8 +183,16 @@ class UserProfileViewModelTest {
                     isFollowing = following || followingStar,
                     isBlocked = blocked,
                     posts = if (blocked) emptyList() else listOf(BoardPost(id = 1, title = "Hi", body = "b", createdAt = "2026-11-01T00:00:00Z")),
+                    activitySummary = if (blocked || summaryHidden) null else ActivitySummary(
+                        monthDistanceMeters = 12500,
+                        monthRuns = 4,
+                        totalDistanceMeters = 40000,
+                        currentStreak = 2,
+                        badges = listOf(SummaryBadge("total_10k", "10 km total", earnedAt = "2026-11-10")),
+                    ),
                 ),
             )
+        }
 
         override suspend fun block(username: String): ApiResponse<BlockState> {
             if (failBlock) throw IOException("offline")

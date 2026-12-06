@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_summary_title">러닝 활동</string>
+    <string name="profile_summary_private">비공개</string>
+    <string name="profile_summary_private_hint">지금은 나만 볼 수 있어요. 설정에서 공개할 수 있어요.</string>
+    <string name="profile_summary_month_distance">이번 달</string>
+    <string name="profile_summary_month_runs">이번 달 러닝</string>
+    <string name="profile_summary_total_distance">누적 거리</string>
+    <string name="profile_summary_streak">연속 러닝</string>
+    <string name="profile_summary_badges">최근 받은 배지</string>
+    <string name="profile_summary_no_badges">아직 받은 배지가 없어요. 배지를 받으면 여기에 보여요.</string>
+    <plurals name="profile_summary_runs">
+        <item quantity="other">%1$d회</item>
+    </plurals>
+    <plurals name="profile_summary_days">
+        <item quantity="other">%1$d일</item>
+    </plurals>
+    <string name="settings_privacy">공개 설정</string>
+    <string name="settings_show_activity_summary">프로필에 활동 요약 공개</string>
+    <string name="settings_show_activity_summary_hint">다른 사람이 내 프로필에서 이번 달 거리와 러닝 횟수, 누적 거리, 연속 기록, 최근 배지를 볼 수 있어요.</string>
+</resources>

@@ -8,10 +8,12 @@ import com.example.runtime.data.remote.BlockedUser
 import com.example.runtime.data.remote.FollowState
 import com.example.runtime.data.remote.FollowUser
 import com.example.runtime.data.remote.UserProfile
+import java.time.ZoneId
 
 class SocialRepository(private val api: ApiService = ApiClient.api) {
 
-    suspend fun profile(username: String): UserProfile = api.userProfile(username).requireData()
+    suspend fun profile(username: String, timeZone: String = ZoneId.systemDefault().id): UserProfile =
+        api.userProfile(username, timeZone).requireData()
 
     suspend fun follow(username: String): FollowState = api.follow(username).requireData()
 

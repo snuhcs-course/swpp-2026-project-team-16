@@ -1,6 +1,8 @@
 package com.example.runtime.ui.mypage
 
 import com.example.runtime.R
+import com.example.runtime.data.remote.ActivitySummary
+import com.example.runtime.data.remote.ActivitySummaryVisibilityRequest
 import com.example.runtime.data.remote.ApiResponse
 import com.example.runtime.data.remote.ProfileData
 import com.example.runtime.data.remote.ProfileUpdateRequest
@@ -18,6 +20,7 @@ import okhttp3.MultipartBody
 import okhttp3.ResponseBody
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -162,6 +165,67 @@ class MyPageViewModelTest {
     }
 
     @Test
+    fun refresh_loadsMyActivitySummary() {
+        viewModel.refresh()
+
+        assertEquals(8000, viewModel.activitySummary?.monthDistanceMeters)
+        assertEquals(3, viewModel.activitySummary?.currentStreak)
+        assertTrue(viewModel.showActivitySummary)
+        assertEquals(true, viewModel.activitySummary?.public)
+    }
+
+    @Test
+    fun refresh_failingSummaryKeepsTheRestOfThePage() {
+        api.failSummary = true
+
+        viewModel.refresh()
+
+        assertNull(viewModel.error)
+        assertNull(viewModel.activitySummary)
+        assertEquals("runner", viewModel.username)
+    }
+
+    @Test
+    fun setActivitySummaryVisible_savesAndMarksMySummaryPrivate() {
+        viewModel.refresh()
+        var failed = false
+
+        viewModel.setActivitySummaryVisible(false) { failed = true }
+
+        assertFalse(failed)
+        assertEquals(listOf(ActivitySummaryVisibilityRequest(false)), api.visibilityUpdates)
+        assertFalse(viewModel.showActivitySummary)
+        assertEquals(false, viewModel.activitySummary?.public)
+        assertFalse(viewModel.isSavingSummaryVisibility)
+
+        viewModel.setActivitySummaryVisible(false) {}
+        assertEquals(1, api.visibilityUpdates.size)
+    }
+
+    @Test
+    fun setActivitySummaryVisible_failureRestoresTheSetting() {
+        viewModel.refresh()
+        api.failVisibility = true
+        var failure: UiText? = null
+
+        viewModel.setActivitySummaryVisible(false) { failure = it }
+
+        assertEquals(UiText.Resource(R.string.error_network), failure)
+        assertTrue(viewModel.showActivitySummary)
+        assertEquals(true, viewModel.activitySummary?.public)
+    }
+
+    @Test
+    fun refresh_readsAPrivateSettingFromTheProfile() {
+        api.profile = api.profile.copy(showActivitySummary = false)
+
+        viewModel.refresh()
+
+        assertFalse(viewModel.showActivitySummary)
+        assertEquals(false, viewModel.activitySummary?.public)
+    }
+
+    @Test
     fun reset_clearsTheUserData() {
         viewModel.refresh()
         viewModel.loadDetail(1)
@@ -172,6 +236,8 @@ class MyPageViewModelTest {
         assertNull(viewModel.email)
         assertTrue(viewModel.routes.isEmpty())
         assertNull(viewModel.detail)
+        assertNull(viewModel.activitySummary)
+        assertTrue(viewModel.showActivitySummary)
     }
 
     private class MyPageApi : FakeApiService() {
@@ -187,6 +253,25 @@ class MyPageViewModelTest {
         var uploads = 0
 
         override suspend fun myProfile() = ApiResponse(status = "success", data = profile)
+
+        var failSummary = false
+        var failVisibility = false
+        val visibilityUpdates = mutableListOf<ActivitySummaryVisibilityRequest>()
+
+        override suspend fun myActivitySummary(timeZone: String): ApiResponse<ActivitySummary> {
+            if (failSummary) throw IOException("offline")
+            return ApiResponse(
+                status = "success",
+                data = ActivitySummary(public = profile.showActivitySummary, monthDistanceMeters = 8000, monthRuns = 2, totalDistanceMeters = 30000, currentStreak = 3),
+            )
+        }
+
+        override suspend fun updateActivitySummaryVisibility(body: ActivitySummaryVisibilityRequest): ApiResponse<ProfileData> {
+            if (failVisibility) throw IOException("offline")
+            visibilityUpdates += body
+            profile = profile.copy(showActivitySummary = body.showActivitySummary)
+            return ApiResponse(status = "success", data = profile)
+        }
 
         override suspend fun updateProfile(body: ProfileUpdateRequest): ApiResponse<ProfileData> {
             profileUpdates += body

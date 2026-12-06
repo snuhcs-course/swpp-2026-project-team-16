@@ -383,6 +383,7 @@ class Profile(models.Model):
     notification_settings = models.JSONField(default=dict, blank=True)
     weekly_goal_m = models.PositiveIntegerField(default=0)
     monthly_goal_m = models.PositiveIntegerField(default=0)
+    show_activity_summary = models.BooleanField(default=True)
 
 
 class Follow(models.Model):

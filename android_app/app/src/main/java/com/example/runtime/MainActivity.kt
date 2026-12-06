@@ -993,6 +993,9 @@ fun RunTimeApp() {
                                         viewModel = notificationsViewModel,
                                         hasPassword = myPageViewModel.hasPassword,
                                         onPasswordChanged = myPageViewModel::markPasswordSet,
+                                        showActivitySummary = myPageViewModel.showActivitySummary.takeIf { myPageViewModel.username != null },
+                                        onShowActivitySummaryChange = myPageViewModel::setActivitySummaryVisible,
+                                        onLoadProfile = { if (myPageViewModel.username == null) myPageViewModel.refresh() },
                                         onBack = { currentScreen = settingsReturnScreen },
                                         onLogout = {
                                             appScope.launch {

@@ -129,7 +129,7 @@ class UserProfileViewModel(
             throw e
         } catch (e: Exception) {
             profile = profile?.takeIf { it.username == username && it.isBlocked }
-                ?.copy(sharedRoutes = emptyList(), groups = emptyList(), posts = emptyList()) ?: profile
+                ?.copy(sharedRoutes = emptyList(), groups = emptyList(), posts = emptyList(), activitySummary = null) ?: profile
         }
     }
 

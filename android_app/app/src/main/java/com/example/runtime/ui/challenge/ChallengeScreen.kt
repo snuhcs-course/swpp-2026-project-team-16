@@ -422,7 +422,7 @@ private fun QuestRow(badge: Badge) {
 }
 
 @Composable
-private fun BadgeMedal(earned: Boolean, size: Int) {
+internal fun BadgeMedal(earned: Boolean, size: Int) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier

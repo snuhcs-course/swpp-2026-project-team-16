@@ -56,6 +56,7 @@ import com.example.runtime.data.telemetry.Telemetry
 import com.example.runtime.ui.auth.PasswordField
 import com.example.runtime.ui.common.AppLanguage
 import com.example.runtime.ui.common.LocalAppMessages
+import com.example.runtime.ui.common.UiText
 import com.example.runtime.ui.common.asString
 import com.example.runtime.ui.common.currentAppLanguage
 import com.example.runtime.ui.common.setAppLanguage
@@ -74,6 +75,9 @@ fun SettingsScreen(
     onOpenBlockedUsers: () -> Unit = {},
     onOpenAnonymousBlocks: () -> Unit = {},
     onPasswordChanged: () -> Unit = {},
+    showActivitySummary: Boolean? = null,
+    onShowActivitySummaryChange: (visible: Boolean, onFailed: (UiText) -> Unit) -> Unit = { _, _ -> },
+    onLoadProfile: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -84,8 +88,19 @@ fun SettingsScreen(
     var showPasswordDialog by remember { mutableStateOf(false) }
     val passwordChangedMessage = stringResource(if (hasPassword) R.string.password_changed_message else R.string.password_set_message)
     val messages = LocalAppMessages.current
+    var privacyFailure by remember { mutableStateOf<UiText?>(null) }
+    val privacyFailureText = privacyFailure?.asString()
+    LaunchedEffect(privacyFailureText) {
+        privacyFailureText?.let {
+            messages?.show(it)
+            privacyFailure = null
+        }
+    }
 
-    LaunchedEffect(Unit) { viewModel.loadSettings() }
+    LaunchedEffect(Unit) {
+        viewModel.loadSettings()
+        onLoadProfile()
+    }
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) phoneAllowed = Push.canPost(context)
@@ -179,6 +194,16 @@ fun SettingsScreen(
                     }
                 }
             }
+
+            Spacer(Modifier.height(Spacing.l))
+            Text(stringResource(R.string.settings_privacy), style = MaterialTheme.typography.titleLarge)
+            ToggleRow(
+                title = stringResource(R.string.settings_show_activity_summary),
+                description = stringResource(R.string.settings_show_activity_summary_hint),
+                checked = showActivitySummary ?: true,
+                enabled = showActivitySummary != null,
+                onChange = { visible -> onShowActivitySummaryChange(visible) { privacyFailure = it } },
+            )
 
             Spacer(Modifier.height(Spacing.l))
             Text(stringResource(R.string.settings_telemetry), style = MaterialTheme.typography.titleLarge)
@@ -343,7 +368,13 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun ToggleRow(title: String, description: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun ToggleRow(
+    title: String,
+    description: String?,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    enabled: Boolean = true,
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.s),
@@ -354,7 +385,7 @@ private fun ToggleRow(title: String, description: String?, checked: Boolean, onC
                 Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
     }
 }
 
