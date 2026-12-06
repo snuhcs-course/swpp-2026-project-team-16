@@ -12,8 +12,6 @@ import com.example.runtime.ui.common.UiText
 import com.example.runtime.ui.common.toUiText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 class BlockedUsersViewModel(
@@ -24,27 +22,31 @@ class BlockedUsersViewModel(
         private set
     var error by mutableStateOf<UiText?>(null)
         private set
-    var unblocking by mutableStateOf<Set<String>>(emptySet())
+    var unblocked by mutableStateOf<Set<String>>(emptySet())
         private set
-    var anonymousBlocks by mutableStateOf<List<AnonymousBlock>>(emptyList())
+    var working by mutableStateOf<Set<String>>(emptySet())
+        private set
+
+    var anonymousBlocks by mutableStateOf<List<AnonymousBlock>?>(null)
+        private set
+    var anonymousError by mutableStateOf<UiText?>(null)
         private set
     var unblockingAnonymous by mutableStateOf<Set<Int>>(emptySet())
         private set
 
     private var loadJob: Job? = null
+    private var anonymousJob: Job? = null
+
+    val blockedCount: Int
+        get() = users.orEmpty().count { it.username !in unblocked }
 
     fun load() {
         error = null
+        unblocked = emptySet()
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             try {
-                val (named, anonymous) = coroutineScope {
-                    val named = async { repository.blockedUsers() }
-                    val anonymous = async { repository.anonymousBlocks() }
-                    named.await() to anonymous.await()
-                }
-                anonymousBlocks = anonymous
-                users = named
+                users = repository.blockedUsers()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -54,20 +56,48 @@ class BlockedUsersViewModel(
     }
 
     fun unblock(username: String, onUnblocked: (String) -> Unit = {}) {
-        if (username in unblocking) return
-        unblocking = unblocking + username
+        change(username) {
+            repository.unblock(username)
+            unblocked = unblocked + username
+            onUnblocked(username)
+        }
+    }
+
+    fun block(username: String, onBlocked: (String) -> Unit = {}) {
+        change(username) {
+            repository.block(username)
+            unblocked = unblocked - username
+            onBlocked(username)
+        }
+    }
+
+    private fun change(username: String, action: suspend () -> Unit) {
+        if (username in working) return
+        working = working + username
         error = null
         viewModelScope.launch {
             try {
-                repository.unblock(username)
-                users = users?.filterNot { it.username == username }
-                onUnblocked(username)
+                action()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 error = e.toUiText()
             } finally {
-                unblocking = unblocking - username
+                working = working - username
+            }
+        }
+    }
+
+    fun loadAnonymous() {
+        anonymousError = null
+        anonymousJob?.cancel()
+        anonymousJob = viewModelScope.launch {
+            try {
+                anonymousBlocks = repository.anonymousBlocks()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                anonymousError = e.toUiText()
             }
         }
     }
@@ -75,7 +105,7 @@ class BlockedUsersViewModel(
     fun unblockAnonymous(blockId: Int, onUnblocked: () -> Unit = {}) {
         if (blockId in unblockingAnonymous) return
         unblockingAnonymous = unblockingAnonymous + blockId
-        error = null
+        anonymousError = null
         viewModelScope.launch {
             try {
                 anonymousBlocks = repository.unblockAnonymous(blockId)
@@ -83,7 +113,7 @@ class BlockedUsersViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error = e.toUiText()
+                anonymousError = e.toUiText()
             } finally {
                 unblockingAnonymous = unblockingAnonymous - blockId
             }
@@ -92,10 +122,13 @@ class BlockedUsersViewModel(
 
     fun reset() {
         loadJob?.cancel()
+        anonymousJob?.cancel()
         users = null
         error = null
-        unblocking = emptySet()
-        anonymousBlocks = emptyList()
+        unblocked = emptySet()
+        working = emptySet()
+        anonymousBlocks = null
+        anonymousError = null
         unblockingAnonymous = emptySet()
     }
 }

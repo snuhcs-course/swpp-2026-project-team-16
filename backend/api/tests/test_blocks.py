@@ -283,3 +283,49 @@ class AnonymousBlockTests(SocialTestBase):
 
         self.client.post(f"/api/v1/board/posts/{post.id}/comments/", {"body": "hi", "anonymous": False}, format="json")
         self.assertEqual(Notification.objects.filter(recipient=self.me).count(), 1)
+
+
+class BlockedGroupTests(SocialTestBase):
+    def setUp(self):
+        super().setUp()
+        Block.objects.create(blocker=self.me, blocked=self.star)
+        self.star_group = self.group(self.star, "Star crew")
+        self.other_group = self.group(self.other, "Other crew")
+
+    def titles(self, **params):
+        return [g["title"] for g in self.client.get("/api/v1/groups/", params).data["data"]]
+
+    def test_groups_hosted_by_blocked_users_are_hidden_from_browsing(self):
+        self.log_in(self.me)
+
+        self.assertEqual(self.titles(), ["Other crew"])
+        self.assertEqual(self.titles(q="crew"), ["Other crew"])
+
+    def test_the_blocked_user_still_sees_everything(self):
+        self.log_in(self.star)
+
+        self.assertEqual(sorted(self.titles()), ["Other crew", "Star crew"])
+
+    def test_groups_you_already_joined_stay_in_my_groups(self):
+        GroupMember.objects.create(group=self.star_group, user=self.me)
+        self.log_in(self.me)
+
+        self.assertIn("Star crew", self.titles(filter="mine"))
+
+    def test_neither_side_can_join_the_others_group(self):
+        mine = self.group(self.me, "My crew")
+        self.log_in(self.me)
+        blocked_join = self.client.post(f"/api/v1/groups/{self.star_group.id}/membership/")
+        self.log_in(self.star)
+        reverse_join = self.client.post(f"/api/v1/groups/{mine.id}/membership/")
+
+        self.assertEqual((blocked_join.status_code, blocked_join.data["message"]), (403, "You can't join this group."))
+        self.assertEqual(reverse_join.status_code, 403)
+        self.assertFalse(GroupMember.objects.filter(group=self.star_group, user=self.me).exists())
+
+    def test_unblocking_shows_the_group_again(self):
+        self.log_in(self.me)
+        self.client.delete("/api/v1/users/star/block/")
+
+        self.assertEqual(sorted(self.titles()), ["Other crew", "Star crew"])
+        self.assertEqual(self.client.post(f"/api/v1/groups/{self.other_group.id}/membership/").status_code, 201)

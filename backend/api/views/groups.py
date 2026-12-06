@@ -240,6 +240,10 @@ def groups_list(request):
             groups = groups.filter(host__followers__follower=request.user, meet_at__gt=now).order_by("meet_at", "id")
         else:
             groups = groups.filter(meet_at__gt=now).order_by("meet_at", "id")
+        if group_filter != "mine":
+            blocked = blocked_ids(request.user)
+            if blocked:
+                groups = groups.exclude(host_id__in=blocked)
         query = (request.query_params.get("q") or "").strip()[:MAX_QUERY_LENGTH]
         if query:
             groups = groups.filter(
@@ -336,6 +340,8 @@ def group_membership(request, group_id):
         if request.method == "POST":
             if membership:
                 return _error("You already joined this group.", status.HTTP_400_BAD_REQUEST)
+            if blocked_between(request.user, group.host):
+                return _error("You can't join this group.", status.HTTP_403_FORBIDDEN)
             group_status = _status(group, now)
             if group_status == "closed":
                 return _error("This group is no longer taking members.", status.HTTP_400_BAD_REQUEST)
