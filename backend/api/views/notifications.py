@@ -43,7 +43,7 @@ def notifications_list(request):
     language = request_language(request)
     notifications = (
         Notification.objects.filter(recipient=request.user)
-        .select_related("actor", "group", "post", "shared_route")[:PAGE_SIZE]
+        .select_related("actor", "group", "post", "shared_route", "weekly_report")[:PAGE_SIZE]
     )
     unread = Notification.objects.filter(recipient=request.user, read=False).count()
     return Response(

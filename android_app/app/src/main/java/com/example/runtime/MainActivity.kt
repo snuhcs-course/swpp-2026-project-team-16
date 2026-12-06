@@ -453,6 +453,10 @@ fun RunTimeApp() {
                 sharedDetailReturnScreen = from
                 currentScreen = "community_detail"
             }
+            "weekly_report" -> {
+                calendarViewModel.showLastWeek()
+                currentScreen = "calendar"
+            }
         }
     }
 

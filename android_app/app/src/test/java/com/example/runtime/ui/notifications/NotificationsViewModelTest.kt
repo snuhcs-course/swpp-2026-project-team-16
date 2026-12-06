@@ -57,14 +57,24 @@ class NotificationsViewModelTest {
     }
 
     @Test
-    fun kinds_matchTheServerKindsIncludingClubMeetups() {
+    fun kinds_matchTheServerKindsIncludingClubMeetupsAndWeeklyReports() {
         assertEquals(
             listOf(
                 "follow", "group_invite", "group_join", "group_message", "group_cancelled",
-                "group_reminder", "post_like", "post_comment", "route_review", "run_kudos", "club_meetup",
+                "group_reminder", "post_like", "post_comment", "route_review", "run_kudos", "club_meetup", "weekly_report",
             ),
             NotificationKind.entries.map { it.apiValue },
         )
+    }
+
+    @Test
+    fun toggle_canTurnOffTheWeeklyReport() {
+        viewModel.loadSettings()
+
+        viewModel.toggle(NotificationKind.WEEKLY_REPORT, false)
+
+        assertEquals(mapOf("weekly_report" to false), api.updates.single())
+        assertEquals(false, viewModel.settings?.get("weekly_report"))
     }
 
     @Test

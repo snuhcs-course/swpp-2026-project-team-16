@@ -46,6 +46,8 @@ services:
         value: /etc/secrets/firebase.json
       - key: GROUP_REMINDERS
         value: "1"
+      - key: WEEKLY_REPORTS
+        value: "1"
       - key: STAFF_USERNAME
         value: admin
       - key: STAFF_EMAIL

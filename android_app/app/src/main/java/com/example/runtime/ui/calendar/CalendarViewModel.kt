@@ -16,9 +16,11 @@ import com.example.runtime.ui.common.toUiText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
+import java.time.temporal.TemporalAdjusters
 
 sealed interface WeatherState {
     data object Loading : WeatherState
@@ -114,6 +116,10 @@ class CalendarViewModel(
         if (YearMonth.from(date) != month) month = YearMonth.from(date)
     }
 
+    fun showLastWeek(today: LocalDate = LocalDate.now(zone)) {
+        select(lastWeekStart(today))
+    }
+
     fun dayDistance(date: LocalDate): Int = runsByDay[date].orEmpty().sumOf { it.distanceMeters }
 
     val monthDistance: Int
@@ -128,6 +134,9 @@ class CalendarViewModel(
         error = null
     }
 }
+
+fun lastWeekStart(today: LocalDate): LocalDate =
+    today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).minusWeeks(1)
 
 const val DEFAULT_LATITUDE = 37.5665
 const val DEFAULT_LONGITUDE = 126.9780

@@ -488,6 +488,20 @@ class GroupInvite(models.Model):
 
 
 
+class WeeklyReport(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="weekly_reports")
+    week_start = models.DateField()
+    runs = models.PositiveIntegerField(default=0)
+    distance_m = models.PositiveIntegerField(default=0)
+    previous_runs = models.PositiveIntegerField(default=0)
+    previous_distance_m = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "week_start"], name="unique_weekly_report")]
+        ordering = ["-week_start", "-id"]
+
+
 class Notification(models.Model):
     recipient = models.ForeignKey(User, on_delete=models.CASCADE, related_name="notifications")
     actor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
@@ -495,6 +509,7 @@ class Notification(models.Model):
     post = models.ForeignKey(Post, on_delete=models.CASCADE, null=True, blank=True, related_name="+")
     group = models.ForeignKey(RunningGroup, on_delete=models.CASCADE, null=True, blank=True, related_name="+")
     shared_route = models.ForeignKey(SharedRoute, on_delete=models.CASCADE, null=True, blank=True, related_name="+")
+    weekly_report = models.ForeignKey(WeeklyReport, on_delete=models.CASCADE, null=True, blank=True, related_name="+")
     text = models.CharField(max_length=200, blank=True, default="")
     read = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)

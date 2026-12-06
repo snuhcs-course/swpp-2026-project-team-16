@@ -58,6 +58,26 @@ class CalendarViewModelTest {
     }
 
     @Test
+    fun lastWeekStartIsThePreviousMonday() {
+        assertEquals(LocalDate.of(2026, 11, 23), lastWeekStart(LocalDate.of(2026, 11, 30)))
+        assertEquals(LocalDate.of(2026, 11, 23), lastWeekStart(LocalDate.of(2026, 12, 6)))
+        assertEquals(LocalDate.of(2026, 11, 30), lastWeekStart(LocalDate.of(2026, 12, 7)))
+    }
+
+    @Test
+    fun showLastWeekSelectsLastMondayAndItsMonth() {
+        viewModel.showLastWeek(LocalDate.of(2026, 12, 2))
+
+        assertEquals(LocalDate.of(2026, 11, 23), viewModel.selectedDate)
+        assertEquals(YearMonth.of(2026, 11), viewModel.month)
+
+        viewModel.showLastWeek(LocalDate.of(2027, 1, 4))
+
+        assertEquals(LocalDate.of(2026, 12, 28), viewModel.selectedDate)
+        assertEquals(YearMonth.of(2026, 12), viewModel.month)
+    }
+
+    @Test
     fun resetClearsTheData() {
         viewModel.load()
         viewModel.reset()
