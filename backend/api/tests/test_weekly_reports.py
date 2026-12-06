@@ -229,10 +229,10 @@ class SendWeeklyReportTests(TestCase):
         self.assertEqual(Notification.objects.filter(kind="weekly_report").count(), 1)
 
     @mock.patch("api.services.weekly_reports.threading.Thread")
-    def test_thread_starts_only_when_enabled_and_once(self, thread):
-        with mock.patch.dict("os.environ", {"WEEKLY_REPORTS": ""}), mock.patch.object(weekly_reports, "_started", False):
+    def test_thread_starts_by_default_once_and_can_be_turned_off(self, thread):
+        with mock.patch.dict("os.environ", {"WEEKLY_REPORTS": "0"}), mock.patch.object(weekly_reports, "_started", False):
             self.assertFalse(start_weekly_report_thread())
-        with mock.patch.dict("os.environ", {"WEEKLY_REPORTS": "1"}), mock.patch.object(weekly_reports, "_started", False):
+        with mock.patch.dict("os.environ", {"WEEKLY_REPORTS": ""}), mock.patch.object(weekly_reports, "_started", False):
             self.assertTrue(start_weekly_report_thread())
             self.assertFalse(start_weekly_report_thread())
         thread.assert_called_once()

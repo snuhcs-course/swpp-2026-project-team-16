@@ -54,7 +54,7 @@ def _run_forever(interval):
 
 def start_reminder_thread(interval=INTERVAL_SECONDS):
     global _started
-    if os.getenv(ENV_FLAG) != "1":
+    if os.getenv(ENV_FLAG, "").strip() == "0":
         return False
     with _start_lock:
         if _started:

@@ -111,10 +111,10 @@ class GroupReminderTests(TestCase):
         self.assertEqual(Notification.objects.filter(kind="group_reminder").count(), 2)
 
     @mock.patch("api.services.group_reminders.threading.Thread")
-    def test_thread_starts_only_when_enabled_and_once(self, thread):
-        with mock.patch.dict("os.environ", {"GROUP_REMINDERS": ""}), mock.patch.object(group_reminders, "_started", False):
+    def test_thread_starts_by_default_once_and_can_be_turned_off(self, thread):
+        with mock.patch.dict("os.environ", {"GROUP_REMINDERS": "0"}), mock.patch.object(group_reminders, "_started", False):
             self.assertFalse(start_reminder_thread())
-        with mock.patch.dict("os.environ", {"GROUP_REMINDERS": "1"}), mock.patch.object(group_reminders, "_started", False):
+        with mock.patch.dict("os.environ", {"GROUP_REMINDERS": ""}), mock.patch.object(group_reminders, "_started", False):
             self.assertTrue(start_reminder_thread())
             self.assertFalse(start_reminder_thread())
         thread.assert_called_once()
