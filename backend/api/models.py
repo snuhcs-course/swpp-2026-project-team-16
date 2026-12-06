@@ -1,4 +1,8 @@
 from django.db import models
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
+
+from api.storage import photo_storage
 from django.contrib.auth import get_user_model
 
 User = get_user_model()
@@ -303,12 +307,19 @@ class Post(models.Model):
 class PostPhoto(models.Model):
     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="photos")
     position = models.PositiveSmallIntegerField(default=0)
-    content = models.BinaryField()
+    content = models.BinaryField(null=True, blank=True)
+    file = models.FileField(storage=photo_storage, upload_to="photos/", blank=True)
     content_type = models.CharField(max_length=20)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["position", "id"]
+
+
+@receiver(post_delete, sender=PostPhoto)
+def delete_photo_file(sender, instance, **kwargs):
+    if instance.file:
+        instance.file.delete(save=False)
 
 
 class PostLike(models.Model):

@@ -46,6 +46,14 @@ services:
         value: /etc/secrets/firebase.json
       - key: GROUP_REMINDERS
         value: "1"
+      - key: PHOTO_BUCKET
+        sync: false
+      - key: PHOTO_BUCKET_ENDPOINT
+        sync: false
+      - key: PHOTO_BUCKET_ACCESS_KEY
+        sync: false
+      - key: PHOTO_BUCKET_SECRET_KEY
+        sync: false
       - key: ANDROID_APP_CERT_SHA256
         value: 7B:E0:AB:7E:6D:47:02:E5:76:B5:8C:E8:A0:F5:D0:3D:71:12:5A:E2:A9:1E:05:DB:7A:AC:7A:FE:ED:09:20:82
       - key: STREET_GRAPH_URL
