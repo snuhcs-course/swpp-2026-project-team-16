@@ -10,7 +10,7 @@ from api.services.blocks import has_blocked
 
 logger = logging.getLogger(__name__)
 
-KINDS = ("follow", "group_invite", "group_join", "group_message", "group_cancelled", "group_reminder", "post_like", "post_comment", "route_review", "run_kudos")
+KINDS = ("follow", "group_invite", "group_join", "group_message", "group_cancelled", "group_reminder", "post_like", "post_comment", "route_review", "run_kudos", "weekly_report")
 FCM_SCOPE = "https://www.googleapis.com/auth/firebase.messaging"
 FCM_URL = "https://fcm.googleapis.com/v1/projects/{project}/messages:send"
 FCM_TIMEOUT_SECONDS = 10
@@ -28,6 +28,7 @@ TITLES = {
         "post_comment": "새 댓글",
         "route_review": "새 리뷰",
         "run_kudos": "응원 도착",
+        "weekly_report": "지난주 러닝 리포트",
     },
     "en": {
         "follow": "New follower",
@@ -40,6 +41,7 @@ TITLES = {
         "post_comment": "New comment",
         "route_review": "New review",
         "run_kudos": "New kudos",
+        "weekly_report": "Your weekly running report",
     },
 }
 
@@ -55,6 +57,7 @@ BODIES = {
         "post_comment": "{actor}님이 '{post}' 글에 댓글을 남겼어요: {text}",
         "route_review": "{actor}님이 '{route}' 코스에 리뷰를 남겼어요.",
         "run_kudos": "{actor}님이 회원님의 {text} 달리기를 응원했어요 👏",
+        "weekly_report": "{text}",
     },
     "en": {
         "follow": "{actor} started following you.",
@@ -67,6 +70,7 @@ BODIES = {
         "post_comment": "{actor} commented on '{post}': {text}",
         "route_review": "{actor} reviewed your route '{route}'.",
         "run_kudos": "{actor} gave kudos to your {text} run 👏",
+        "weekly_report": "{text}",
     },
 }
 SOMEONE = {"ko": "누군가", "en": "Someone"}
@@ -116,13 +120,17 @@ def render(notification, language):
         "route": notification.shared_route.title if notification.shared_route_id else "",
         "text": notification.text,
     }
+    if notification.kind == "weekly_report" and notification.weekly_report_id:
+        from api.services.weekly_reports import report_body
+
+        values["text"] = report_body(notification.weekly_report, language)
     return (
         TITLES[language][notification.kind].format(**values),
         BODIES[language][notification.kind].format(**values),
     )
 
 
-def notify(recipient, kind, actor=None, post=None, group=None, shared_route=None, text="", sender=None):
+def notify(recipient, kind, actor=None, post=None, group=None, shared_route=None, weekly_report=None, text="", sender=None):
     if recipient is None or (actor is not None and recipient.id == actor.id):
         return None
     if has_blocked(recipient, actor):
@@ -134,6 +142,7 @@ def notify(recipient, kind, actor=None, post=None, group=None, shared_route=None
         post=post,
         group=group,
         shared_route=shared_route,
+        weekly_report=weekly_report,
         text=_snippet(text),
     )
     if user_settings(recipient).get(kind, True):
@@ -218,7 +227,7 @@ def send_push(notification):
 
 def _send_and_close(notification_id):
     try:
-        notification = Notification.objects.select_related("actor", "group", "post", "shared_route").filter(id=notification_id).first()
+        notification = Notification.objects.select_related("actor", "group", "post", "shared_route", "weekly_report").filter(id=notification_id).first()
         if notification is not None:
             send_push(notification)
     finally:

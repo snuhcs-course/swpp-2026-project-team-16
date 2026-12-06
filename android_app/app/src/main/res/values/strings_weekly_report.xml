@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_kind_weekly_report">Weekly running report</string>
+    <string name="notification_kind_weekly_report_desc">Last week\'s runs every Monday at 9 AM</string>
+</resources>

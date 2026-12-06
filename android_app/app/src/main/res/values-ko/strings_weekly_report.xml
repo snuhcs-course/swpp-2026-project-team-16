@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_kind_weekly_report">주간 러닝 리포트</string>
+    <string name="notification_kind_weekly_report_desc">매주 월요일 오전 9시에 지난주 달리기를 정리해 드려요</string>
+</resources>

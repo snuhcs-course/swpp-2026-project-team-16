@@ -57,6 +57,16 @@ class NotificationsViewModelTest {
     }
 
     @Test
+    fun toggle_canTurnOffTheWeeklyReport() {
+        viewModel.loadSettings()
+
+        viewModel.toggle(NotificationKind.WEEKLY_REPORT, false)
+
+        assertEquals(mapOf("weekly_report" to false), api.updates.single())
+        assertEquals(false, viewModel.settings?.get("weekly_report"))
+    }
+
+    @Test
     fun setAll_turnsEveryKindOff() {
         viewModel.loadSettings()
 
