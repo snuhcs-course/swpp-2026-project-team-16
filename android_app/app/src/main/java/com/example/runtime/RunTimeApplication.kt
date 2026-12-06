@@ -9,6 +9,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import com.example.runtime.data.telemetry.Telemetry
+import com.example.runtime.widget.HomeWidgets
 
 class RunTimeApplication : Application() {
     override fun onCreate() {
@@ -18,5 +19,6 @@ class RunTimeApplication : Application() {
         PendingRuns.uploader.start(CoroutineScope(SupervisorJob() + Dispatchers.Main))
         Telemetry.initialize(this)
         Push.initialize(this)
+        HomeWidgets.initialize(this)
     }
 }

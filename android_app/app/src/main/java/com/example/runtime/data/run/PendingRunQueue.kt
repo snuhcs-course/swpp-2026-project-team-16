@@ -6,6 +6,7 @@ import com.example.runtime.data.remote.RecordRunRequest
 import com.example.runtime.data.remote.TokenStore
 import com.example.runtime.data.repository.CommunityRepository
 import com.example.runtime.data.telemetry.Telemetry
+import com.example.runtime.widget.HomeWidgets
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -72,6 +73,7 @@ class PendingRunUploader(
     private val queue: () -> PendingRunQueue = { RunStorage.pendingRuns },
     private val upload: suspend (RecordRunRequest) -> Unit = { CommunityRepository().recordRun(it) },
     private val currentUser: () -> String? = { TokenStore.username },
+    private val onUploaded: () -> Unit = HomeWidgets::requestRefresh,
 ) {
     private val mutex = Mutex()
 
@@ -98,6 +100,7 @@ class PendingRunUploader(
                 break
             }
         }
+        if (uploaded > 0) onUploaded()
         uploaded
     }
 

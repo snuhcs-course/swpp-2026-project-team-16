@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">This week\'s running</string>
+    <string name="widget_description">See this week\'s distance, weekly goal and streak at a glance.</string>
+    <string name="widget_this_week">This week</string>
+    <string name="widget_this_week_running">This week\'s running</string>
+    <string name="widget_km" translatable="false">km</string>
+    <string name="widget_no_runs">No runs yet</string>
+    <plurals name="widget_runs">
+        <item quantity="one">%d run</item>
+        <item quantity="other">%d runs</item>
+    </plurals>
+    <plurals name="widget_streak_days">
+        <item quantity="one">%d-day streak</item>
+        <item quantity="other">%d-day streak</item>
+    </plurals>
+    <string name="widget_goal_percent">Goal %d%%</string>
+    <string name="widget_goal_progress">Goal %1$s km · %2$d%%</string>
+    <string name="widget_goal_reached">%s km goal done!</string>
+    <string name="widget_no_goal">Set a weekly goal in the app</string>
+    <string name="widget_plan_run">Plan a run</string>
+    <string name="widget_logged_out_message">Log in to see this week\'s runs.</string>
+    <string name="widget_preview_distance" translatable="false">12.4</string>
+    <string name="widget_preview_runs">3 runs</string>
+    <string name="widget_preview_streak">4-day streak</string>
+    <string name="widget_preview_goal">Goal 20 km · 62%</string>
+</resources>

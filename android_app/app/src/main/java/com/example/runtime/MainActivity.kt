@@ -90,6 +90,7 @@ import com.example.runtime.ui.notifications.PrivacyViewModel
 import com.example.runtime.data.push.NotificationNavigation
 import com.example.runtime.data.share.ShareLinkNavigation
 import com.example.runtime.data.share.ShareLinks
+import com.example.runtime.widget.HomeWidgets
 import com.example.runtime.data.share.ShareTarget
 import com.example.runtime.data.push.NotificationTarget
 import com.example.runtime.data.push.Push
@@ -204,6 +205,7 @@ fun RunTimeApp() {
     DisposableEffect(lifecycleOwner, runViewModel) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) runViewModel.saveSnapshot()
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_START) HomeWidgets.requestRefresh()
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
@@ -297,6 +299,7 @@ fun RunTimeApp() {
     }
 
     LaunchedEffect(authViewModel.isLoggedIn) {
+        HomeWidgets.requestRefresh()
         if (authViewModel.isLoggedIn) {
             if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -418,6 +421,11 @@ fun RunTimeApp() {
         if (target.kind == NotificationNavigation.KIND_RUN) {
             NotificationNavigation.consume()
             if (isRunActive) currentScreen = "run_navigation"
+            return@LaunchedEffect
+        }
+        if (target.kind == NotificationNavigation.KIND_PLAN_RUN) {
+            NotificationNavigation.consume()
+            currentScreen = if (isRunActive) "run_navigation" else "route_input"
             return@LaunchedEffect
         }
         if (currentScreen in setOf("login", "signup", "password_reset") || !authViewModel.isLoggedIn) return@LaunchedEffect
