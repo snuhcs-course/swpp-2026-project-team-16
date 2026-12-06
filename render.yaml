@@ -2,7 +2,7 @@ services:
   - type: web
     name: runtime-backend
     runtime: python
-    plan: standard
+    plan: pro
     region: singapore
     branch: iteration-5-demo
     rootDir: backend
