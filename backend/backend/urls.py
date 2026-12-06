@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.urls import path
-from api.views import activity, health, auth, board, challenges, coach, community, elevation, feed, generate_route, groups, notifications, password_reset, places, profile, route_links, routes, social, telemetry, weather
+from api.views import activity, health, auth, board, challenges, clubs, coach, community, elevation, feed, generate_route, groups, notifications, password_reset, places, profile, route_links, routes, social, telemetry, weather
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -79,6 +79,12 @@ urlpatterns = [
     path("api/v1/groups/<int:group_id>/membership/", groups.group_membership, name="group_membership"),
     path("api/v1/groups/<int:group_id>/messages/", groups.group_messages, name="group_messages"),
     path("api/v1/groups/<int:group_id>/invites/", groups.group_invites, name="group_invites"),
+    path("api/v1/groups/<int:group_id>/reviews/", groups.group_reviews, name="group_reviews"),
+    path("api/v1/group_reviews/<int:review_id>/", groups.group_review_detail, name="group_review_detail"),
+    path("api/v1/clubs/", clubs.clubs_list, name="clubs_list"),
+    path("api/v1/clubs/<int:club_id>/", clubs.clubs_detail, name="clubs_detail"),
+    path("api/v1/clubs/<int:club_id>/membership/", clubs.club_membership, name="club_membership"),
+    path("api/v1/clubs/<int:club_id>/reviews/", clubs.club_reviews, name="club_reviews"),
     path("api/v1/invites/", groups.my_invites, name="my_invites"),
     path("api/v1/invites/<int:invite_id>/", groups.invite_detail, name="invite_detail"),
     path("api/v1/board/posts/", board.posts_list, name="posts_list"),

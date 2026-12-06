@@ -35,6 +35,8 @@ import java.time.temporal.ChronoUnit
 
 data class GroupRouteChoice(val routeId: Int, val title: String, val distance: Int)
 
+data class GroupClubChoice(val clubId: Int, val name: String)
+
 private enum class PickingTime { MEET, DEADLINE }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -43,6 +45,7 @@ fun CreateGroupScreen(
     groupsViewModel: GroupsViewModel,
     initialRoute: GroupRouteChoice?,
     onBack: () -> Unit,
+    club: GroupClubChoice? = null,
     onCreated: (Int) -> Unit,
 ) {
     val defaultMeet = remember { Instant.now().plus(1, ChronoUnit.DAYS).truncatedTo(ChronoUnit.HOURS) }
@@ -74,7 +77,10 @@ fun CreateGroupScreen(
             IconButton(onClick = onBack) {
                 Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.action_back))
             }
-            Text(stringResource(R.string.create_group_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(if (club != null) R.string.create_club_meetup_title else R.string.create_group_title),
+                style = MaterialTheme.typography.titleMedium
+            )
         }
         Column(
             modifier = Modifier
@@ -82,6 +88,11 @@ fun CreateGroupScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = Spacing.m)
         ) {
+            if (club != null) {
+                FieldLabel(stringResource(R.string.label_meetup_club))
+                ClubLabel(club.name)
+                Spacer(modifier = Modifier.height(Spacing.m))
+            }
             FieldLabel(stringResource(R.string.label_group_route))
             PickerField(
                 text = route?.let { "${it.title} (${formatDistance(it.distance)})" } ?: stringResource(R.string.group_pick_route),
@@ -208,6 +219,7 @@ fun CreateGroupScreen(
                     joinDeadline = Instant.ofEpochMilli(deadline),
                     isPrivate = isPrivate,
                     password = password,
+                    clubId = club?.clubId,
                     onCreated = onCreated
                 )
             },

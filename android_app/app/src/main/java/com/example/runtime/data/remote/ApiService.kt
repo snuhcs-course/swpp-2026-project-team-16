@@ -281,6 +281,39 @@ interface ApiService {
     @POST("api/v1/groups/{groupId}/messages/")
     suspend fun sendGroupMessage(@Path("groupId") groupId: Int, @Body body: SendMessageRequest): ApiResponse<GroupMessage>
 
+    @GET("api/v1/groups/{groupId}/reviews/")
+    suspend fun meetupReviews(@Path("groupId") groupId: Int): ApiResponse<List<MeetupReview>>
+
+    @POST("api/v1/groups/{groupId}/reviews/")
+    suspend fun createMeetupReview(@Path("groupId") groupId: Int, @Body body: ReviewRequest): ApiResponse<MeetupReview>
+
+    @PATCH("api/v1/group_reviews/{reviewId}/")
+    suspend fun updateMeetupReview(@Path("reviewId") reviewId: Int, @Body body: ReviewRequest): ApiResponse<MeetupReview>
+
+    @DELETE("api/v1/group_reviews/{reviewId}/")
+    suspend fun deleteMeetupReview(@Path("reviewId") reviewId: Int): ApiResponse<Unit>
+
+    @GET("api/v1/clubs/")
+    suspend fun clubs(@Query("filter") filter: String, @Query("q") query: String? = null): ApiResponse<List<RunningClub>>
+
+    @GET("api/v1/clubs/{clubId}/")
+    suspend fun club(@Path("clubId") clubId: Int): ApiResponse<RunningClub>
+
+    @POST("api/v1/clubs/")
+    suspend fun createClub(@Body body: CreateClubRequest): ApiResponse<RunningClub>
+
+    @DELETE("api/v1/clubs/{clubId}/")
+    suspend fun deleteClub(@Path("clubId") clubId: Int): ApiResponse<Unit>
+
+    @POST("api/v1/clubs/{clubId}/membership/")
+    suspend fun joinClub(@Path("clubId") clubId: Int): ApiResponse<RunningClub>
+
+    @DELETE("api/v1/clubs/{clubId}/membership/")
+    suspend fun leaveClub(@Path("clubId") clubId: Int): ApiResponse<RunningClub>
+
+    @GET("api/v1/clubs/{clubId}/reviews/")
+    suspend fun clubReviews(@Path("clubId") clubId: Int): ApiResponse<List<MeetupReview>>
+
     @GET("api/v1/board/posts/")
     suspend fun posts(@Query("filter") filter: String, @Query("q") query: String? = null): ApiResponse<List<BoardPost>>
 
