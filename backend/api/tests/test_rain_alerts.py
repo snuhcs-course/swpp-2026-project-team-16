@@ -226,10 +226,10 @@ class RainAlertTests(TestCase):
         self.assertEqual(Notification.objects.filter(kind="group_weather").count(), 2)
 
     @mock.patch("api.services.rain_alerts.threading.Thread")
-    def test_thread_starts_only_when_enabled_and_once(self, thread):
-        with mock.patch.dict("os.environ", {"GROUP_REMINDERS": ""}), mock.patch.object(rain_alerts, "_started", False):
+    def test_thread_starts_by_default_once_and_can_be_turned_off(self, thread):
+        with mock.patch.dict("os.environ", {"GROUP_REMINDERS": "0"}), mock.patch.object(rain_alerts, "_started", False):
             self.assertFalse(start_rain_alert_thread())
-        with mock.patch.dict("os.environ", {"GROUP_REMINDERS": "1"}), mock.patch.object(rain_alerts, "_started", False):
+        with mock.patch.dict("os.environ", {"GROUP_REMINDERS": ""}), mock.patch.object(rain_alerts, "_started", False):
             self.assertTrue(start_rain_alert_thread())
             self.assertFalse(start_rain_alert_thread())
         thread.assert_called_once()
