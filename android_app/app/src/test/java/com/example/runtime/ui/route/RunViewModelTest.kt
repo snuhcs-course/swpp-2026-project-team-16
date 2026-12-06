@@ -58,6 +58,7 @@ class RunViewModelTest {
     private var wallNow = 1_000_000L
     private val queue = InMemoryPendingRunQueue()
     private var clientIds = 0
+    private var recordedRefreshes = 0
     private val viewModel by lazy {
         RunViewModel(
             CommunityRepository(api),
@@ -71,6 +72,7 @@ class RunViewModelTest {
             wallClock = { wallNow },
             pendingRuns = { queue },
             newClientId = { "client-${++clientIds}" },
+            onRunRecorded = { recordedRefreshes++ },
         )
     }
     private val straightRoute = listOf(GeoJsonLineString(listOf(listOf(126.95, 37.46), listOf(126.96, 37.46))))
@@ -301,11 +303,13 @@ class RunViewModelTest {
 
         viewModel.finish(RunResult(3010, 1200), isLoggedIn = true)
         assertEquals(RunRecordState.Failed(UiText.Resource(R.string.error_network), keptOnDevice = true), viewModel.recordState)
+        assertEquals(0, recordedRefreshes)
 
         api.failRun = false
         viewModel.retryRecord()
         assertEquals(RunRecordState.Saved(routeId = 42, sharedRouteId = null), viewModel.recordState)
         assertEquals(2, api.runs.size)
+        assertEquals(1, recordedRefreshes)
     }
 
     @Test

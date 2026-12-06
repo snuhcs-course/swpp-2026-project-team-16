@@ -35,6 +35,7 @@ import com.example.runtime.data.run.PaceAlertSettings
 import com.example.runtime.data.telemetry.Telemetry
 import com.example.runtime.ui.common.UiText
 import com.example.runtime.ui.common.toUiText
+import com.example.runtime.widget.HomeWidgets
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -102,6 +103,7 @@ class RunViewModel(
     private val wallClock: () -> Long = System::currentTimeMillis,
     private val pendingRuns: () -> PendingRunQueue = { RunStorage.pendingRuns },
     private val newClientId: () -> String = { UUID.randomUUID().toString() },
+    private val onRunRecorded: () -> Unit = HomeWidgets::requestRefresh,
 ) : ViewModel() {
 
     var routePoints by mutableStateOf<List<RouteCoordinate>>(emptyList())
@@ -538,6 +540,7 @@ class RunViewModel(
                 val record = repository.recordRun(request)
                 savedRunId = record.id
                 request.clientId?.let { pendingRuns().remove(it) }
+                onRunRecorded()
                 RunRecordState.Saved(record.routeId, record.sharedRouteId, record.courseRecord)
             } catch (e: CancellationException) {
                 throw e

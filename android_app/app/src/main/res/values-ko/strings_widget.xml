@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">이번 주 러닝</string>
+    <string name="widget_description">이번 주 거리와 주간 목표, 연속 기록을 한눈에 볼 수 있어요.</string>
+    <string name="widget_this_week">이번 주</string>
+    <string name="widget_this_week_running">이번 주 러닝</string>
+    <string name="widget_no_runs">아직 기록이 없어요</string>
+    <plurals name="widget_runs">
+        <item quantity="other">%d회 달렸어요</item>
+    </plurals>
+    <plurals name="widget_streak_days">
+        <item quantity="other">%d일 연속</item>
+    </plurals>
+    <string name="widget_goal_percent">목표 %d%%</string>
+    <string name="widget_goal_progress">목표 %1$s km · %2$d%%</string>
+    <string name="widget_goal_reached">%s km 목표 달성!</string>
+    <string name="widget_no_goal">앱에서 주간 목표를 정해 보세요</string>
+    <string name="widget_plan_run">경로 만들기</string>
+    <string name="widget_logged_out_message">로그인하면 이번 주 기록을 볼 수 있어요</string>
+    <string name="widget_preview_runs">3회 달렸어요</string>
+    <string name="widget_preview_streak">4일 연속</string>
+    <string name="widget_preview_goal">목표 20 km · 62%</string>
+</resources>

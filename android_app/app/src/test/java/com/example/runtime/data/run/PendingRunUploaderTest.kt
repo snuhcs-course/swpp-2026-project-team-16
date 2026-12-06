@@ -25,10 +25,12 @@ class PendingRunUploaderTest {
     private val api = UploadApi()
     private val queue = InMemoryPendingRunQueue()
     private var user: String? = "runner"
+    private var refreshes = 0
     private val uploader = PendingRunUploader(
         queue = { queue },
         upload = { CommunityRepository(api).recordRun(it) },
         currentUser = { user },
+        onUploaded = { refreshes++ },
     )
 
     private fun pending(clientId: String, queuedAt: Long, owner: String = "runner") = PendingRun(
@@ -62,6 +64,7 @@ class PendingRunUploaderTest {
 
         assertEquals(listOf("old", "new"), api.uploaded.map { it.clientId })
         assertTrue(queue.all().isEmpty())
+        assertEquals(1, refreshes)
     }
 
     @Test
@@ -74,6 +77,7 @@ class PendingRunUploaderTest {
 
         assertEquals(listOf("a"), api.uploaded.map { it.clientId })
         assertEquals(listOf("a", "b"), queue.all().map { it.request.clientId })
+        assertEquals(0, refreshes)
     }
 
     @Test
