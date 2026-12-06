@@ -1,7 +1,8 @@
 from datetime import timedelta
 
 from django.db import IntegrityError, transaction
-from django.db.models import Count, Q
+from django.db.models import Count, OuterRef, Q, Subquery
+from django.http import HttpResponse
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
@@ -14,12 +15,14 @@ from api.models import (
     CommentReport,
     Post,
     PostLike,
+    PostPhoto,
     PostReport,
     PostScrap,
 )
 from api.services.blocks import has_anonymous_blocked, has_blocked, hidden_authors, hidden_content_q, is_hidden_from
 from api.services.notifications import notify
 from api.activity import log_activity
+from api.views.profile import _image_type
 
 
 MAX_TITLE_LENGTH = 100
@@ -28,6 +31,10 @@ MAX_COMMENT_LENGTH = 500
 MAX_QUERY_LENGTH = 50
 FILTERS = ("all", "scraps", "mine", "following")
 EDITED_AFTER = timedelta(seconds=1)
+MAX_PHOTOS_PER_POST = 10
+MAX_PHOTO_BYTES = 2 * 1024 * 1024
+TRUE_VALUES = ("true", "1", "on")
+FALSE_VALUES = ("false", "0", "off")
 
 
 def _error(message, code):
@@ -59,6 +66,8 @@ def _visible_posts(user=None):
             like_count=Count("likes", distinct=True),
             scrap_count=Count("scraps", distinct=True),
             comment_count=Count("comments", filter=comment_filter, distinct=True),
+            photo_count=Count("photos", distinct=True),
+            preview_photo_id=Subquery(PostPhoto.objects.filter(post=OuterRef("pk")).order_by("position", "id").values("id")[:1]),
         )
         .filter(report_count__lt=REPORTS_TO_HIDE)
     )
@@ -70,7 +79,18 @@ def _get_post(post_id, user=None):
     return _visible_posts(user).filter(id=post_id).first()
 
 
-def _post_data(post, user):
+def _photo_url(photo_id):
+    return f"api/v1/board/photos/{photo_id}/"
+
+
+def _photos_data(post):
+    return [
+        {"id": photo_id, "url": _photo_url(photo_id)}
+        for photo_id in post.photos.order_by("position", "id").values_list("id", flat=True)
+    ]
+
+
+def _post_data(post, user, include_photos=False):
     is_mine = user.is_authenticated and post.author_id == user.id
     data = {
         "id": post.id,
@@ -84,6 +104,8 @@ def _post_data(post, user):
         "like_count": post.like_count,
         "scrap_count": post.scrap_count,
         "comment_count": post.comment_count,
+        "photo_count": post.photo_count,
+        "preview_photo_url": _photo_url(post.preview_photo_id) if post.preview_photo_id else None,
         "liked": False,
         "scrapped": False,
         "reported": False,
@@ -92,6 +114,8 @@ def _post_data(post, user):
         data["liked"] = post.likes.filter(user=user).exists()
         data["scrapped"] = post.scraps.filter(user=user).exists()
         data["reported"] = post.reports.filter(user=user).exists()
+    if include_photos:
+        data["photos"] = _photos_data(post)
     return data
 
 
@@ -134,11 +158,59 @@ def _parse_post(data, partial=False):
             return None, f"{name.capitalize()} must be 1 to {limit} characters."
         fields[name] = value.strip()
     if not partial:
-        anonymous = data.get("anonymous", True)
+        anonymous = _parse_bool(data.get("anonymous", True))
         if not isinstance(anonymous, bool):
             return None, "anonymous must be true or false."
         fields["anonymous"] = anonymous
     return fields, None
+
+
+def _parse_bool(value):
+    if isinstance(value, str):
+        lowered = value.strip().lower()
+        if lowered in TRUE_VALUES:
+            return True
+        if lowered in FALSE_VALUES:
+            return False
+    return value
+
+
+def _read_photos(request, kept_count=0):
+    uploads = request.FILES.getlist("photos")
+    if kept_count + len(uploads) > MAX_PHOTOS_PER_POST:
+        return None, f"A post can have up to {MAX_PHOTOS_PER_POST} photos."
+    photos = []
+    for upload in uploads:
+        if upload.size > MAX_PHOTO_BYTES:
+            return None, "Each photo must be 2 MB or smaller."
+        content = upload.read()
+        content_type = _image_type(content)
+        if content_type is None:
+            return None, "Photos must be JPEG or PNG."
+        photos.append((content, content_type))
+    return photos, None
+
+
+def _kept_photo_ids(data, post):
+    if "kept_photos" not in data:
+        return None, None
+    raw = data.get("kept_photos")
+    values = raw if isinstance(raw, list) else str(raw or "").split(",")
+    try:
+        ids = [int(value) for value in values if str(value).strip()]
+    except (TypeError, ValueError):
+        return None, "kept_photos must list photo ids."
+    existing = set(post.photos.values_list("id", flat=True))
+    if not set(ids) <= existing or len(set(ids)) != len(ids):
+        return None, "kept_photos must list photo ids."
+    return ids, None
+
+
+def _save_photos(post, photos, start=0):
+    PostPhoto.objects.bulk_create(
+        PostPhoto(post=post, position=start + index, content=content, content_type=content_type)
+        for index, (content, content_type) in enumerate(photos)
+    )
 
 
 def _parse_reason(data):
@@ -178,10 +250,15 @@ def posts_list(request):
     fields, error = _parse_post(request.data)
     if error:
         return _error(error, status.HTTP_400_BAD_REQUEST)
-    post = Post.objects.create(author=request.user, **fields)
+    photos, error = _read_photos(request)
+    if error:
+        return _error(error, status.HTTP_400_BAD_REQUEST)
+    with transaction.atomic():
+        post = Post.objects.create(author=request.user, **fields)
+        _save_photos(post, photos)
     log_activity(request.user, "post_created", post_id=post.id, title=post.title, body=post.body)
     return Response(
-        {"status": "success", "data": _post_data(_get_post(post.id, request.user), request.user)},
+        {"status": "success", "data": _post_data(_get_post(post.id, request.user), request.user, include_photos=True)},
         status=status.HTTP_201_CREATED,
     )
 
@@ -193,7 +270,7 @@ def posts_detail(request, post_id):
         return _post_not_found()
 
     if request.method == "GET":
-        data = _post_data(post, request.user)
+        data = _post_data(post, request.user, include_photos=True)
         data["comments"] = _comments_data(post, request.user)
         return Response({"status": "success", "data": data}, status=status.HTTP_200_OK)
 
@@ -209,12 +286,26 @@ def posts_detail(request, post_id):
     fields, error = _parse_post(request.data, partial=True)
     if error:
         return _error(error, status.HTTP_400_BAD_REQUEST)
-    if fields:
+    kept_ids, error = _kept_photo_ids(request.data, post)
+    if error:
+        return _error(error, status.HTTP_400_BAD_REQUEST)
+    kept_count = post.photos.count() if kept_ids is None else len(kept_ids)
+    photos, error = _read_photos(request, kept_count)
+    if error:
+        return _error(error, status.HTTP_400_BAD_REQUEST)
+    with transaction.atomic():
+        if kept_ids is not None:
+            post.photos.exclude(id__in=kept_ids).delete()
+            for position, photo_id in enumerate(kept_ids):
+                PostPhoto.objects.filter(id=photo_id).update(position=position)
+        _save_photos(post, photos, start=kept_count)
+        changed = [*fields]
         for name, value in fields.items():
             setattr(post, name, value)
-        post.save(update_fields=[*fields, "updated_at"])
+        if changed or photos or kept_ids is not None:
+            post.save(update_fields=[*changed, "updated_at"])
     return Response(
-        {"status": "success", "data": _post_data(_get_post(post.id, request.user), request.user)},
+        {"status": "success", "data": _post_data(_get_post(post.id, request.user), request.user, include_photos=True)},
         status=status.HTTP_200_OK,
     )
 
@@ -348,6 +439,15 @@ def comment_report(request, comment_id):
     return Response({"status": "success", "data": {"hidden": hidden}}, status=status.HTTP_201_CREATED)
 
 
+@api_view(["GET"])
+def post_photo(request, photo_id):
+    photo = PostPhoto.objects.defer("content").filter(id=photo_id).first()
+    if photo is None or _get_post(photo.post_id, request.user) is None:
+        return _error("Photo not found.", status.HTTP_404_NOT_FOUND)
+    content = PostPhoto.objects.filter(id=photo_id).values_list("content", flat=True).first()
+    response = HttpResponse(bytes(content), content_type=photo.content_type)
+    response["Cache-Control"] = "private, max-age=86400"
+    return response
 def _block_anonymous_author(request, author_id, anonymous, title):
     if not anonymous:
         return _error("Only anonymous authors can be blocked here.", status.HTTP_400_BAD_REQUEST)

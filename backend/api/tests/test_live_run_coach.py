@@ -53,14 +53,46 @@ class LiveCoachValidationTests(SimpleTestCase):
         self.assertIsNotNone(validate_live_coach_request(bad_plan)[1])
         self.assertIsNotNone(validate_live_coach_request(bad_hill)[1])
 
-    def test_prompt_includes_completed_splits_next_target_and_hill_without_coordinates(self):
+    def test_prompt_uses_relative_pace_facts_and_requires_upcoming_hill_without_coordinates(self):
         prompt = build_live_coach_prompt(VALID_CONTEXT, "ko")
 
-        self.assertIn("360, 380", prompt["user"])
-        self.assertIn("6:10-6:30", prompt["user"])
-        self.assertIn("180 m, 300 m", prompt["user"])
+        self.assertIn("within its target range", prompt["user"])
+        self.assertIn("Upcoming uphill (must be mentioned): starts 180 m ahead, length 300 m", prompt["user"])
+        self.assertNotIn("360", prompt["user"])
+        self.assertNotIn("380", prompt["user"])
+        self.assertNotIn("6:10", prompt["user"])
         self.assertNotIn("latitude", prompt["user"])
         self.assertIn("Korean", prompt["system"])
+        self.assertIn("Never state, convert, or repeat a numeric pace", prompt["system"])
+        self.assertIn("explicitly mention the nearest uphill", prompt["system"])
+
+    def test_prompt_calculates_split_deviation_without_sending_raw_paces(self):
+        context = {
+            **VALID_CONTEXT,
+            "split_paces_s": [360, 406],
+            "plan": {**VALID_CONTEXT["plan"], "pace_segments": []},
+        }
+        prompt = build_live_coach_prompt(context, "ko")
+
+        self.assertIn("Kilometer 2: 목표 범위보다 약 16초/km 느림", prompt["user"])
+        self.assertNotIn("406", prompt["user"])
+        self.assertNotIn("6:46", prompt["user"])
+
+    def test_prompt_finds_section_target_for_split_midpoint(self):
+        context = {
+            **VALID_CONTEXT,
+            "split_paces_s": [370, 406],
+            "plan": {
+                **VALID_CONTEXT["plan"],
+                "pace_segments": [
+                    {"start_m": 0, "end_m": 1000, "pace_min_s": 360, "pace_max_s": 380},
+                    {"start_m": 1000, "end_m": 5000, "pace_min_s": 410, "pace_max_s": 420},
+                ],
+            },
+        }
+        prompt = build_live_coach_prompt(context, "ko")
+
+        self.assertIn("Kilometer 2: 목표 범위보다 약 4초/km 빠름", prompt["user"])
 
     def test_runner_goal_and_condition_reach_the_coach(self):
         plan = {**VALID_CONTEXT["plan"], "condition": "low", "focus": "finish", "coach_note": "완주가 목표"}
@@ -82,12 +114,53 @@ class LiveCoachValidationTests(SimpleTestCase):
 
     def test_cleans_llm_reply_to_one_or_two_plain_sentences(self):
         message = generate_live_coaching(
-            VALID_CONTEXT,
+            {**VALID_CONTEXT, "upcoming_hills": []},
             "ko",
             llm=lambda prompt: "첫 문장입니다. 다음 구간은 편하게 이어가세요. 세 번째 문장은 제거합니다.",
         )
 
         self.assertEqual(message, "첫 문장입니다. 다음 구간은 편하게 이어가세요.")
+
+    def test_replaces_malformed_pace_conversion_and_keeps_target_deviation(self):
+        message = generate_live_coaching(
+            VALID_CONTEXT,
+            "ko",
+            llm=lambda prompt: "지난 구간은 3분 70초였어요. 다음에도 그대로 달리세요.",
+        )
+
+        self.assertNotIn("3분 70초", message)
+        self.assertNotIn("3:70", message)
+        self.assertIn("목표 범위", message)
+        self.assertIn("오르막", message)
+
+    def test_appends_nearest_hill_when_model_omits_it(self):
+        message = generate_live_coaching(
+            VALID_CONTEXT,
+            "ko",
+            llm=lambda prompt: "직전 구간은 목표 범위 안에 있었어요. 다음 구간도 차분하게 이어가 보세요.",
+        )
+
+        self.assertIn("180m 앞에 300m 오르막", message)
+
+    def test_appends_nearest_hill_distance_when_model_only_mentions_a_hill(self):
+        message = generate_live_coaching(
+            VALID_CONTEXT,
+            "ko",
+            llm=lambda prompt: "언덕이 곧 나와요. 다음 구간도 차분하게 이어가 보세요.",
+        )
+
+        self.assertIn("180m 앞에 300m 오르막", message)
+
+    def test_replaces_hill_denial_when_hill_is_in_context(self):
+        message = generate_live_coaching(
+            VALID_CONTEXT,
+            "ko",
+            llm=lambda prompt: "앞에는 오르막이 없어요. 계속 편하게 뛰세요.",
+        )
+
+        self.assertNotIn("오르막이 없", message)
+        self.assertIn("오르막", message)
+        self.assertIn("180m 앞에", message)
 
     def test_provider_failure_is_not_reported_as_ai_coaching(self):
         def failing_llm(prompt):
@@ -105,10 +178,11 @@ class LiveCoachApiTests(APITestCase):
         response = self.client.post(self.url, VALID_CONTEXT, format="json", HTTP_ACCEPT_LANGUAGE="ko")
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["data"]["message"], "다음 구간도 차분하게 이어가세요.")
+        self.assertIn("다음 구간도 차분하게 이어가세요.", response.data["data"]["message"])
+        self.assertIn("오르막", response.data["data"]["message"])
         provider.assert_called_once()
         prompt = provider.call_args.args[0]
-        self.assertIn("180 m, 300 m", prompt["user"])
+        self.assertIn("180 m ahead, length 300 m", prompt["user"])
 
     def test_rejects_bad_live_coaching_payload(self):
         response = self.client.post(self.url, {**VALID_CONTEXT, "completed_km": 0}, format="json")

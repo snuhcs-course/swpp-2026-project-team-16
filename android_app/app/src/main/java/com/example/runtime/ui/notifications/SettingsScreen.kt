@@ -55,6 +55,7 @@ import com.example.runtime.data.push.Push
 import com.example.runtime.data.telemetry.Telemetry
 import com.example.runtime.ui.auth.PasswordField
 import com.example.runtime.ui.common.AppLanguage
+import com.example.runtime.ui.common.LocalAppMessages
 import com.example.runtime.ui.common.asString
 import com.example.runtime.ui.common.currentAppLanguage
 import com.example.runtime.ui.common.setAppLanguage
@@ -72,6 +73,7 @@ fun SettingsScreen(
     onAccountDeleted: () -> Unit,
     onOpenBlockedUsers: () -> Unit = {},
     onOpenAnonymousBlocks: () -> Unit = {},
+    onPasswordChanged: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -79,6 +81,9 @@ fun SettingsScreen(
     var telemetryEnabled by remember { mutableStateOf(Telemetry.isEnabled(context)) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showLogoutDialog by remember { mutableStateOf(false) }
+    var showPasswordDialog by remember { mutableStateOf(false) }
+    val passwordChangedMessage = stringResource(if (hasPassword) R.string.password_changed_message else R.string.password_set_message)
+    val messages = LocalAppMessages.current
 
     LaunchedEffect(Unit) { viewModel.loadSettings() }
     DisposableEffect(lifecycleOwner) {
@@ -214,6 +219,14 @@ fun SettingsScreen(
             ) { Text(stringResource(R.string.anonymous_blocks_title)) }
             Spacer(Modifier.height(Spacing.s))
             OutlinedButton(
+                onClick = {
+                    viewModel.clearPasswordError()
+                    showPasswordDialog = true
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(if (hasPassword) R.string.settings_change_password else R.string.settings_set_password)) }
+            Spacer(Modifier.height(Spacing.s))
+            OutlinedButton(
                 onClick = { showLogoutDialog = true },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.action_log_out)) }
@@ -228,6 +241,51 @@ fun SettingsScreen(
             ) { Text(stringResource(R.string.settings_delete_account)) }
             Spacer(Modifier.height(Spacing.l))
         }
+    }
+
+    if (showPasswordDialog) {
+        var current by remember { mutableStateOf("") }
+        var newPassword by remember { mutableStateOf("") }
+        var confirm by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { if (!viewModel.isChangingPassword) showPasswordDialog = false },
+            title = { Text(stringResource(if (hasPassword) R.string.settings_change_password else R.string.settings_set_password)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    if (hasPassword) {
+                        PasswordField(value = current, onValueChange = { current = it }, label = stringResource(R.string.label_current_password))
+                    }
+                    PasswordField(value = newPassword, onValueChange = { newPassword = it }, label = stringResource(R.string.label_new_password))
+                    PasswordField(value = confirm, onValueChange = { confirm = it }, label = stringResource(R.string.label_new_password_confirm))
+                    Text(
+                        stringResource(R.string.password_hint),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    viewModel.passwordError?.let {
+                        Text(it.asString(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.changePassword(current.takeIf { hasPassword }, newPassword, confirm) {
+                            showPasswordDialog = false
+                            messages?.show(passwordChangedMessage)
+                            onPasswordChanged()
+                        }
+                    },
+                    enabled = !viewModel.isChangingPassword && newPassword.isNotEmpty() && confirm.isNotEmpty() &&
+                        (!hasPassword || current.isNotEmpty()),
+                ) { Text(stringResource(R.string.action_save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPasswordDialog = false }, enabled = !viewModel.isChangingPassword) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
     }
 
     if (showLogoutDialog) {

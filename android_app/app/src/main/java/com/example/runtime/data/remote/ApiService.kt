@@ -26,6 +26,9 @@ interface ApiService {
     @POST("api/v1/auth/register/")
     suspend fun register(@Body body: RegisterRequest): ApiResponse<AuthData>
 
+    @GET("api/v1/auth/availability/")
+    suspend fun nameAvailability(@Query("nickname") nickname: String): ApiResponse<NameAvailability>
+
     @POST("api/v1/auth/login/")
     suspend fun login(@Body body: LoginRequest): ApiResponse<AuthData>
 
@@ -127,6 +130,9 @@ interface ApiService {
 
     @GET("api/v1/runs/reports/")
     suspend fun runReports(): ApiResponse<List<ReportArchiveItem>>
+
+    @POST("api/v1/users/my_profile/password/")
+    suspend fun changePassword(@Body body: ChangePasswordRequest): ApiResponse<ProfileData>
 
     @HTTP(method = "DELETE", path = "api/v1/users/my_profile/", hasBody = true)
     suspend fun deleteAccount(@Body body: DeleteAccountRequest): ApiResponse<Unit>
@@ -277,6 +283,12 @@ interface ApiService {
 
     @PATCH("api/v1/board/posts/{postId}/")
     suspend fun updatePost(@Path("postId") postId: Int, @Body body: PostRequest): ApiResponse<BoardPost>
+
+    @POST("api/v1/board/posts/")
+    suspend fun createPostWithPhotos(@Body body: MultipartBody): ApiResponse<BoardPost>
+
+    @PATCH("api/v1/board/posts/{postId}/")
+    suspend fun updatePostWithPhotos(@Path("postId") postId: Int, @Body body: MultipartBody): ApiResponse<BoardPost>
 
     @DELETE("api/v1/board/posts/{postId}/")
     suspend fun deletePost(@Path("postId") postId: Int): ApiResponse<Unit>

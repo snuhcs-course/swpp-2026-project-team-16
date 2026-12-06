@@ -30,15 +30,17 @@ data class GeoJsonLineString(
 
 @Serializable
 data class RegisterRequest(
-    val username: String,
     val email: String,
     val password: String,
     @SerialName("display_name") val displayName: String = "",
 )
 
 @Serializable
+data class NameAvailability(val available: Boolean)
+
+@Serializable
 data class LoginRequest(
-    val username: String,
+    val email: String,
     val password: String,
 )
 
@@ -111,6 +113,12 @@ data class DeviceRequest(val token: String)
 
 @Serializable
 data class DeleteAccountRequest(val password: String? = null)
+
+@Serializable
+data class ChangePasswordRequest(
+    @SerialName("current_password") val currentPassword: String? = null,
+    @SerialName("new_password") val newPassword: String,
+)
 
 @Serializable
 data class UserProfile(
@@ -601,11 +609,17 @@ data class BoardPost(
     @SerialName("like_count") val likeCount: Int = 0,
     @SerialName("scrap_count") val scrapCount: Int = 0,
     @SerialName("comment_count") val commentCount: Int = 0,
+    @SerialName("photo_count") val photoCount: Int = 0,
+    @SerialName("preview_photo_url") val previewPhotoUrl: String? = null,
+    val photos: List<BoardPhoto>? = null,
     val liked: Boolean = false,
     val scrapped: Boolean = false,
     val reported: Boolean = false,
     val comments: List<BoardComment> = emptyList(),
 )
+
+@Serializable
+data class BoardPhoto(val id: Int, val url: String)
 
 @Serializable
 data class BoardComment(
