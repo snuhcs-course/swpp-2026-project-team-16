@@ -220,7 +220,8 @@ class KudosTests(FeedTestBase):
 
         self.client.post(self.kudos_url(run))
 
-        self.assertTrue(Notification.objects.filter(kind="run_kudos").exists())
+        self.assertEqual(run.kudos.count(), 1)
+        self.assertFalse(Notification.objects.filter(kind="run_kudos").exists())
         send.assert_not_called()
 
 

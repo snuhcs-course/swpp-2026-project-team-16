@@ -1512,7 +1512,7 @@ The club list adds `meetup_id`, `meetup_title` and `meetup_meet_at` to each revi
 
 # Notifications
 
-Notification types: `follow`, `group_invite`, `group_join`, `group_message`, `post_like`, `post_comment`, `route_review`, `run_kudos`, `club_meetup`. Every notification is stored for the in-app list. A phone push is sent only when that type is turned on in the user's settings and the server has `FIREBASE_CREDENTIALS`.
+Notification types: `follow`, `group_invite`, `group_join`, `group_message`, `group_cancelled`, `group_reminder`, `post_like`, `post_comment`, `route_review`, `run_kudos`, `club_meetup`, `weekly_report`, `group_weather`. When a type is turned off in the user's settings, that notification is not created at all: it is neither stored for the in-app list (so it does not add to the unread count) nor pushed. Notifications created before the type was turned off stay in the list. For enabled types the notification is stored for the in-app list, and a phone push is also sent when the server has `FIREBASE_CREDENTIALS`.
 
 ## List
 
@@ -1537,7 +1537,7 @@ GET /api/v1/users/my_profile/notification_settings/
 PUT /api/v1/users/my_profile/notification_settings/
 ```
 
-A map of type to `true`/`false`. Every type is on by default. PUT accepts a partial map.
+A map of type to `true`/`false`. Every type is on by default. PUT accepts a partial map. A type set to `false` is neither stored nor pushed; there is no separate "all" key, so turning everything off means sending `false` for every type.
 
 ## Devices
 

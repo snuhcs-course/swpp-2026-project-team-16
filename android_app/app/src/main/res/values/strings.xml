@@ -651,8 +651,8 @@
     <string name="notifications_empty_message">Follows, group invites, likes and comments show up here.</string>
     <string name="settings_title">Settings</string>
     <string name="settings_display">Display and language</string>
-    <string name="settings_notifications">Push notifications</string>
-    <string name="settings_notifications_hint">Turned-off types still appear in your notification list.</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications_hint">Turned-off types won\'t be pushed to your phone or added to your notification list.</string>
     <string name="settings_phone_off">Notifications for this app are off on your phone. Turn them on to get push notifications.</string>
     <string name="settings_open_phone_settings">Open phone notification settings</string>
     <string name="settings_all_notifications">All notifications</string>
