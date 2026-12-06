@@ -22,6 +22,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.runtime.R
+import kotlinx.coroutines.launch
 import com.example.runtime.data.remote.BoardComment
 import com.example.runtime.data.remote.BoardPhoto
 import com.example.runtime.ui.common.RemoteImage
@@ -31,6 +32,7 @@ import com.example.runtime.ui.common.asString
 import com.example.runtime.ui.common.doneKeyboardOptions
 import com.example.runtime.ui.common.hideKeyboardActions
 import com.example.runtime.ui.common.placeholder
+import com.example.runtime.ui.profile.BlockRequest
 import com.example.runtime.ui.theme.Spacing
 
 @Composable
@@ -42,6 +44,7 @@ fun PostDetailScreen(
     onEdit: () -> Unit,
     onLogInRequired: () -> Unit,
     onOpenUser: (String) -> Unit = {},
+    onBlock: (request: BlockRequest, closesPost: Boolean) -> Unit = { _, _ -> },
 ) {
     var showMenu by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -117,6 +120,20 @@ fun PostDetailScreen(
                                     requireLogin { showReportDialog = true }
                                 }
                             )
+                            postBlockRequest(post)?.let { request ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            stringResource(if (post.anonymous) R.string.action_block_anonymous_author else R.string.action_block_author),
+                                            color = MaterialTheme.colorScheme.error
+                                        )
+                                    },
+                                    onClick = {
+                                        showMenu = false
+                                        requireLogin { onBlock(request, true) }
+                                    }
+                                )
+                            }
                         }
                     }
                 }
@@ -160,7 +177,10 @@ fun PostDetailScreen(
                 CommentItem(
                     comment = comment,
                     onDelete = { deletingCommentId = comment.id },
-                    onReport = { requireLogin { reportingCommentId = comment.id } }
+                    onReport = { requireLogin { reportingCommentId = comment.id } },
+                    onBlock = commentBlockRequest(comment)?.let { request ->
+                        { requireLogin { onBlock(request, comment.isPostAuthor && comment.anonymous == post.anonymous) } }
+                    }
                 )
             }
             Spacer(modifier = Modifier.height(Spacing.l))
@@ -324,7 +344,7 @@ private fun ReactionButton(icon: Int, label: String, active: Boolean, enabled: B
 }
 
 @Composable
-private fun CommentItem(comment: BoardComment, onDelete: () -> Unit, onReport: () -> Unit) {
+private fun CommentItem(comment: BoardComment, onDelete: () -> Unit, onReport: () -> Unit, onBlock: (() -> Unit)?) {
     var showMenu by remember { mutableStateOf(false) }
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.s)) {
         Column(modifier = Modifier.weight(1f)) {
@@ -369,6 +389,20 @@ private fun CommentItem(comment: BoardComment, onDelete: () -> Unit, onReport: (
                             onReport()
                         }
                     )
+                    onBlock?.let { block ->
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    stringResource(if (comment.anonymous) R.string.action_block_anonymous_author else R.string.action_block_author),
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            },
+                            onClick = {
+                                showMenu = false
+                                block()
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -394,6 +428,14 @@ private fun ConfirmDeleteDialog(title: String, onDismiss: () -> Unit, onConfirm:
 @Composable
 private fun PhotoPager(photos: List<BoardPhoto>) {
     val pagerState = rememberPagerState { photos.size }
+    val scope = rememberCoroutineScope()
+    var viewerPage by rememberSaveable { mutableStateOf<Int?>(null) }
+    viewerPage?.let { start ->
+        PhotoViewer(photos, startPage = start, onClose = { last ->
+            viewerPage = null
+            scope.launch { pagerState.scrollToPage(last) }
+        })
+    }
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -406,7 +448,7 @@ private fun PhotoPager(photos: List<BoardPhoto>) {
                 photos[page].url,
                 contentDescription = stringResource(R.string.board_photo_description, page + 1, photos.size),
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize().clickable { viewerPage = page }
             )
         }
         if (photos.size > 1) {
@@ -422,4 +464,15 @@ private fun PhotoPager(photos: List<BoardPhoto>) {
             )
         }
     }
+}
+fun postBlockRequest(post: BoardPost): BlockRequest? = when {
+    post.isMine -> null
+    post.anonymous -> BlockRequest.AnonymousPost(post.id)
+    else -> post.author?.let { BlockRequest.User(it) }
+}
+
+fun commentBlockRequest(comment: BoardComment): BlockRequest? = when {
+    comment.isMine -> null
+    comment.anonymous -> BlockRequest.AnonymousComment(comment.id)
+    else -> comment.author?.let { BlockRequest.User(it) }
 }

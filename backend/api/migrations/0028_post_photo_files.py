@@ -5,7 +5,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('api', '0026_post_photos'),
+        ('api', '0027_merge_0026_anonymous_blocks_0026_post_photos'),
     ]
 
     operations = [

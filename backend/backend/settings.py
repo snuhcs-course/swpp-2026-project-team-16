@@ -162,6 +162,8 @@ REST_FRAMEWORK = {
         "telemetry": "20/minute",
         "login": "10/minute",
         "register": "20/hour",
+        "name_check": "120/minute",
+        "password_change": "10/hour",
         "route_link": "60/hour",
     },
 }

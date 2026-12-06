@@ -30,15 +30,17 @@ data class GeoJsonLineString(
 
 @Serializable
 data class RegisterRequest(
-    val username: String,
     val email: String,
     val password: String,
     @SerialName("display_name") val displayName: String = "",
 )
 
 @Serializable
+data class NameAvailability(val available: Boolean)
+
+@Serializable
 data class LoginRequest(
-    val username: String,
+    val email: String,
     val password: String,
 )
 
@@ -113,6 +115,12 @@ data class DeviceRequest(val token: String)
 data class DeleteAccountRequest(val password: String? = null)
 
 @Serializable
+data class ChangePasswordRequest(
+    @SerialName("current_password") val currentPassword: String? = null,
+    @SerialName("new_password") val newPassword: String,
+)
+
+@Serializable
 data class UserProfile(
     val username: String,
     @SerialName("display_name") val displayName: String = "",
@@ -141,6 +149,13 @@ data class BlockState(
     @SerialName("following_count") val followingCount: Int,
     @SerialName("is_following") val isFollowing: Boolean,
     @SerialName("is_blocked") val isBlocked: Boolean,
+)
+
+@Serializable
+data class AnonymousBlock(
+    val id: Int,
+    @SerialName("source_title") val sourceTitle: String = "",
+    @SerialName("blocked_at") val blockedAt: String = "",
 )
 
 @Serializable

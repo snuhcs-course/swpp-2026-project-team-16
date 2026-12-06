@@ -121,6 +121,43 @@ class NotificationsViewModel(
         }
     }
 
+    var isChangingPassword by mutableStateOf(false)
+        private set
+
+    var passwordError by mutableStateOf<UiText?>(null)
+        private set
+
+    fun changePassword(currentPassword: String?, newPassword: String, confirm: String, onChanged: () -> Unit) {
+        if (isChangingPassword) return
+        val error = when {
+            newPassword.length < MIN_PASSWORD_LENGTH -> R.string.error_password_short
+            newPassword != confirm -> R.string.error_password_mismatch
+            else -> null
+        }
+        if (error != null) {
+            passwordError = UiText.Resource(error)
+            return
+        }
+        isChangingPassword = true
+        passwordError = null
+        viewModelScope.launch {
+            try {
+                repository.changePassword(currentPassword, newPassword)
+                onChanged()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                passwordError = e.toUiText()
+            } finally {
+                isChangingPassword = false
+            }
+        }
+    }
+
+    fun clearPasswordError() {
+        passwordError = null
+    }
+
     fun deleteAccount(password: String?, onDeleted: () -> Unit) {
         if (isDeleting) return
         isDeleting = true
@@ -152,3 +189,5 @@ class NotificationsViewModel(
         deleteError = null
     }
 }
+
+private const val MIN_PASSWORD_LENGTH = 8

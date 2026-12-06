@@ -136,7 +136,13 @@ fun RatingSummary(average: Double?, count: Int, counts: Map<String, Int>, modifi
 }
 
 @Composable
-fun ReviewItem(review: RouteReview, onEdit: () -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
+fun ReviewItem(
+    review: RouteReview,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
+    onBlock: (() -> Unit)? = null,
+) {
     var showMenu by remember { mutableStateOf(false) }
     Column(modifier = modifier.fillMaxWidth().padding(vertical = Spacing.s)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -152,26 +158,36 @@ fun ReviewItem(review: RouteReview, onEdit: () -> Unit, onDelete: () -> Unit, mo
                     )
                 }
             }
-            if (review.isMine) {
+            if (review.isMine || onBlock != null) {
                 Box {
                     IconButton(onClick = { showMenu = true }) {
                         Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.menu))
                     }
                     DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.action_edit)) },
-                            onClick = {
-                                showMenu = false
-                                onEdit()
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) },
-                            onClick = {
-                                showMenu = false
-                                onDelete()
-                            }
-                        )
+                        if (review.isMine) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.action_edit)) },
+                                onClick = {
+                                    showMenu = false
+                                    onEdit()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) },
+                                onClick = {
+                                    showMenu = false
+                                    onDelete()
+                                }
+                            )
+                        } else if (onBlock != null) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.action_block_reviewer), color = MaterialTheme.colorScheme.error) },
+                                onClick = {
+                                    showMenu = false
+                                    onBlock()
+                                }
+                            )
+                        }
                     }
                 }
             }

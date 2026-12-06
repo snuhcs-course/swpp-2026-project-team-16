@@ -24,7 +24,7 @@ class FileStorageTestBase(BoardTestBase):
 
     def create(self, photos):
         self.log_in(self.writer)
-        body = {"title": "Sunset run", "body": "Look", "photos": photos}
+        body = {"title": "Sunset run", "body": "Look", "anonymous": "false", "photos": photos}
         return self.client.post(POSTS_URL, body, format="multipart").data["data"]["id"]
 
     def stored_files(self):

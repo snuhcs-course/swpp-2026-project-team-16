@@ -1,6 +1,7 @@
 package com.example.runtime.ui.group
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -27,7 +28,12 @@ import java.time.format.DateTimeFormatter
 private val MESSAGE_TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm")
 
 @Composable
-fun GroupChatScreen(groupsViewModel: GroupsViewModel, groupId: Int, onBack: () -> Unit) {
+fun GroupChatScreen(
+    groupsViewModel: GroupsViewModel,
+    groupId: Int,
+    onBack: () -> Unit,
+    onBlockUser: (String) -> Unit = {},
+) {
     var draft by rememberSaveable { mutableStateOf("") }
     val listState = rememberLazyListState()
     val messages = groupsViewModel.messages
@@ -80,7 +86,7 @@ fun GroupChatScreen(groupsViewModel: GroupsViewModel, groupId: Int, onBack: () -
                     modifier = Modifier.fillMaxSize()
                 ) {
                     items(messages, key = { it.id }) { message ->
-                        MessageBubble(message)
+                        MessageBubble(message, onBlock = { onBlockUser(message.author) })
                     }
                 }
             }
@@ -122,19 +128,33 @@ fun GroupChatScreen(groupsViewModel: GroupsViewModel, groupId: Int, onBack: () -
 }
 
 @Composable
-private fun MessageBubble(message: GroupMessage) {
+private fun MessageBubble(message: GroupMessage, onBlock: () -> Unit) {
+    var showMenu by remember { mutableStateOf(false) }
     val time = parseInstant(message.createdAt)?.atZone(ZoneId.systemDefault())?.format(MESSAGE_TIME_FORMAT).orEmpty()
     Column(
         horizontalAlignment = if (message.isMine) Alignment.End else Alignment.Start,
         modifier = Modifier.fillMaxWidth()
     ) {
         if (!message.isMine) {
-            Text(
-                message.author,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = Spacing.xs, bottom = 2.dp)
-            )
+            Box {
+                Text(
+                    message.author,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .clickable { showMenu = true }
+                        .padding(start = Spacing.xs, end = Spacing.xs, bottom = 2.dp)
+                )
+                DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.action_block_user), color = MaterialTheme.colorScheme.error) },
+                        onClick = {
+                            showMenu = false
+                            onBlock()
+                        }
+                    )
+                }
+            }
         }
         Row(verticalAlignment = Alignment.Bottom) {
             if (message.isMine) TimeLabel(time)

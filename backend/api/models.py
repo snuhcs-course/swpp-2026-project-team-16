@@ -211,6 +211,8 @@ class ActivityLog(models.Model):
         ("unfollowed", "Unfollowed a user"),
         ("blocked", "Blocked a user"),
         ("unblocked", "Unblocked a user"),
+        ("anonymous_blocked", "Blocked an anonymous author"),
+        ("anonymous_unblocked", "Unblocked an anonymous author"),
     ]
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True, related_name="activity_logs")
@@ -404,6 +406,20 @@ class Block(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["blocker", "blocked"], name="unique_block"),
             models.CheckConstraint(condition=~models.Q(blocker=models.F("blocked")), name="no_self_block"),
+        ]
+        ordering = ["-created_at", "-id"]
+
+
+class AnonymousBlock(models.Model):
+    blocker = models.ForeignKey(User, on_delete=models.CASCADE, related_name="anonymous_blocks")
+    blocked = models.ForeignKey(User, on_delete=models.CASCADE, related_name="anonymously_blocked_by")
+    source_title = models.CharField(max_length=100, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["blocker", "blocked"], name="unique_anonymous_block"),
+            models.CheckConstraint(condition=~models.Q(blocker=models.F("blocked")), name="no_self_anonymous_block"),
         ]
         ordering = ["-created_at", "-id"]
 

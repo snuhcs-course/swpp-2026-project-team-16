@@ -1,5 +1,6 @@
 package com.example.runtime.testing
 
+import com.example.runtime.data.remote.AnonymousBlock
 import com.example.runtime.data.remote.ApiResponse
 import com.example.runtime.data.remote.ApiService
 import com.example.runtime.data.remote.RouteLinkCreated
@@ -13,6 +14,7 @@ import com.example.runtime.data.remote.GenerateRouteRequest
 import com.example.runtime.data.remote.GeneratedRouteData
 import com.example.runtime.data.remote.GoogleLoginRequest
 import com.example.runtime.data.remote.LoginRequest
+import com.example.runtime.data.remote.NameAvailability
 import com.example.runtime.data.remote.PasswordResetConfirmRequest
 import com.example.runtime.data.remote.PasswordResetRequest
 import com.example.runtime.data.remote.Place
@@ -34,6 +36,7 @@ import com.example.runtime.data.remote.JoinGroupRequest
 import com.example.runtime.data.remote.FollowState
 import com.example.runtime.data.remote.FollowUser
 import com.example.runtime.data.remote.DeleteAccountRequest
+import com.example.runtime.data.remote.ChangePasswordRequest
 import com.example.runtime.data.remote.DeviceRequest
 import com.example.runtime.data.remote.NotificationPage
 import com.example.runtime.data.remote.ReadNotificationRequest
@@ -74,6 +77,7 @@ import com.example.runtime.data.remote.SharedRoute
 open class FakeApiService : ApiService {
     override suspend fun register(body: RegisterRequest): ApiResponse<AuthData> = unexpected()
     override suspend fun login(body: LoginRequest): ApiResponse<AuthData> = unexpected()
+    override suspend fun nameAvailability(nickname: String): ApiResponse<NameAvailability> = unexpected()
     override suspend fun googleLogin(body: GoogleLoginRequest): ApiResponse<AuthData> = unexpected()
     override suspend fun logout(authorization: String): ApiResponse<Unit> = unexpected()
     override suspend fun requestPasswordReset(body: PasswordResetRequest): ApiResponse<Unit> = unexpected()
@@ -106,6 +110,7 @@ open class FakeApiService : ApiService {
     override suspend fun liveRunCoaching(body: LiveRunCoachRequest): ApiResponse<LiveRunCoachResponse> = unexpected()
     override suspend fun runningStyle(): ApiResponse<RunningStyle> = unexpected()
     override suspend fun deleteAccount(body: DeleteAccountRequest): ApiResponse<Unit> = unexpected()
+    override suspend fun changePassword(body: ChangePasswordRequest): ApiResponse<ProfileData> = unexpected()
     override suspend fun notifications(): ApiResponse<NotificationPage> = unexpected()
     override suspend fun readNotifications(body: ReadNotificationRequest): ApiResponse<UnreadCount> = unexpected()
     override suspend fun notificationSettings(): ApiResponse<Map<String, Boolean>> = unexpected()
@@ -121,6 +126,10 @@ open class FakeApiService : ApiService {
     override suspend fun block(username: String): ApiResponse<BlockState> = unexpected()
     override suspend fun unblock(username: String): ApiResponse<BlockState> = unexpected()
     override suspend fun blockedUsers(): ApiResponse<List<BlockedUser>> = unexpected()
+    override suspend fun anonymousBlocks(): ApiResponse<List<AnonymousBlock>> = unexpected()
+    override suspend fun unblockAnonymous(blockId: Int): ApiResponse<List<AnonymousBlock>> = unexpected()
+    override suspend fun blockPostAuthor(postId: Int): ApiResponse<Unit> = unexpected()
+    override suspend fun blockCommentAuthor(commentId: Int): ApiResponse<Unit> = unexpected()
     override suspend fun followers(username: String): ApiResponse<List<FollowUser>> = unexpected()
     override suspend fun following(username: String): ApiResponse<List<FollowUser>> = unexpected()
     override suspend fun sharedRoute(sharedRouteId: Int): ApiResponse<SharedRoute> = unexpected()
