@@ -20,7 +20,9 @@ from api.route_algorithm.street_graph import _load_local
 _load_local()
 
 from api.services.group_reminders import start_reminder_thread
+from api.services.rain_alerts import start_rain_alert_thread
 from api.services.weekly_reports import start_weekly_report_thread
 
 start_reminder_thread()
+start_rain_alert_thread()
 start_weekly_report_thread()

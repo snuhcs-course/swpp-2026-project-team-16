@@ -57,14 +57,25 @@ class NotificationsViewModelTest {
     }
 
     @Test
-    fun kinds_matchTheServerKindsIncludingClubMeetupsAndWeeklyReports() {
+    fun kinds_matchTheServerKindsIncludingGroupWeather() {
         assertEquals(
             listOf(
                 "follow", "group_invite", "group_join", "group_message", "group_cancelled",
                 "group_reminder", "post_like", "post_comment", "route_review", "run_kudos", "club_meetup", "weekly_report",
+                "group_weather",
             ),
             NotificationKind.entries.map { it.apiValue },
         )
+    }
+
+    @Test
+    fun toggle_canTurnOffRainAlerts() {
+        viewModel.loadSettings()
+
+        viewModel.toggle(NotificationKind.GROUP_WEATHER, false)
+
+        assertEquals(mapOf("group_weather" to false), api.updates.single())
+        assertEquals(false, viewModel.settings?.get("group_weather"))
     }
 
     @Test

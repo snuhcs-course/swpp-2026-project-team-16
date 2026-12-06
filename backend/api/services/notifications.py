@@ -10,7 +10,7 @@ from api.services.blocks import has_blocked
 
 logger = logging.getLogger(__name__)
 
-KINDS = ("follow", "group_invite", "group_join", "group_message", "group_cancelled", "group_reminder", "post_like", "post_comment", "route_review", "run_kudos", "club_meetup", "weekly_report")
+KINDS = ("follow", "group_invite", "group_join", "group_message", "group_cancelled", "group_reminder", "post_like", "post_comment", "route_review", "run_kudos", "club_meetup", "weekly_report", "group_weather")
 FCM_SCOPE = "https://www.googleapis.com/auth/firebase.messaging"
 FCM_URL = "https://fcm.googleapis.com/v1/projects/{project}/messages:send"
 FCM_TIMEOUT_SECONDS = 10
@@ -128,6 +128,10 @@ def render(notification, language):
         from api.services.weekly_reports import report_body
 
         values["text"] = report_body(notification.weekly_report, language)
+    if notification.kind == "group_weather":
+        from api.services.rain_alerts import alert_message
+
+        return alert_message(notification.text, values["group"], language)
     return (
         TITLES[language][notification.kind].format(**values),
         BODIES[language][notification.kind].format(**values),
